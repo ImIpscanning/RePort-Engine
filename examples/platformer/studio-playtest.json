@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-16",
+  "tool": "official Roblox Studio MCP (start_stop_play, user_keyboard_input, execute_luau read-only probes, get_console_output)",
+  "built_from_commit": "ee56556",
+  "place": "output/place/Game.rbxlx built by `report pipeline`",
+  "not_checked": [
+    "win/lose condition",
+    "respawn",
+    "menus (none exist)",
+    "audio (none)",
+    "server/client errors under multiple players",
+    "visual comparison with the reference"
+  ],
+  "status": "PLAYABLE_WITH_LIMITATIONS",
+  "checks": [
+    {
+      "check": "start",
+      "result": "pass",
+      "observed": "Play started; HUD 'SCORE 0'; 156 parts built; console empty"
+    },
+    {
+      "check": "input+movement",
+      "action": "hold Right 1.5 s",
+      "result": "pass",
+      "observed": "Player X 9.5 -> 43.25 studs, Y unchanged -46.25"
+    },
+    {
+      "check": "jump",
+      "action": "press Space 250 ms",
+      "result": "pass",
+      "observed": "Player Y rose to -42.69 then landed at -46.25"
+    },
+    {
+      "check": "console errors",
+      "result": "pass",
+      "observed": "no output"
+    }
+  ],
+  "limitations": [
+    "gem pickup/score change not exercised in Studio (covered by Luau trace tests)"
+  ]
+}

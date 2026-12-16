@@ -5,6 +5,20 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [Unreleased] (branch dev/v4)
+### Added
+- V4 spec (`docs/MASTER_IMPLEMENTATION_V4.md`).
+- `report scan`, and export now writes inventory, coverage, unresolved components, dependency map, game profile, compatibility, fidelity, divergence and playability reports.
+- SNES header and checksum detection (`.sfc`/`.smc`), tested with an original fixture.
+- First real Roblox Studio playtests through the official MCP, recorded in `examples/*/studio-playtest.json`.
+### Changed
+- Licence and provenance fields in `report.manifest.json` are optional metadata; a missing manifest no longer blocks local work. Execution permissions are still explicit.
+- The Studio MCP allowlist uses the names the live server exposes.
+### Fixed
+- Python 3.11: backslash inside an f-string in `scripts/gen_claude_config.py`.
+- A detector test assumed the host compiler emits PE on every OS.
+- Windows CI installed only llvm-mingw.
+
 ## [0.1.0-alpha.1] - 2026-12-16
 
 First development pre-release. **Not stable.** Nothing has been verified inside Roblox Studio yet.

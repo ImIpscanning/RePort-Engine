@@ -39,3 +39,11 @@ Not verified: anything inside Roblox Studio; REA decompilation; ROM case; dashbo
 - Bug fixes found on the way: GameConfig serialization of nested objects; shared bin/ presence check; prepublish header check; stale user GHIDRA/JAVA env.
 - Plugin + marketplace validated and installed for real; MIT + notices; README en/es; CI/release workflows (not run: no remote); CHANGELOG 0.1.0-alpha.1; dashboard; benchmark.
 Not verified: Studio, Linux/macOS, CI, Case B ROM.
+
+## 2026-12-16 — V4 (branch dev/v4)
+- First GitHub CI runs found 3 real bugs, fixed: py3.11 f-string in gen_claude_config, PE-only assertion in a test, Windows CI installing only llvm-mingw.
+- **Studio, for real** (official MCP, one Studio instance): platformer, lanes25d and game3d started in Play mode with an empty console; keyboard input moved the player (2D jump, 2.5D lane switch, 3D camera follow). exe_case logic in Studio matched the EXE after 30 frames (1232 2848 0). Evidence: `examples/*/studio-playtest.json`. The user's own open place was closed and reopened untouched.
+- §8: licence fields optional (`core.normalize_manifest`, migration v1→v2); execution permissions unchanged.
+- §4/§9/§19/§21: `report/reports.py` + `report scan`; export writes inventory, coverage, unresolved, dependency map, profile, compatibility, fidelity, divergence and playability reports.
+- §15: SNES header detection with an original fixture; the local commercial ROM was diagnosed read-only (header only); its report stays in `output/` and is not committed.
+- Not done: automated playtest command, exe_case host, visual fidelity, 65C816 analysis.

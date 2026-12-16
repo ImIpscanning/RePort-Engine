@@ -18,7 +18,7 @@ P15 CLI grows with each phase; dashboard last.
 | P5 transform | C subset done; Lua partial; others not started |
 | P6–P9 runtimes | common/2D/2.5D/3D done outside Studio |
 | P10–P11 assets/Blender | done (Studio import pending) |
-| P12 Studio/Rojo | Rojo done; Studio runs blocked on the MCP setting |
+| P12 Studio/Rojo | done: 4 places played in Studio via the official MCP (2026-12-16); automated playtest command pending |
 | P13 equivalence | done (logical); visual pending |
 | P15 CLI + dashboard | done |
 | P16 real tests | 2D, 2.5D, 3D, Case A done; Case B (ROM) not started |

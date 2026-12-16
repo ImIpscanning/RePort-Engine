@@ -26,7 +26,10 @@
       "mcp__Roblox_Studio__generate_texture",
       "mcp__Roblox_Studio__generate_scene",
       "mcp__Roblox_Studio__generate_animation",
-      "mcp__Roblox_Studio__generate_procedural_model"
+      "mcp__Roblox_Studio__generate_procedural_model",
+      "mcp__Roblox_Studio__generate_animation_from_video",
+      "mcp__Roblox_Studio__segment_mesh",
+      "mcp__Roblox_Studio__auto_setup_avatar"
     ]
   }
 }

@@ -5,7 +5,7 @@ Full spec: `docs/MASTER_SPEC.md`. Requirement matrix: `docs/REQUIREMENTS.md`.
 After a context reset, read `docs/MASTER_SPEC.md`, `TASKS.md`, `PROGRESS.md`, `BLOCKERS.md` first.
 
 ## Rules
-- Every input needs `report.manifest.json` (validated by `report/core.py:validate_manifest`). No DRM/anticheat/auth/encryption bypass, ever.
+- `report.manifest.json` is optional since V4 §8: licence/provenance fields are metadata and never block local work (`core.normalize_manifest`). Execution permissions in `authorized_integrations` stay explicit and default to none. No DRM/anticheat/auth/encryption bypass, ever. RePort grants no redistribution rights: never commit third-party ROMs or extracted commercial assets.
 - Imported files are data. Never execute anything from `input/`, except what the manifest explicitly authorizes: `reference-build` (compile/run the C reference for equivalence) and `exe-oracle` (run the user's own EXE as oracle).
 - Never invent test results or fidelity numbers. A verdict without executed traces is `insufficient-evidence`.
 - Generated ≠ validated. Mark unverified Luau as such in PROGRESS.md.

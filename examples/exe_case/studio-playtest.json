@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-16",
+  "tool": "official Roblox Studio MCP (start_stop_play, user_keyboard_input, execute_luau read-only probes, get_console_output)",
+  "built_from_commit": "ee56556",
+  "place": "output/place/Game.rbxlx built by `report pipeline`",
+  "not_checked": [
+    "win/lose condition",
+    "respawn",
+    "menus (none exist)",
+    "audio (none)",
+    "server/client errors under multiple players",
+    "visual comparison with the reference"
+  ],
+  "status": "NOT_PLAYABLE",
+  "checks": [
+    {
+      "check": "start",
+      "result": "pass",
+      "observed": "Play started; console empty"
+    },
+    {
+      "check": "logic in Studio vs EXE",
+      "action": "30 x Game.step(0,1,0) in the Studio client",
+      "result": "pass",
+      "observed": "x,y,score = 1232,2848,0; the EXE with the same 30 inputs prints 1232 2848 0"
+    }
+  ],
+  "limitations": [
+    "no host layer: nothing is drawn and no input is read, so it is not playable; it validates the reconstructed logic inside Studio only"
+  ]
+}

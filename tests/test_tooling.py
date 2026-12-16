@@ -138,3 +138,50 @@ class SafetyGates(unittest.TestCase):
             r = cli.pipeline(src, Path(t) / "p")
             self.assertEqual(r["verdict"], "insufficient-evidence")
             self.assertFalse((Path(t) / "p/.report/ref").exists())  # nothing compiled from input/
+
+
+class V4Reports(unittest.TestCase):
+    def test_inventory_statuses_and_scope(self):
+        from report import reports
+        inv = reports.inventory(core.REPO_ROOT / "examples/exe_case", "demonstrated", ["step", "get_x"])
+        by = {i["id"]: i for i in inv["items"]}
+        self.assertEqual(by["file:report.manifest.json"]["status"], "NOT_APPLICABLE")
+        step = by["function:reconstructed/game.c:step"]
+        self.assertEqual((step["status"], step["provenance"]), ("VERIFIED", "VALIDATED"))  # reached by the traces
+        self.assertIn("not a proof", step["validation_scope"])
+        self.assertEqual(by["file:main.c"]["status"], "UNRESOLVED")  # outside the C subset: listed, never dropped
+        files = {p.relative_to(core.REPO_ROOT / "examples/exe_case").as_posix() for p in (core.REPO_ROOT / "examples/exe_case").rglob("*") if p.is_file()}
+        self.assertEqual(files, {i["path"] for i in inv["items"] if i["kind"] == "file"})  # nothing omitted
+        unverified = reports.inventory(core.REPO_ROOT / "examples/exe_case", "insufficient-evidence", ["step"])
+        self.assertFalse(any(i["status"] == "VERIFIED" for i in unverified["items"]))
+
+    def test_fidelity_mapping(self):
+        from report import reports
+        dims, div = reports.fidelity({"verdict": "incompatible", "first_mismatch": {"frame": 3}})
+        self.assertEqual((dims["logic"]["status"], dims["visual"]["status"], div["first_mismatch"]["frame"]), ("DIVERGENT", "NOT_TESTED", 3))
+        self.assertEqual(reports.fidelity(None)[0]["logic"]["status"], "NOT_TESTED")
+
+
+class SNESHeader(unittest.TestCase):
+    def test_original_lorom_fixture(self):
+        from report import detect
+        rom = bytearray(0x8000 * 2)  # 64 KiB original test image (no third-party data)
+        rom[:4] = bytes([0x78, 0x18, 0xFB, 0x5C])  # sei; clc; xce; jml (bytes only, never executed)
+        h = 0x7FC0
+        rom[h:h + 21] = b"REPORT TEST ROM".ljust(21)
+        rom[h + 0x15], rom[h + 0x17], rom[h + 0x19] = 0x20, 6, 1
+        rom[h + 0x1C:h + 0x20] = bytes([0xFF, 0xFF, 0, 0])
+        chk = sum(rom) & 0xFFFF
+        rom[h + 0x1C:h + 0x20] = ((chk ^ 0xFFFF).to_bytes(2, "little") + chk.to_bytes(2, "little"))
+        chk2 = sum(rom) & 0xFFFF  # header bytes changed the sum; checksum covers the whole image
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / "test.sfc"; f.write_bytes(bytes(rom))
+            info = detect.sniff(f)
+            self.assertEqual((info["platform"], info["mapping"], info["title"], info["region"], info["rom_kb_declared"]),
+                             ("SNES", "LoROM", "REPORT TEST ROM", "North America", 64))
+            self.assertEqual(info["checksum_matches_data"], chk2 == chk)
+            (Path(t) / "copier.smc").write_bytes(bytes(512) + bytes(rom))
+            self.assertTrue(detect.sniff(Path(t) / "copier.smc")["copier_header"])
+            bad = bytearray(rom); bad[h + 0x1C] ^= 1
+            (Path(t) / "bad.sfc").write_bytes(bytes(bad))
+            self.assertIsNone(detect.sniff(Path(t) / "bad.sfc"))  # complement mismatch: not accepted as SNES

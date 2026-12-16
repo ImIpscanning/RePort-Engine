@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-16",
+  "tool": "official Roblox Studio MCP (start_stop_play, user_keyboard_input, execute_luau read-only probes, get_console_output)",
+  "built_from_commit": "ee56556",
+  "place": "output/place/Game.rbxlx built by `report pipeline`",
+  "not_checked": [
+    "win/lose condition",
+    "respawn",
+    "menus (none exist)",
+    "audio (none)",
+    "server/client errors under multiple players",
+    "visual comparison with the reference"
+  ],
+  "status": "PLAYABLE_WITH_LIMITATIONS",
+  "checks": [
+    {
+      "check": "start",
+      "result": "pass",
+      "observed": "Play started; HUD 'COINS 0/3'; console empty"
+    },
+    {
+      "check": "input+movement+camera",
+      "action": "hold W 1.2 s, then D 0.8 s",
+      "result": "pass",
+      "observed": "camera (0,13.47,28.19) -> (20.01,13.47,-2.67): moved forward (-Z) and right (+X)"
+    },
+    {
+      "check": "console errors",
+      "result": "pass",
+      "observed": "no output"
+    }
+  ],
+  "limitations": [
+    "coin pickup and jump not exercised in Studio (covered by Luau trace tests)"
+  ]
+}

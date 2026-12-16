@@ -44,9 +44,12 @@ def doctor(_=None):
 
 # ---------- phase handlers (each returns a JSON-able result that is checkpointed) ----------
 def h_validate(p):
-    errs = core.validate_manifest(p.config["manifest"])
+    m = core.normalize_manifest(p.config["manifest"])  # projects created before V4 migrate here
+    errs = core.validate_manifest(m)
     if errs: raise core.ReportError("manifest rejected: " + "; ".join(errs))
-    return {"manifest": "ok"}
+    missing = [k for k in ("owner", "license", "authorization", "redistribution") if m.get(k) is None]
+    return {"manifest": "ok", "manifest_version": m["manifest_version"], "licence_metadata_missing": missing,
+            "execution_permissions": m["authorized_integrations"]}
 
 
 def h_inspect(p):
@@ -220,7 +223,14 @@ def h_export(p):
     if dst.exists(): shutil.rmtree(dst)
     shutil.copytree(p.root / "output", dst)
     shutil.copy(p.state_file, dst / "state.json")
-    return {"export": str(dst)}
+    from . import reports
+    cfg = game_cfg(p)
+    # roots the trace harness drives: step() plus one getter per traced field
+    entry = ["step"] + [f"get_{f}" for f in cfg.get("trace", {}).get("fields", [])]
+    pt = p.root / "input" / "studio-playtest.json"  # recorded real Studio playtest, if any
+    summary = reports.write_all(p.root / "input", dst / "reports", p.state()["completed"].get("test", {}).get("result"),
+                                entry, json.loads(pt.read_text(encoding="utf-8")) if pt.exists() else None)
+    return {"export": str(dst), "reports": summary}
 
 
 def agents():
@@ -304,8 +314,8 @@ def audit():
 
 def init_project(project, source, name=None):
     mf = Path(source) / "report.manifest.json"
-    if not mf.exists(): raise core.ReportError(f"{mf} not found: every input needs an authorization manifest")
-    manifest = json.loads(mf.read_text(encoding="utf-8"))
+    # V4 §8: no manifest = defaults (licence unknown, no execution permissions); never a blocker for local work
+    manifest = core.normalize_manifest(json.loads(mf.read_text(encoding="utf-8")) if mf.exists() else None)
     errs = core.validate_manifest(manifest)
     if errs: raise core.ReportError("manifest rejected: " + "; ".join(errs))
     return core.Project.init(project, name or Path(source).name, Path(source).resolve(), manifest)
@@ -347,9 +357,11 @@ def main(argv=None):
                  ("agents", "list Claude Code agents"), ("verify", "run every test suite"), ("audit", "docs/registry/tests consistency")]:
         sub.add_parser(c, help=h)
     cp = sub.add_parser("compatibility", help="adapter compatibility matrix (optionally for a project)"); cp.add_argument("project", nargs="?")
+    sc = sub.add_parser("scan", help="inventory, coverage, dependency map, game profile and compatibility report of any input (reads only)")
+    sc.add_argument("source"); sc.add_argument("-o", "--output", required=True)
     pl = sub.add_parser("pipeline", help="init + every phase end to end, resumable")
     pl.add_argument("source"); pl.add_argument("project"); pl.add_argument("--force", action="store_true", help="start over")
-    i = sub.add_parser("init", help="create a project from an authorized source folder (needs report.manifest.json)")
+    i = sub.add_parser("init", help="create a project from a source folder (report.manifest.json optional)")
     i.add_argument("project"); i.add_argument("--source", required=True); i.add_argument("--name")
     for c, h in [("inspect", "detect engine/languages/assets"), ("validate", "check authorization manifest"),
                  ("import", "snapshot source into project/input"), ("transform", "C/Lua -> Luau"),
@@ -389,6 +401,9 @@ def main(argv=None):
             if not r["ok"]: sys.exit(1)
             return
         if a.cmd == "pipeline": return out(pipeline(a.source, a.project, a.force))
+        if a.cmd == "scan":
+            from . import reports
+            return out(reports.write_all(a.source, a.output))
         if a.cmd == "init":
             p = init_project(a.project, a.source, a.name)
             return out({"project": str(p.root), "pending": p.pending()})

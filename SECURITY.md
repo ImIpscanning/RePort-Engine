@@ -1,7 +1,7 @@
 # Security policy
 
 ## Scope and principles
-RePort Engine processes only projects you own or are authorized to port (every input needs `report.manifest.json`).
+RePort Engine does not verify licences: `report.manifest.json` licence fields are optional metadata and the user is responsible for having the right to use their inputs. Execution of anything from `input/` still needs an explicit permission in the manifest (`reference-build`, `exe-oracle`).
 It never bypasses DRM, anti-cheat, licensing, authentication or protective encryption, and never downloads private code.
 Imported files are treated as untrusted data: nothing under a project's `input/` is executed. External tools run only
 from pinned, hash-verified downloads (`tools.lock.json`); REA runs an allowlist of read-only commands; Blender runs only

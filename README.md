@@ -53,7 +53,9 @@ Verified means an automated test or a recorded command ran and passed on **2026-
 | Places build with Rojo and **0** Roblox type diagnostics | ✅ verified |
 | Clean install from a fresh clone (all 12 pinned tools), full suite on a minimal PATH | ✅ verified (Windows) |
 | Claude Code plugin validates and installs (`claude plugin validate/install`) | ✅ verified |
-| Running the places **inside Roblox Studio**, Studio model import, visual comparison | ⛔ not yet: needs Studio with *Enable Studio as MCP server* |
+| Running the 2D, 2.5D and 3D places **inside Roblox Studio** (Play mode, keyboard input, no console errors) through the official MCP | ✅ 2026-12-16, recorded in `examples/*/studio-playtest.json` |
+| Automated in-Studio playtest command, Studio model import, visual comparison | ⛔ not yet |
+| Inventory, profile, compatibility, fidelity and playability reports (`report scan`, written on export) | ✅ logic fidelity from traces; other dimensions reported as NOT_TESTED |
 | Homebrew ROM end to end (Case B) | ⛔ not started |
 | Linux / macOS | ⚠️ installer has pinned builds; **not yet run** on those OSes (CI matrix is configured, not executed) |
 | C++, C#, JS/TS, Python, GDScript frontends; Unity/Unreal/Godot importers | ❌ recognized only, not converted |
@@ -119,7 +121,7 @@ python -m report dashboard output/platformer -o output/dashboard.html
 Open `output/platformer/output/place/Game.rbxl` in Studio (A/D or arrows to move, Space to jump).
 
 To port your own game:
-1. Create a folder with your code and `report.manifest.json` (owner, licence, authorization).
+1. Create a folder with your code. `report.manifest.json` is optional: licence fields are metadata only, but running anything from the input (`reference-build`, `exe-oracle`) needs an explicit permission there.
 2. Add `report.game.json` (`kind`, `entry`, `host`, `trace`). Copy one from `examples/`.
 3. Run `report pipeline`.
 
@@ -136,7 +138,7 @@ See [docs/COMPATIBILITY_MATRIX.md](docs/COMPATIBILITY_MATRIX.md) and [docs/INTEG
 - Roblox gameplay physics is used only by opt-in.
 - Meshes over 20k triangles are flagged.
 - Audio is inventoried, not converted.
-- Nothing has run inside Studio yet.
+- In Studio, playtests are driven through Claude with the official MCP; there is no automated `report playtest` yet. SNES ROMs are recognized from their header only.
 - The wheel (`pip install .`) contains the CLI package only; the Luau runtime and the tool lock live in the repository, so use a clone.
 
 ## Examples (original, CC0)
@@ -158,11 +160,11 @@ Bring your own authorized games separately. Never commit games, ROMs or assets y
 - `python scripts/prepublish_audit.py` scans for secrets, personal paths and binaries/ROMs.
 - `python scripts/benchmark.py` measures performance. About 1.3 s per example end to end and under 1 MiB of Python memory on a 12-thread Windows PC; most of that time is the Rojo build plus the type check.
 
-CI ([`.github/workflows`](.github/workflows)) is configured but has not run yet because the repository is not on GitHub. Studio tests are never run or simulated in CI.
+CI ([`.github/workflows`](.github/workflows)) runs on GitHub; Linux/macOS results are in the Actions tab. Studio tests are never run or simulated in CI.
 
 ## Roadmap
 
-1. Run all examples inside Studio through the official MCP, plus visual comparison.
+1. Automated Studio playtests and visual comparison.
 2. Case B: homebrew ROM.
 3. GAME.md behaviour specs (REA-Games method).
 4. Verify Linux and macOS through CI.

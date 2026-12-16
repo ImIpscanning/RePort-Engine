@@ -53,7 +53,9 @@ Verificado significa que una prueba automática o un comando registrado se ejecu
 | Los places se construyen con Rojo y **0** diagnósticos de tipos de Roblox | ✅ verificado |
 | Instalación limpia desde un clon nuevo (las 12 herramientas fijadas) y suite completa con PATH mínimo | ✅ verificado (Windows) |
 | El plugin de Claude Code valida e instala (`claude plugin validate/install`) | ✅ verificado |
-| Ejecutar los places **dentro de Roblox Studio**, importación de modelos en Studio, comparación visual | ⛔ todavía no: requiere Studio con *Enable Studio as MCP server* |
+| Ejecutar los places 2D, 2.5D y 3D **dentro de Roblox Studio** (modo Play, entrada de teclado, consola sin errores) con el MCP oficial | ✅ 2026-12-16, registrado en `examples/*/studio-playtest.json` |
+| Comando automático de playtest en Studio, importación de modelos en Studio, comparación visual | ⛔ todavía no |
+| Informes de inventario, perfil, compatibilidad, fidelidad y jugabilidad (`report scan`, y al exportar) | ✅ fidelidad lógica a partir de trazas; el resto de dimensiones figura como NOT_TESTED |
 | ROM homebrew de principio a fin (caso B) | ⛔ no iniciado |
 | Linux / macOS | ⚠️ el instalador tiene builds fijados, pero **no se han probado** en esos sistemas (la matriz de CI está configurada, no ejecutada) |
 | Frontends de C++, C#, JS/TS, Python, GDScript; importadores de Unity, Unreal o Godot | ❌ solo se reconocen, no se convierten |
@@ -119,7 +121,7 @@ python -m report dashboard output/platformer -o output/dashboard.html
 Abre `output/platformer/output/place/Game.rbxl` en Studio (A/D o flechas para moverte, Espacio para saltar).
 
 Para portar tu propio juego:
-1. Crea una carpeta con tu código y un `report.manifest.json` (propietario, licencia, autorización).
+1. Crea una carpeta con tu código. `report.manifest.json` es opcional: los campos de licencia son solo metadatos, pero ejecutar algo de la entrada (`reference-build`, `exe-oracle`) requiere un permiso explícito en él.
 2. Añade un `report.game.json` (`kind`, `entry`, `host`, `trace`). Puedes copiar uno de `examples/`.
 3. Ejecuta `report pipeline`.
 
@@ -136,7 +138,7 @@ Ver [docs/COMPATIBILITY_MATRIX.md](docs/COMPATIBILITY_MATRIX.md) y [docs/INTEGRA
 - La física de Roblox solo se usa para la jugabilidad si se activa a propósito.
 - Las mallas de más de 20.000 triángulos se marcan como incompatibles.
 - El audio se inventaría, pero no se convierte.
-- Todavía no se ha ejecutado nada dentro de Studio.
+- En Studio, los playtests se hacen a través de Claude con el MCP oficial; aún no existe un `report playtest` automático. Las ROMs de SNES solo se reconocen por su cabecera.
 - El paquete wheel (`pip install .`) solo contiene el CLI; el runtime Luau y el lock de herramientas están en el repositorio, así que usa un clon.
 
 ## Ejemplos (originales, CC0)
@@ -158,11 +160,11 @@ Tus propios juegos autorizados se aportan por separado. Nunca subas juegos, ROMs
 - `python scripts/prepublish_audit.py` busca secretos, rutas personales y binarios/ROMs.
 - `python scripts/benchmark.py` mide el rendimiento: unos 1,3 s por ejemplo de principio a fin y menos de 1 MiB de memoria de Python en un PC Windows de 12 hilos. La mayor parte del tiempo es la construcción con Rojo más la comprobación de tipos.
 
-La CI ([`.github/workflows`](.github/workflows)) está configurada, pero aún no se ha ejecutado porque el repositorio no está en GitHub. Las pruebas de Studio nunca se ejecutan ni se simulan en CI.
+La CI ([`.github/workflows`](.github/workflows)) se ejecuta en GitHub; los resultados de Linux y macOS están en la pestaña Actions. Las pruebas de Studio nunca se ejecutan ni se simulan en la CI.
 
 ## Hoja de ruta
 
-1. Ejecutar todos los ejemplos dentro de Studio con el MCP oficial, más la comparación visual.
+1. Playtests automáticos en Studio y comparación visual.
 2. Caso B: ROM homebrew.
 3. Especificaciones de comportamiento GAME.md (método de REA-Games).
 4. Verificar Linux y macOS con la CI.

@@ -12,8 +12,11 @@ FORBIDDEN = {"insert_asset", "upload_image", "store_image", "open_cloud_invoke",
 
 
 # local, non-publishing operations RePort uses to build and test places (names from the official server docs)
-ALLOWED = {"list_roblox_studios", "open_place", "save_place", "start_stop_play", "get_console_output", "screen_capture",
-           "inspect_instance", "search_game_tree", "script_read"}
+# Checked against the live server on 2026-12-16 (it exposed these names). execute_luau is deliberately absent:
+# arbitrary code could reach HttpService or publishing APIs.
+ALLOWED = {"list_roblox_studios", "get_studio_state", "list_place", "open_place", "close_place", "save_place",
+           "start_stop_play", "get_console_output", "screen_capture", "inspect_instance", "search_game_tree",
+           "script_read", "script_grep", "user_keyboard_input"}
 
 
 class StudioMCPError(Exception):

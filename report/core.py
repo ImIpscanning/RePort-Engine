@@ -4,9 +4,20 @@ from pathlib import Path
 
 PHASES = ["validate", "inspect", "import", "transform", "assets", "build", "test", "export"]
 
-MANIFEST_REQUIRED = ["owner", "license", "authorization", "allowed_assets", "allowed_adaptations",
-                     "redistribution", "authorized_integrations"]
+# V4 §8: licence/provenance fields are optional metadata; their absence never blocks local work.
+# Execution permissions (authorized_integrations: reference-build, exe-oracle, rea, ...) stay explicit: default none.
+MANIFEST_VERSION = 2
+MANIFEST_DEFAULTS = {"owner": None, "license": None, "authorization": None, "redistribution": None,
+                     "allowed_assets": ["*"], "allowed_adaptations": ["code-transformation", "asset-conversion"],
+                     "authorized_integrations": []}
 AUTHORIZATION_VALUES = {"own", "homebrew", "open-source", "explicit-permission"}
+
+
+def normalize_manifest(m: dict | None) -> dict:
+    """Migration v1 -> v2: keep every existing field, fill missing ones with defaults. Licence fields default to None."""
+    out = {**MANIFEST_DEFAULTS, **(m or {})}
+    out["manifest_version"] = MANIFEST_VERSION
+    return out
 
 
 class ReportError(Exception):
@@ -14,10 +25,10 @@ class ReportError(Exception):
 
 
 def validate_manifest(m: dict) -> list[str]:
-    """Trust boundary: returns list of problems; empty means the input is authorized to process."""
-    errs = [f"missing field: {k}" for k in MANIFEST_REQUIRED if k not in m]
-    if m.get("authorization") not in AUTHORIZATION_VALUES:
-        errs.append(f"authorization must be one of {sorted(AUTHORIZATION_VALUES)}")
+    """Trust boundary: returns list of problems (types, forbidden requests); licence metadata is optional."""
+    errs = []
+    if m.get("authorization") is not None and m["authorization"] not in AUTHORIZATION_VALUES:
+        errs.append(f"authorization, when given, must be one of {sorted(AUTHORIZATION_VALUES)}")
     for k in ("allowed_assets", "allowed_adaptations", "authorized_integrations"):
         if k in m and not isinstance(m[k], list):
             errs.append(f"{k} must be a list")

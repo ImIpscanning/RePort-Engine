@@ -10,9 +10,26 @@ GOOD_MANIFEST = {"owner": "me", "license": "CC0-1.0", "authorization": "own", "a
 
 class Manifest(unittest.TestCase):
     def test_good(self): self.assertEqual(core.validate_manifest(GOOD_MANIFEST), [])
-    def test_missing_and_bad(self):
-        errs = core.validate_manifest({"authorization": "found-online"})
-        self.assertTrue(any("owner" in e for e in errs)); self.assertTrue(any("authorization" in e for e in errs))
+    def test_bad_type_and_value(self):
+        errs = core.validate_manifest({"authorization": "found-online", "allowed_assets": "*"})
+        self.assertTrue(any("authorization" in e for e in errs)); self.assertTrue(any("allowed_assets" in e for e in errs))
+
+    def test_licence_metadata_optional(self):  # V4 §8
+        m = core.normalize_manifest(None)
+        self.assertEqual(core.validate_manifest(m), [])
+        self.assertEqual(m["authorized_integrations"], [])  # execution permissions never default on
+        old = core.normalize_manifest(GOOD_MANIFEST)  # v1 manifests keep every field
+        self.assertEqual({k: old[k] for k in GOOD_MANIFEST}, GOOD_MANIFEST)
+        self.assertEqual(old["manifest_version"], 2)
+
+    def test_pipeline_without_manifest(self):
+        with tempfile.TemporaryDirectory() as t:
+            src = Path(t) / "src"; shutil.copytree(ROOT / "examples/platformer", src)
+            (src / "report.manifest.json").unlink()
+            r = cli.pipeline(src, Path(t) / "p")
+            self.assertEqual(r["failed"], {})
+            # no reference-build permission by default: equivalence is honestly not established
+            self.assertEqual(r["verdict"], "insufficient-evidence")
     def test_drm_refused(self):
         self.assertTrue(core.validate_manifest({**GOOD_MANIFEST, "drm_circumvention": True}))
 
@@ -178,9 +195,11 @@ class Pipeline(unittest.TestCase):
             self.assertTrue((place / "src/shared/Game.luau").exists())
             self.assertTrue((p.root / "export" / "state.json").exists())
 
-    def test_init_rejects_unauthorized(self):
+    def test_init_rejects_forbidden_manifest(self):
+        # V4 §8 (DECISIONS D-V4-01): a missing manifest no longer blocks; forbidden requests still do
         with tempfile.TemporaryDirectory() as t:
             (Path(t) / "src").mkdir()
+            (Path(t) / "src" / "report.manifest.json").write_text(json.dumps({"drm_circumvention": True}))
             with self.assertRaises(SystemExit): cli.main(["init", str(Path(t) / "p"), "--source", str(Path(t) / "src")])
 
 
