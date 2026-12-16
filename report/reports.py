@@ -3,7 +3,7 @@
 Every status is derived from something RePort actually parsed, hashed or executed; anything else stays
 UNRESOLVED / NOT_TESTED with the reason. Reports are deterministic (sorted keys, no timestamps inside).
 """
-import html, json
+import html, json, re
 from pathlib import Path
 
 from . import compiler, detect
@@ -26,6 +26,22 @@ def _calls(node, out):
     elif isinstance(node, list):
         for v in node: _calls(v, out)
     return out
+
+
+def provenance_comment(lines, line):
+    """Evidence id and addresses from the comment block right above a reconstructed item (1-based `line`), or None."""
+    i, block = (line or 0) - 2, []
+    while 0 <= i and not lines[i].strip(): i -= 1
+    if i < 0 or not lines[i].rstrip().endswith("*/"): return None
+    while i >= 0:
+        block.insert(0, lines[i])
+        if "/*" in lines[i]: break
+        i -= 1
+    text = "\n".join(block)
+    ev = re.findall(r"\bev_[0-9a-f]{8,}", text)
+    addrs = sorted(set(re.findall(r"\b(?:FUN_|DAT_)?(?:0x)?(1400[0-9a-fA-F]{5})\b", text)))
+    return {"evidence_id": ev[0] if ev else None, "addresses": ["0x" + a for a in addrs],
+            "no_own_address": "no own address" in text} if ev or addrs else None
 
 
 def inventory(source, verdict=None, entry=(), entry_file=None) -> dict:
@@ -70,13 +86,17 @@ def inventory(source, verdict=None, entry=(), entry_file=None) -> dict:
             errs = [d for d in ir["diagnostics"] if d["level"] == "error"]
             # §6: code rebuilt from decompiled evidence is INFERRED until traces validate it; plain source is RECOVERED
             prov = "INFERRED" if "reconstructed" in Path(rel).parts else "RECOVERED"
+            lines = f.read_text(encoding="utf-8", errors="replace").splitlines()
+            ev_of = (lambda ln: provenance_comment(lines, ln)) if prov == "INFERRED" else (lambda ln: None)
             for g in ir["globals"]:
                 items.append({"id": f"global:{rel}:{g['name']}", "kind": "global", "path": rel, "line": g.get("line"),
-                              "type": g.get("type"), "status": "ADAPTED", "provenance": prov})
+                              "type": g.get("type"), "status": "ADAPTED", "provenance": prov, "evidence": ev_of(g.get("line"))})
             for fn in ir["functions"]:
                 calls = sorted(_calls(fn["body"], set()))
                 deps[fn["name"]] = calls; file_deps.setdefault(rel, {})[fn["name"]] = calls
-                items.append({"id": f"function:{rel}:{fn['name']}", "kind": "function", "path": rel, "name": fn["name"],
+                fl = fn.get("provenance", {}).get("line")
+                items.append({"id": f"function:{rel}:{fn['name']}", "kind": "function", "path": rel, "name": fn["name"], "line": fl,
+                              "evidence": ev_of(fl),
                               "params": [p["type"] for p in fn["params"]], "returns": fn["ret"], "calls": calls,
                               "status": "UNRESOLVED" if errs else "ADAPTED", "provenance": prov,
                               "reason": "; ".join(d["msg"] for d in errs) or None})

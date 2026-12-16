@@ -1,5 +1,8 @@
 {
  "case": "exe_case",
+ "notes": [
+  "gem box mutant (px < 2560 -> px < 2559): no distinguishing input in 400 seeded runs; it differs only at px == 2559 with py < 2304 before the gem is taken, which may be unreachable (equivalent mutant). Hypothesis, not proven."
+ ],
  "oracle": {
   "path": "build/platformer_state.exe",
   "sha256": "4f46aae7a6613cd2f31d679a53c9ac3a42c1bcc870495761f533a07c6a0f637c",
@@ -246,6 +249,31 @@
    }
   },
   {
+   "name": "guided-pit-edge",
+   "purpose": "mutation-guided: first seed (1000-1399, fixed p) whose outputs tell the pit-edge mutant apart from the EXE; kept as a regression input",
+   "frames": 3000,
+   "A_reconstruction_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "distinct_values_seen": {
+    "x": 382,
+    "y": 132,
+    "score": 2,
+    "vx": 3,
+    "vy": 59,
+    "ground": 2,
+    "frame": 3000,
+    "gem": 2
+   }
+  },
+  {
    "name": "long-random",
    "purpose": "long sequence",
    "frames": 100000,
@@ -285,9 +313,14 @@
   },
   {
    "name": "pit edge tx > 22 -> tx > 23",
-   "detected": false,
-   "detected_by": null,
-   "first_mismatch": null
+   "detected": true,
+   "detected_by": "guided-pit-edge",
+   "first_mismatch": {
+    "frame": 2251,
+    "field": "x",
+    "ref": 5696,
+    "port": 5720
+   }
   },
   {
    "name": "gem box px < 2560 -> px < 2559",
@@ -310,20 +343,16 @@
  "original_source_coverage": {
   "source": "../platformer/game.c",
   "lines_percent": 85.71,
-  "branches_percent": 96,
+  "branches_percent": 98,
   "functions_percent": 37.5,
   "branch_outcomes_never_taken": [
    {
     "line": 13,
     "outcome": "true"
-   },
-   {
-    "line": 14,
-    "outcome": "false"
    }
   ]
  },
  "recorded": "2026-12-16",
- "built_from_commit": "a140157",
+ "built_from_commit": "e6f543a",
  "uncommitted_changes_possible": true
 }

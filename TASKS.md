@@ -23,8 +23,8 @@ V4 (docs/MASTER_IMPLEMENTATION_V4.md)
 - [x] V4-03 Fidelity/divergence/playability reports in export (§19, §21)
 - [x] V4-04 SNES header adapter with original fixture (§15)
 - [x] V4-05 Automated `report playtest`: trace in Studio Play mode via a test-only probe script + console (B-12)
-- [ ] V4-06 Host layer for exe_case so it is playable
-- [ ] V4-07 Per-function evidence ids/addresses in the inventory for reconstructed code (§6)
+- [x] V4-06 Host layer for exe_case so it is playable (Studio: move + jump, PLAYABLE_WITH_LIMITATIONS)
+- [x] V4-07 Per-function evidence ids/addresses in the inventory for reconstructed code (§6)
 - [ ] V4-08 Visual fidelity: screen_capture vs reference render (§19)
 - [ ] V4-09 65C816 analysis adapter (B-11)
 - [x] V4-10 Full chain with logic + graphics on a stripped EXE (`examples/exe_tiles`)
@@ -32,5 +32,5 @@ V4 (docs/MASTER_IMPLEMENTATION_V4.md)
 - [x] V4-12 insufficient-evidence informative (`blocking: false`), never stops build/export
 - [x] V4-13 C subset arrays + hex, tested and documented
 - [x] V4-14 SNES tile/palette conversion (uncompressed 2/4/8bpp, BGR555) with original fixtures
-- [ ] V4-15 Targeted suites for the undetected mutations (pit edge, gem box, coin probe corner)
+- [x] V4-15 Mutation-guided suites: pit edge and coin probe corner now detected; gem box stays undetected (possible equivalent mutant, not proven)
 - [ ] V4-16 SNES: locate/decompress graphics, tilemaps; any 65C816 analysis (B-11)

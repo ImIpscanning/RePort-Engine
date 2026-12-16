@@ -136,6 +136,19 @@
    }
   },
   {
+   "name": "guided-coin-corner",
+   "purpose": "mutation-guided: first seed (1000-1399, fixed p) whose outputs tell the coin-probe-corner mutant apart from the EXE; kept as a regression input",
+   "random": {
+    "seed": 1076,
+    "n": 3000,
+    "p": [
+     0.38,
+     0.36,
+     0.32
+    ]
+   }
+  },
+  {
    "name": "long-random",
    "purpose": "long sequence (renders and hashes the framebuffer every frame)",
    "random": {

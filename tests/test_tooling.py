@@ -162,6 +162,13 @@ class V4Reports(unittest.TestCase):
         self.assertEqual(verified, {"reconstructed/game.c"})  # the original game.c was never traced: never VERIFIED
         gaps = [i for i in inv["items"] if i["kind"] == "reconstruction-gap"]
         self.assertTrue(gaps and all(g["status"] == "UNRESOLVED" for g in gaps))
+        recon = [i for i in inv["items"] if i["kind"] in ("function", "global") and i["path"] == "reconstructed/game.c"]
+        self.assertTrue(all(i["evidence"] and i["evidence"]["evidence_id"].startswith("ev_") for i in recon))
+        by = {i["id"]: i for i in inv["items"]}
+        self.assertIn("0x1400014c0", by["function:reconstructed/game.c:game_step"]["evidence"]["addresses"])
+        case = reports.inventory(core.REPO_ROOT / "examples/exe_case", "demonstrated", ["step"], "reconstructed/game.c")
+        harness = {i["name"]: i["evidence"] for i in case["items"] if i.get("name") in ("get_vx", "get_gem")}
+        self.assertEqual(harness, {"get_vx": None, "get_gem": None})  # test-harness accessors claim no binary evidence
 
     def test_fidelity_mapping(self):
         from report import reports

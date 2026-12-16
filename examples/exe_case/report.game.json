@@ -2,6 +2,17 @@
  "name": "CaseA-OwnExe",
  "kind": "2d",
  "entry": "reconstructed/game.c",
+ "host": "host.client.luau",
+ "units_per_tile": 256,
+ "level_tiles": [
+  40,
+  16
+ ],
+ "player_box_units": [
+  192,
+  224
+ ],
+ "host_config_provenance": "units_per_tile and player_box_units from reconstructed collides() (/256, +191, +223); level width 40 from solid(); height 16 is a display choice (solid() makes rows >= 12 ground outside the pit); the gem marker position is a display adaptation of the reconstructed gem box",
  "oracle_exe": {
   "path": "build/platformer.exe",
   "fields": [

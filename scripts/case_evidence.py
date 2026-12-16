@@ -65,7 +65,7 @@ def main(argv=None):
     src = (case / game["entry"]).read_text(encoding="utf-8")
     luau_code, _ = compiler.c_to_luau(src)
     fields, step = ev["oracle"]["fields"], game["trace"].get("step", "step")
-    out = {"case": case.name, "oracle": {"path": ev["oracle"]["path"], "sha256": core.sha256_file(exe), "fields": fields},
+    out = {"case": case.name, "notes": ev.get("notes", []), "oracle": {"path": ev["oracle"]["path"], "sha256": core.sha256_file(exe), "fields": fields},
            "reconstruction": {"path": game["entry"], "sha256": core.sha256_file(case / game["entry"])},
            "scope": "identical outputs on these executed inputs only; not a proof for all inputs", "suites": []}
     inputs_all = []

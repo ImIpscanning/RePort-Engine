@@ -9,9 +9,9 @@
     "menus (none exist)",
     "audio (none)",
     "server/client errors under multiple players",
-    "visual comparison with the reference"
+    "visual comparison with the reference (the EXE draws nothing)"
   ],
-  "status": "NOT_PLAYABLE",
+  "status": "PLAYABLE_WITH_LIMITATIONS",
   "checks": [
     {
       "check": "start",
@@ -30,9 +30,29 @@
       "result": "pass",
       "observed": "verdict demonstrated, 397 frames, 0 mismatches; console errors: 0; user place reopened: True",
       "run_id": "49ab5618aaed"
+    },
+    {
+      "check": "host draws the reconstructed level",
+      "action": "Play; list RePort2D parts on the client",
+      "result": "pass",
+      "observed": "tiles from reconstructed solid(): platform row 9 tx 6-10, ground rows 12-15, pit gap at tx 20-22; Player at (9.50,-46.25); HUD 'SCORE 0'"
+    },
+    {
+      "check": "keyboard moves the player",
+      "action": "hold D 1.5 s",
+      "result": "pass",
+      "observed": "Player X 9.50 -> 43.25"
+    },
+    {
+      "check": "jump",
+      "action": "hold Space, sample Y every 0.1 s",
+      "result": "pass",
+      "observed": "Y alternates between -46.25 (ground) and -42.69 (peak); console empty"
     }
   ],
   "limitations": [
-    "no host layer: nothing is drawn and no input is read, so it is not playable; it validates the reconstructed logic inside Studio only"
-  ]
+    "the host is the platformer's hand-written adaptation layer (ADAPTED); its config values come from the reconstructed collides()/solid(), the level height 16 and the gem marker position are display choices",
+    "manual checks were driven through the official MCP by Claude; movement correctness is covered by the automated trace, not by these manual steps"
+  ],
+  "host_added": "2026-12-16 (after the first record)"
 }

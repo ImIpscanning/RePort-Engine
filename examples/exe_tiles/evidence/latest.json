@@ -1,5 +1,6 @@
 {
  "case": "exe_tiles",
+ "notes": [],
  "oracle": {
   "path": "build/tiles.exe",
   "sha256": "f591e89faeab6d5fde189516eab6174a59508164c2193d5d791a7024c2008abc",
@@ -236,6 +237,30 @@
    }
   },
   {
+   "name": "guided-coin-corner",
+   "purpose": "mutation-guided: first seed (1000-1399, fixed p) whose outputs tell the coin-probe-corner mutant apart from the EXE; kept as a regression input",
+   "frames": 3000,
+   "A_reconstruction_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "distinct_values_seen": {
+    "x": 67,
+    "y": 88,
+    "score": 2,
+    "fbhash": 1122,
+    "vx": 3,
+    "vy": 49,
+    "ground": 2
+   }
+  },
+  {
    "name": "long-random",
    "purpose": "long sequence (renders and hashes the framebuffer every frame)",
    "frames": 20000,
@@ -296,9 +321,14 @@
   },
   {
    "name": "coin probe corner +127 -> +126",
-   "detected": false,
-   "detected_by": null,
-   "first_mismatch": null
+   "detected": true,
+   "detected_by": "guided-coin-corner",
+   "first_mismatch": {
+    "frame": 709,
+    "field": "score",
+    "ref": 10,
+    "port": 0
+   }
   }
  ],
  "original_source_coverage": {
@@ -322,6 +352,6 @@
   ]
  },
  "recorded": "2026-12-16",
- "built_from_commit": "a140157",
+ "built_from_commit": "e6f543a",
  "uncommitted_changes_possible": true
 }
