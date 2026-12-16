@@ -1,0 +1,9 @@
+{
+  "owner": "RePort Engine project (original fixture)",
+  "license": "CC0-1.0",
+  "authorization": "own",
+  "allowed_assets": ["*"],
+  "allowed_adaptations": ["code-transformation", "asset-conversion"],
+  "redistribution": "unrestricted",
+  "authorized_integrations": ["rojo", "roblox-studio", "blender"]
+}
