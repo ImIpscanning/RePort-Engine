@@ -11,13 +11,22 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - `report scan`, and export now writes inventory, coverage, unresolved components, dependency map, game profile, compatibility, fidelity, divergence and playability reports.
 - SNES header and checksum detection (`.sfc`/`.smc`), tested with an original fixture.
 - First real Roblox Studio playtests through the official MCP, recorded in `examples/*/studio-playtest.json`.
+- `report playtest`: runs the trace inside Roblox Studio (Play mode) and compares it with the reference, using only allowlisted MCP tools.
+- `examples/exe_tiles`: full chain on a stripped EXE with logic and graphics (reconstruction, validation, Luau, PNG assets, EditableImage host, Studio).
+- `scripts/case_evidence.py`: several input suites, separate reconstruction/translation validation, mutations and coverage, recorded per case.
+- C subset: global one-dimensional arrays and hex literals (IR 0.2.0).
+- `report snes-tiles`: uncompressed SNES 2/4/8bpp tiles and BGR555 palettes to PNG.
 ### Changed
+- `insufficient-evidence` results say `blocking: false` and what is missing; a missing oracle permission or EXE no longer stops build and export.
+- Trace specs may name the step function (`trace.step`).
 - Licence and provenance fields in `report.manifest.json` are optional metadata; a missing manifest no longer blocks local work. Execution permissions are still explicit.
 - The Studio MCP allowlist uses the names the live server exposes.
 ### Fixed
 - Python 3.11: backslash inside an f-string in `scripts/gen_claude_config.py`.
 - A detector test assumed the host compiler emits PE on every OS.
 - Windows CI installed only llvm-mingw.
+- The inventory marked functions of untraced C files VERIFIED when they shared names with the traced file.
+- The C trace harness overflowed the Windows stack on 100 000 inputs.
 
 ## [0.1.0-alpha.1] - 2026-12-16
 

@@ -16,8 +16,14 @@ Semantics preserved explicitly:
 | uninitialized local | 0 (diagnostic emitted) |
 | Luau keyword as identifier | suffixed `_` |
 
+Global one-dimensional arrays (IR 0.2.0): `const int t[N] = {...};` and writable `int a[N];` (missing initializers
+zero-filled, size inferred from the list when `N` is omitted); `a[i]` reads; `a[i] = v` and compound `a[i] += v`
+(the index expression is evaluated once). C index `i` becomes Luau `i + 1`. Hex literals `0x..`. Initializers must be
+constants; assigning to a `const` array and float indices are errors. Out-of-range indices are NOT checked: C reads
+adjacent memory, Luau reads `nil` (info diagnostic per array). Tested by `fixtures/lang/arrays.c` (C vs Luau).
+
 Known differences (reported as diagnostics): no 32-bit overflow wrap (exact below 2^53); division by zero gives inf/nan.
-Rejected with a line-numbered error: pointers, arrays, structs, unions, enums, typedef, switch, goto, continue, do/while,
+Rejected with a line-numbered error: pointers, local arrays, multi-dimensional arrays, structs, unions, enums, typedef, switch, goto, continue, do/while,
 `unsigned`, `static`, `sizeof`, assignment/increment inside expressions, calls to functions not defined in the file (incl. libc).
 
 ## Lua — copied + diagnostics

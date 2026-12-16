@@ -46,4 +46,15 @@ Not verified: Studio, Linux/macOS, CI, Case B ROM.
 - §8: licence fields optional (`core.normalize_manifest`, migration v1→v2); execution permissions unchanged.
 - §4/§9/§19/§21: `report/reports.py` + `report scan`; export writes inventory, coverage, unresolved, dependency map, profile, compatibility, fidelity, divergence and playability reports.
 - §15: SNES header detection with an original fixture; the local commercial ROM was diagnosed read-only (header only); its report stays in `output/` and is not committed.
-- Not done: automated playtest command, exe_case host, visual fidelity, 65C816 analysis.
+- Not done (first V4 pass): automated playtest command, exe_case host, visual fidelity, 65C816 analysis.
+
+## 2026-12-16 — V4, full chain with logic + graphics
+- CI run 49921215549 (`dev/v4`): all 9 jobs success; macOS/py3.11 had been cancelled while waiting for a runner (no step started) and passed on re-run.
+- **exe_tiles** (original CC0 tile game, stripped `-O1 -s` EXE): REA/Ghidra pseudocode → clean reconstruction by an agent that only had the EXE (sources moved out meanwhile; procedural clean room) → (A) reconstructed C vs EXE and (B) Luau vs EXE identical on 10 suites / 40 138 frames, every frame including a hash of the 128×96 framebuffer → graphics tables → PNG (exact round trip) → Studio: 638 frames identical in Play mode + EditableImage host showing the 8 palette colours. Ghidra missed one function and 4 printf arguments; the reconstruction followed the machine code there.
+- `report playtest`: automated Studio comparison with allowlisted MCP tools only (probe script + console). Runs: platformer 397, exe_case 397, exe_tiles 638 frames, all demonstrated, console clean; the user's place was closed and reopened automatically.
+- exe_case: intermediate state (vx, vy, on_ground, frame, gem) via a second driver over the same game core; 10 suites incl. a 100 000-frame run identical for A and B. Mutations: 2 of 4 detected; pit edge and gem box constants are NOT pinned down by these inputs (recorded). exe_tiles: see `evidence/latest.json`.
+- Generated ≠ validated: the Luau of both cases is validated only on the executed inputs listed in `evidence/latest.json`.
+- `insufficient-evidence` now carries `blocking: false` and what is missing; missing `exe-oracle` or a missing EXE no longer stops build/export.
+- Inventory fix: functions of a non-traced C file (the original `game.c` next to the reconstruction) were marked VERIFIED because dependencies were keyed by name across files; VERIFIED is now limited to the traced entry file.
+- C subset: global 1-D arrays + hex literals, tested; a harness stack overflow at 100 000 inputs fixed (static input array).
+- SNES: stage table in `report/snes.py`; uncompressed 2/4/8bpp tiles + BGR555 palettes → PNG (`report snes-tiles`), tested with hand-derived vectors. Analysis, reconstruction, Luau and execution for SNES are not implemented; the local ROM diagnosis is not a port.

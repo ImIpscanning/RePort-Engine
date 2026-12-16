@@ -12,6 +12,18 @@ tools\llvm-mingw\bin\clang -O1 -o examples\exe_case\build\platformer.exe example
 python -m report pipeline examples/exe_case output/exe_case
 ```
 
+Intermediate states and longer, varied inputs (bounded evidence, `evidence/latest.json`): `state_probe.c` is a second
+driver over the same game core that also prints `vx vy on_ground frame gem_taken`; the reconstruction gets clearly marked
+test-harness accessors for them (they only read reconstructed globals). `scripts/case_evidence.py` then runs every suite
+in `evidence-suites.json` (scripted, idle, wall push, left+right, held jump, there-and-back, 3 seeded random runs, a
+100 000-frame run) and compares, separately, (A) the reconstructed C and (B) the Luau with the EXE, plus mutations and
+llvm-cov branch coverage of the original game source:
+```powershell
+tools\llvm-mingw\bin\clang -O1 -o examples\exe_case\build\platformer_state.exe examples\exe_case\state_probe.c
+python scripts/case_evidence.py examples/exe_case
+python -m report playtest output/exe_case       # same trace inside Roblox Studio (Play mode)
+```
+
 Decompile it yourself (needs `python -m report setup ghidra`):
 ```powershell
 python -c "from report import rea; from pathlib import Path; print(rea.decompile(Path('examples/exe_case/build/platformer.exe'), Path('output/exe_case_analysis')))"

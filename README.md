@@ -54,7 +54,11 @@ Verified means an automated test or a recorded command ran and passed on **2026-
 | Clean install from a fresh clone (all 12 pinned tools), full suite on a minimal PATH | ✅ verified (Windows) |
 | Claude Code plugin validates and installs (`claude plugin validate/install`) | ✅ verified |
 | Running the 2D, 2.5D and 3D places **inside Roblox Studio** (Play mode, keyboard input, no console errors) through the official MCP | ✅ 2026-12-16, recorded in `examples/*/studio-playtest.json` |
-| Automated in-Studio playtest command, Studio model import, visual comparison | ⛔ not yet |
+| `report playtest`: the trace runs inside Studio (Play mode) and is compared with the reference; platformer, exe_case, exe_tiles identical | ✅ 2026-12-16 |
+| Full chain on a stripped EXE with logic and graphics (`examples/exe_tiles`): pseudocode → clean reconstruction → validated vs the EXE → Luau → PNG assets → Studio | ✅ bounded to the executed inputs (`evidence/latest.json`) |
+| SNES: header detection; uncompressed 2/4/8bpp tiles + BGR555 palettes → PNG | ✅ (original fixtures) |
+| SNES: 65C816/SPC700 analysis, reconstruction, Luau, running a SNES game in Studio | ⛔ not implemented, so there is no SNES port |
+| Studio model import, comparison of the on-screen Roblox image with a reference | ⛔ not yet |
 | Inventory, profile, compatibility, fidelity and playability reports (`report scan`, written on export) | ✅ logic fidelity from traces; other dimensions reported as NOT_TESTED |
 | Homebrew ROM end to end (Case B) | ⛔ not started |
 | Linux / macOS | ⚠️ installer has pinned builds; **not yet run** on those OSes (CI matrix is configured, not executed) |

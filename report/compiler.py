@@ -3,9 +3,9 @@ Semantics handled explicitly: C int division/modulo truncate toward zero, float-
 C truthiness (0 is false; in Luau 0 is truthy), comparisons yielding int 0/1."""
 import re, json
 
-IR_VERSION = "0.1.0"
-TOKEN = re.compile(r"\s+|//[^\n]*|/\*.*?\*/|(?P<pp>#[^\n]*)|(?P<num>\d+\.\d*[fF]?|\.\d+[fF]?|\d+)|(?P<id>[A-Za-z_]\w*)"
-                   r"|(?P<op>\+\+|--|\+=|-=|\*=|/=|%=|==|!=|<=|>=|&&|\|\||[-+*/%<>=!(){};,])", re.S)
+IR_VERSION = "0.2.0"  # 0.2: global arrays ("array" stmt, "index" expr, assign.index); 0.1 IR is still valid
+TOKEN = re.compile(r"\s+|//[^\n]*|/\*.*?\*/|(?P<pp>#[^\n]*)|(?P<num>0[xX][0-9a-fA-F]+|\d+\.\d*[fF]?|\.\d+[fF]?|\d+)|(?P<id>[A-Za-z_]\w*)"
+                   r"|(?P<op>\+\+|--|\+=|-=|\*=|/=|%=|==|!=|<=|>=|&&|\|\||[-+*/%<>=!(){};,\[\]])", re.S)
 INT_T = {"int", "long", "short", "char", "bool", "_Bool"}
 FLOAT_T = {"float", "double"}
 UNSUPPORTED_KW = {"unsigned", "struct", "union", "goto", "switch", "continue", "do", "static", "sizeof", "enum", "typedef"}
@@ -79,7 +79,7 @@ class Parser:
             line, start = self.peek()[2], self.i
             ret = self.ctype()
             if self.peek(1)[1] != "(":  # global variable(s): module-level state
-                self.i = start; globs += self.decl(); self.expect(";"); continue
+                self.i = start; globs += self.decl(glob=True); self.expect(";"); continue
             name = self.ident(); self.expect("(")
             params = []
             if self.at("void") and self.peek(1)[1] == ")": self.next()
@@ -128,22 +128,53 @@ class Parser:
             return [{"k": "for", "init": init, "cond": cond, "step": step, "body": self.body()}]
         s = self.simple(); self.expect(";"); return s
 
-    def decl(self):
-        t = self.ctype(); out = []
+    def decl(self, glob=False):
+        const = self.at("const"); t = self.ctype(); out = []
         while True:
             line = self.peek()[2]; name = self.ident()
-            if self.at("["): raise CompileError("arrays are outside the supported C subset", line)
+            if self.at("["):
+                if not glob: raise CompileError("local arrays are outside the supported C subset (use a global array)", line)
+                out.append(self.array(name, t, const, line))
+                if not self.at(","): return out
+                self.next(); continue
             init = None
             if self.at("="): self.next(); init = self.expr()
             out.append({"k": "local", "name": name, "type": t, "init": init, "line": line})
             if not self.at(","): return out
             self.next()
 
+    def array(self, name, t, const, line):
+        """Global 1-D array: `T name[N]`, `T name[N] = {...}`, `T name[] = {...}`; missing elements are 0 as in C."""
+        self.expect("[")
+        size = None
+        if self.peek()[0] == "num": size = int(self.next()[1])
+        self.expect("]")
+        if self.at("["): raise CompileError("multi-dimensional arrays are outside the supported C subset", line)
+        init = []
+        if self.at("="):
+            self.next(); self.expect("{")
+            while not self.at("}"):
+                init.append(self.expr())
+                if not self.at("}"): self.expect(",")
+            self.expect("}")
+        size = len(init) if size is None else size
+        if size <= 0: raise CompileError(f"array '{name}' needs a positive size", line)
+        if len(init) > size: raise CompileError(f"too many initializers for '{name}[{size}]'", line)
+        return {"k": "array", "name": name, "type": t, "size": size, "init": init, "const": const, "line": line}
+
     def simple(self):
         k, v, line = self.peek()
         if v in ("++", "--"):
             self.next(); n = self.ident()
             return [{"k": "assign", "name": n, "op": v[0], "value": {"k": "num", "v": "1"}, "line": line}]
+        if k == "id" and self.peek(1)[1] == "[":  # element assignment: a[i] op= v
+            start = self.i; n = self.ident(); self.next(); idx = self.expr(); self.expect("]")
+            if self.peek()[1] in ("=", "+=", "-=", "*=", "/=", "%=", "++", "--"):
+                op = self.next()[1]
+                if op in ("++", "--"):
+                    return [{"k": "assign", "name": n, "index": idx, "op": op[0], "value": {"k": "num", "v": "1"}, "line": line}]
+                return [{"k": "assign", "name": n, "index": idx, "op": op[:-1] or None, "value": self.expr(), "line": line}]
+            self.i = start
         if k == "id" and self.peek(1)[1] in ("=", "+=", "-=", "*=", "/=", "%=", "++", "--"):
             n = self.ident(); op = self.next()[1]
             if op in ("++", "--"):
@@ -172,7 +203,9 @@ class Parser:
                 return {"k": "cast", "type": t, "e": self.unary()}
             e = self.expr(); self.expect(")"); return e
         if k == "num":
-            self.next(); return {"k": "num", "v": v.rstrip("fF")}
+            self.next()
+            if v[:2] in ("0x", "0X"): return {"k": "num", "v": str(int(v, 16))}  # hex literal (int)
+            return {"k": "num", "v": v.rstrip("fF")}
         if k == "id":
             n = self.ident()
             if self.at("("):
@@ -182,6 +215,9 @@ class Parser:
                     if not self.at(")"): self.expect(",")
                 self.expect(")")
                 return {"k": "call", "name": n, "args": args, "line": line}
+            if self.at("["):
+                self.next(); idx = self.expr(); self.expect("]")
+                return {"k": "index", "name": n, "idx": idx, "line": line}
             return {"k": "var", "name": n, "line": line}
         raise CompileError(f"unexpected token {v!r}", line)
 
@@ -199,9 +235,13 @@ class Typer:
         scope = [self.globals, {p["name"]: p["type"] for p in f["params"]}]
         self.stmts(f["body"], scope)
 
-    def lookup(self, scope, n, line):
+    def lookup(self, scope, n, line, want_array=False):
         for s in reversed(scope):
-            if n in s: return s[n]
+            if n in s:
+                t = s[n]
+                if isinstance(t, tuple) != want_array:
+                    raise CompileError(f"'{n}' is {'not ' if want_array else ''}an array" + ("" if want_array else "; index it"), line)
+                return t
         raise CompileError(f"undeclared identifier '{n}'", line)
 
     def stmts(self, ss, scope):
@@ -211,12 +251,25 @@ class Typer:
 
     def stmt(self, s, scope):
         k = s["k"]
-        if k == "local":
+        if k == "array":
+            for e in s["init"]:
+                self.expr(e, scope)
+                if e["k"] not in ("num", "un") or (e["k"] == "un" and e["e"]["k"] != "num"):
+                    raise CompileError(f"initializer of '{s['name']}' must be a constant", s["line"])
+            scope[-1][s["name"]] = ("array", s["type"], s["const"])
+            self.diags.append({"level": "info", "line": s["line"], "msg": f"'{s['name']}[{s['size']}]': out-of-range index is undefined in C; the Luau port raises an error instead"})
+        elif k == "local":
             if s["init"]: self.expr(s["init"], scope)
             else: self.diags.append({"level": "info", "line": s["line"], "msg": f"uninitialized '{s['name']}' set to 0 (C leaves it indeterminate)"})
             scope[-1][s["name"]] = s["type"]
         elif k == "assign":
-            s["type"] = self.lookup(scope, s["name"], s["line"]); self.expr(s["value"], scope)
+            if "index" in s:
+                _, s["type"], const = self.lookup(scope, s["name"], s["line"], want_array=True)
+                if const: raise CompileError(f"assignment to const array '{s['name']}'", s["line"])
+                self.expr(s["index"], scope)
+            else:
+                s["type"] = self.lookup(scope, s["name"], s["line"])
+            self.expr(s["value"], scope)
         elif k in ("expr",): self.expr(s["value"], scope)
         elif k == "return":
             if s["value"]: self.expr(s["value"], scope)
@@ -237,6 +290,9 @@ class Typer:
         k = e["k"]
         if k == "num": e["t"] = "float" if "." in e["v"] else "int"
         elif k == "var": e["t"] = self.lookup(scope, e["name"], e["line"])
+        elif k == "index":
+            _, e["t"], _ = self.lookup(scope, e["name"], e["line"], want_array=True); self.expr(e["idx"], scope)
+            if e["idx"]["t"] == "float": raise CompileError("array index must be an integer", e["line"])
         elif k == "cast": self.expr(e["e"], scope); e["t"] = e["type"]
         elif k == "call":
             f = self.sigs.get(e["name"])
@@ -265,8 +321,8 @@ def parse_c(src):
     return {"ir_version": IR_VERSION, "source_lang": "C", "globals": globs, "functions": funcs, "diagnostics": diags}
 
 
-IR_STMT = {"local", "assign", "expr", "return", "break", "if", "while", "for", "block"}
-IR_EXPR = {"num", "var", "cast", "call", "un", "bin"}
+IR_STMT = {"local", "array", "assign", "expr", "return", "break", "if", "while", "for", "block"}
+IR_EXPR = {"num", "var", "cast", "call", "un", "bin", "index"}
 
 
 def validate_ir(ir):
@@ -276,18 +332,21 @@ def validate_ir(ir):
         errs.append(f"incompatible ir_version {ir.get('ir_version')}")
     def ex(e, path):
         if not isinstance(e, dict) or e.get("k") not in IR_EXPR: errs.append(f"{path}: bad expr"); return
-        for c in ("l", "r", "e"):
+        for c in ("l", "r", "e", "idx"):
             if c in e: ex(e[c], path + "." + c)
         for i, a in enumerate(e.get("args", [])): ex(a, f"{path}.args[{i}]")
     def st(ss, path):
         for i, s in enumerate(ss or []):
             p = f"{path}[{i}]"
             if s.get("k") not in IR_STMT: errs.append(f"{p}: bad stmt"); continue
-            for c in ("value", "init", "cond"):
+            for c in ("value", "init", "cond", "index"):
                 if isinstance(s.get(c), dict): ex(s[c], p + "." + c)
+            if s.get("k") == "array":
+                if not isinstance(s.get("size"), int) or s["size"] < len(s.get("init", [])): errs.append(f"{p}: bad array size")
+                for j, e in enumerate(s.get("init", [])): ex(e, f"{p}.init[{j}]")
             for c in ("then", "else", "body", "step"):
                 if isinstance(s.get(c), list): st(s[c], p + "." + c)
-            if isinstance(s.get("init"), list): st(s["init"], p + ".init")
+            if s.get("k") == "for": st(s["init"], p + ".init")
     st(ir.get("globals"), "globals")
     for f in ir.get("functions", []):
         if not f.get("name"): errs.append("function without name")
@@ -338,6 +397,7 @@ class LuauGen:
         k = e["k"]
         if k == "num": return e["v"], 9
         if k == "var": return self.name(e["name"]), 9
+        if k == "index": return f"{self.name(e['name'])}[{self.idx(e['idx'])}]", 9
         if k == "cast": return self.coerce(e["e"], e["type"])
         if k == "call":
             args = ", ".join(self.coerce(a, a["want"])[0] for a in e["args"])
@@ -358,6 +418,11 @@ class LuauGen:
         lop = "~=" if op == "!=" else op; pr = LUAU_PREC[lop]
         return f"{self.paren(l, lp, pr)} {lop} {self.paren(r, rp, pr + 1)}", pr
 
+    def idx(self, e):
+        """C index (0-based) -> Luau table index (1-based)."""
+        if e["k"] == "num": return str(int(e["v"]) + 1)
+        s, p = self.val(e); return f"{self.paren(s, p, 5)} + 1"
+
     def block(self, ss, ind):
         return [line for s in ss for line in self.stmt(s, ind)]
 
@@ -366,6 +431,21 @@ class LuauGen:
         if k == "local":
             v = self.coerce(s["init"], s["type"])[0] if s["init"] else "0"
             return [f"{t}local {self.name(s['name'])}: number = {v}"]
+        if k == "array":
+            vals = [self.coerce(e, s["type"])[0] for e in s["init"]] + ["0"] * (s["size"] - len(s["init"]))
+            rows = [", ".join(vals[i:i + 16]) for i in range(0, len(vals), 16)]
+            kind = "const " if s["const"] else ""
+            return [f"{t}-- {kind}{s['type']} {s['name']}[{s['size']}] (C index i -> Luau index i + 1)",
+                    f"{t}local {self.name(s['name'])}: {{number}} = {{", *[f"{t}\t{r}," for r in rows], f"{t}}}"]
+        if k == "assign" and "index" in s:
+            n = self.name(s["name"])
+            if not s["op"]:
+                return [f"{t}{n}[{self.idx(s['index'])}] = {self.coerce(s['value'], s['type'])[0]}"]
+            # compound: evaluate the index once, as C does
+            e = {"k": "bin", "op": s["op"], "l": {"k": "var", "name": "__i_elem", "t": s["type"]}, "r": s["value"]}
+            e["t"] = "float" if "float" in (s["type"], s["value"]["t"]) else "int"
+            return [f"{t}do", f"{t}\tlocal __i = {self.idx(s['index'])}", f"{t}\tlocal __i_elem = {n}[__i]",
+                    f"{t}\t{n}[__i] = {self.coerce(e, s['type'])[0]}", f"{t}end"]
         if k == "assign":
             n = self.name(s["name"])
             if s["op"]:

@@ -28,16 +28,23 @@ def _calls(node, out):
     return out
 
 
-def inventory(source, verdict=None, entry=()) -> dict:
+def inventory(source, verdict=None, entry=(), entry_file=None) -> dict:
     """One item per file, plus one per function/global of parsed C sources. verdict: the project's test verdict,
-    used only to mark functions reachable from the traced entry points as VERIFIED (scope: the executed traces)."""
+    used only to mark functions of entry_file (the source that was compiled and traced) reachable from the traced
+    entry points as VERIFIED (scope: the executed traces)."""
     root = Path(source)
-    items, deps = [], {}
+    items, deps, file_deps = [], {}, {}
     for f in sorted(p for p in root.rglob("*") if p.is_file()):
         rel = f.relative_to(root).as_posix(); ext = f.suffix.lower()
         it = {"id": "file:" + rel, "kind": "file", "path": rel, "bytes": f.stat().st_size, "sha256": sha256_file(f)}
         if f.name in META_FILES:
             it.update(status="NOT_APPLICABLE", reason=META_FILES[f.name])
+        elif f.name == "interface.json" and "reconstructed" in f.parts:
+            it.update(status="NOT_APPLICABLE", reason="reconstruction interface (names the traced functions)")
+            # gaps the reconstruction itself declares stay visible as UNRESOLVED components (V4 §5)
+            for k, gap in enumerate(json.loads(f.read_text(encoding="utf-8")).get("unresolved", [])):
+                items.append({"id": f"gap:{rel}:{k}", "kind": "reconstruction-gap", "path": rel, "status": "UNRESOLVED",
+                              "reason": gap})
         elif f.name.endswith(".client.luau") or f.name.endswith(".server.luau"):
             it.update(status="ADAPTED", category="roblox-adaptation", reason="hand-written Roblox host layer (not recovered code)")
         elif ext in detect.LANG_EXT:
@@ -68,20 +75,20 @@ def inventory(source, verdict=None, entry=()) -> dict:
                               "type": g.get("type"), "status": "ADAPTED", "provenance": prov})
             for fn in ir["functions"]:
                 calls = sorted(_calls(fn["body"], set()))
-                deps[fn["name"]] = calls
+                deps[fn["name"]] = calls; file_deps.setdefault(rel, {})[fn["name"]] = calls
                 items.append({"id": f"function:{rel}:{fn['name']}", "kind": "function", "path": rel, "name": fn["name"],
                               "params": [p["type"] for p in fn["params"]], "returns": fn["ret"], "calls": calls,
                               "status": "UNRESOLVED" if errs else "ADAPTED", "provenance": prov,
                               "reason": "; ".join(d["msg"] for d in errs) or None})
     # functions reachable from the traced entry points inherit the trace verdict, and only within that scope
-    if verdict == "demonstrated" and entry:
-        seen, todo = set(), list(entry)
+    if verdict == "demonstrated" and entry and entry_file:
+        graph, seen, todo = file_deps.get(entry_file, {}), set(), list(entry)
         while todo:
             n = todo.pop()
-            if n in seen or n not in deps: continue
-            seen.add(n); todo += deps[n]
+            if n in seen or n not in graph: continue
+            seen.add(n); todo += graph[n]
         for it in items:
-            if it["kind"] == "function" and it["name"] in seen and it["status"] == "ADAPTED":
+            if it["kind"] == "function" and it["path"] == entry_file and it["name"] in seen and it["status"] == "ADAPTED":
                 it.update(status="VERIFIED", validation_scope="identical outputs on the executed traces only; not a proof for all inputs")
                 if it["provenance"] == "INFERRED": it["provenance"] = "VALIDATED"
     counts = {s: sum(1 for i in items if i["status"] == s) for s in ITEM_STATUSES}
@@ -124,9 +131,9 @@ def _dump(path, data):
     Path(path).write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def write_all(source, out_dir, test_result=None, entry=(), playtest=None) -> dict:
+def write_all(source, out_dir, test_result=None, entry=(), playtest=None, entry_file=None) -> dict:
     out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
-    inv = inventory(source, (test_result or {}).get("verdict"), entry)
+    inv = inventory(source, (test_result or {}).get("verdict"), entry, entry_file)
     unresolved = [i for i in inv["items"] if i["status"] in ("UNRESOLVED", "UNSUPPORTED")]
     _dump(out / "inventory.json", inv["items"])
     _dump(out / "reconstruction-coverage.json", {"counts": inv["counts"], "note": "inventory coverage is not behaviour coverage"})

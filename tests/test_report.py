@@ -30,6 +30,18 @@ class Manifest(unittest.TestCase):
             self.assertEqual(r["failed"], {})
             # no reference-build permission by default: equivalence is honestly not established
             self.assertEqual(r["verdict"], "insufficient-evidence")
+
+    def test_missing_oracle_permission_is_informative_not_blocking(self):
+        with tempfile.TemporaryDirectory() as t:
+            src = Path(t) / "src"; shutil.copytree(ROOT / "examples/exe_tiles", src)
+            (src / "report.manifest.json").unlink()  # defaults: no execution permissions
+            r = cli.pipeline(src, Path(t) / "p")
+            self.assertEqual(r["failed"], {})  # build and export still ran
+            res = json.loads((Path(t) / "p/output/equivalence_report.json").read_text())
+            self.assertEqual((res["verdict"], res["blocking"]), ("insufficient-evidence", False))
+            self.assertIn("exe-oracle", res["missing"][0])
+            self.assertTrue((Path(t) / "p/export/reports/fidelity-report.json").exists())
+
     def test_drm_refused(self):
         self.assertTrue(core.validate_manifest({**GOOD_MANIFEST, "drm_circumvention": True}))
 
@@ -234,6 +246,50 @@ class LanguageEquivalence(unittest.TestCase):
         self.assertEqual((len(ref), len(port)), (len(CASES), len(CASES)))
         for (n, a), r, p in zip(CASES, ref, port):
             self.assertEqual(float(r), float(p), f"{n}{a}: C={r} Luau={p}")
+
+
+ARRAY_CASES = [("lookup", (0,)), ("lookup", (2,)), ("lookup", (3,)), ("lookup", (5,)), ("accumulate", (13,)),
+               ("get_count", (0,)), ("get_count", (1,)), ("get_count", (2,)), ("get_count", (3,)), ("get_hits", ())]
+
+
+class Arrays(unittest.TestCase):
+    def test_rejections(self):
+        for src, msg in (("const int t[2] = {1, 2};\nvoid f(void) { t[0] = 3; }", "const"),
+                         ("void f(void) { int a[3]; }", "array"), ("int m[2][2];", "array"),
+                         ("int t[2];\nint f(float x) { return t[x]; }", "index")):
+            with self.assertRaises(compiler.CompileError, msg=src) as e:
+                code, ir = compiler.c_to_luau(src)
+                errs = [d for d in ir["diagnostics"] if d["level"] == "error"]
+                if errs: raise compiler.CompileError(errs[0]["msg"])
+            self.assertIn(msg, str(e.exception).lower(), src)
+
+    @unittest.skipUnless(CC and LUAU, "needs clang/gcc and luau (tools/)")
+    def test_c_and_luau_agree(self):
+        src = (ROOT / "fixtures/lang/arrays.c").read_text()
+        code, _ = compiler.c_to_luau(src)
+        with tempfile.TemporaryDirectory() as t:
+            t = Path(t)
+            calls = "".join(f'printf("%d\\n", {n}({", ".join(map(str, a))}));' for n, a in ARRAY_CASES)
+            (t / "ref.c").write_text(src + f"\n#include <stdio.h>\nint main(void){{{calls}return 0;}}\n")
+            subprocess.run([CC, "-o", str(t / "ref.exe"), str(t / "ref.c")], check=True, capture_output=True)
+            ref = subprocess.run([str(t / "ref.exe")], capture_output=True, text=True, check=True).stdout.split()
+            lcalls = "".join(f'print(string.format("%d", M.{n}({", ".join(map(str, a))})))\n' for n, a in ARRAY_CASES)
+            (t / "port.luau").write_text(f"local M = (function()\n{code}\nend)()\n{lcalls}")
+            port = subprocess.run([LUAU, str(t / "port.luau")], capture_output=True, text=True, check=True).stdout.split()
+        self.assertEqual(ref, port)
+        self.assertEqual(len(ref), len(ARRAY_CASES))
+        self.assertEqual(ref[1:4], ["16", "255", "0"])  # hex literals; table[5] is zero-filled
+        self.assertEqual(ref[9], "13")  # the index expression with a side effect ran once per compound assignment
+
+
+class StudioPlaytestParsing(unittest.TestCase):
+    def test_console_chunks(self):
+        from report import playtest
+        text = ("noise\n12:00 RPT_BEGIN|abc|3\nRPT|old|0|9,9\n12:00 RPT|abc|0|1,2;3,4\nRPT|abc|2|5.5,6\nRPT_END|abc\n")
+        frames, done = playtest.parse_console(text, "abc", ["x", "y"])
+        self.assertTrue(done)
+        self.assertEqual(frames, [{"x": 1, "y": 2}, {"x": 3, "y": 4}, {"x": 5.5, "y": 6}])  # other runs ignored
+        self.assertIn("Game.game_step(", playtest.probe_script({"inputs": [[0, 1, 0]], "fields": {"x": "get_x"}, "step": "game_step"}, "r1"))
 
 
 @unittest.skipUnless(ANALYZE, "needs luau-analyze (tools/)")

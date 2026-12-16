@@ -113,7 +113,18 @@ def h_assets(p):
         except blender.BlenderError as e:
             a["conversion"] = {"error": str(e)[-500:]}; failed += 1
     assets.write_manifest(res, p.root / "output" / "asset_manifest.json")
-    return {"unique": res["unique"], "total": len(res["assets"]), "models_converted": converted, "models_failed": failed}
+    out = {"unique": res["unique"], "total": len(res["assets"]), "models_converted": converted, "models_failed": failed}
+    entry = game_cfg(p).get("entry")
+    iface = (p.root / "input" / entry).parent / "interface.json" if entry else None
+    if iface and iface.exists() and json.loads(iface.read_text(encoding="utf-8")).get("graphics_tables"):
+        # graphics recovered as code tables (reconstructed C) -> indexed PNG sheets
+        try:
+            g = assets.tables_to_png((p.root / "input" / entry).read_text(encoding="utf-8"),
+                                     json.loads(iface.read_text(encoding="utf-8")), p.root / "output" / "assets")
+            out["tables_converted"] = [{k: a[k] for k in ("file", "size", "round_trip_exact")} for a in g["assets"]]
+        except ImportError:
+            out["tables_converted"] = "skipped: Pillow not installed (pip install pillow)"
+    return out
 
 
 def game_cfg(p):
@@ -134,7 +145,7 @@ def lua_literal(v, ind=""):
     return "{\n" + "".join(f"{inner}{k} = {lua_literal(x, inner)},\n" for k, x in zip(keys, v.values())) + ind + "}"
 
 
-def h_build(p):
+def place_tree(p):
     cfg, luau = game_cfg(p), p.root / "output" / "luau"
     if not cfg.get("entry"): raise core.ReportError("input/report.game.json with an 'entry' is required to build a place")
     entry = luau / (Path(cfg["entry"]).stem + ".luau")
@@ -153,6 +164,12 @@ def h_build(p):
     }
     if cfg.get("host"):
         tree["StarterPlayer.StarterPlayerScripts"] = {"Host.client.luau": (p.root / "input" / cfg["host"]).read_text(encoding="utf-8")}
+    return tree, kind
+
+
+def h_build(p):
+    cfg = game_cfg(p)
+    tree, kind = place_tree(p)
     res = studio.build(p.root / "output" / "place", cfg.get("name", "RePortGame"), tree)
     res["runtime"] = kind
     res["typecheck"] = studio.typecheck(p.root / "output" / "place")
@@ -165,8 +182,8 @@ def c_trace_harness(src, trace):
     fields = trace["fields"]
     fmt = ",".join(f'\\"{k}\\":%d' for k in fields)
     args = ",".join(f"{g}()" for g in fields.values())
-    return (src + f"\n#include <stdio.h>\nint main(void){{int in[][3]={{{rows}}};int n={len(ins)};"
-            f'printf("{{\\"frames\\":[");for(int i=0;i<n;i++){{step(in[i][0],in[i][1],in[i][2]);'
+    return (src + f"\n#include <stdio.h>\nint main(void){{static int in[][3]={{{rows}}};int n={len(ins)};"
+            f'printf("{{\\"frames\\":[");for(int i=0;i<n;i++){{{trace.get("step", "step")}(in[i][0],in[i][1],in[i][2]);'
             f'printf("%s{{{fmt}}}",i?",":"",{args});}}printf("]}}");return 0;}}\n')
 
 
@@ -174,27 +191,27 @@ def luau_trace_harness(trace):
     rows = ",".join("{%d,%d,%d}" % tuple(i) for i in trace["inputs"])
     fmt = ",".join(f'"{k}":%.17g' for k in trace["fields"])
     args = ",".join(f"Game.{g}()" for g in trace["fields"].values())
-    return (f"local out = {{}}\nfor _, i in {{{rows}}} do\n\tGame.step(i[1], i[2], i[3])\n"
+    return (f"local out = {{}}\nfor _, i in {{{rows}}} do\n\tGame.{trace.get('step', 'step')}(i[1], i[2], i[3])\n"
             f"\ttable.insert(out, string.format('{{{fmt}}}', {args}))\nend\n"
             f"print('{{\"frames\":[' .. table.concat(out, ',') .. ']}}')\n")
 
 
-def h_test(p):
-    cfg = game_cfg(p); trace = cfg.get("trace")
-    if not trace: return {"verdict": "insufficient-evidence", "reason": "no trace spec in report.game.json"}
+def reference_trace(p, cfg, trace):
+    """The reference side of a comparison: the own EXE (exe-oracle) or the C reference (reference-build).
+    Returns (trace_or_None, notes); None means no reference could be executed, never a pipeline failure."""
     entry = p.root / "input" / cfg["entry"]
-    ref = port = None; notes = []
+    ref = None; notes = []
     cc = core.which("gcc") or core.which("clang")
     oracle = cfg.get("oracle_exe")
     if oracle:  # Case A: the original EXE is the reference; the reconstructed C is only the port's source
-        if "exe-oracle" not in p.config["manifest"].get("authorized_integrations", []):
-            raise core.ReportError("oracle_exe set but the manifest does not authorize 'exe-oracle' (running a binary)")
         src_root = Path(p.config["source"]).resolve()
         exe = (src_root / oracle["path"]).resolve()
-        if not exe.is_relative_to(src_root):
+        if not exe.is_relative_to(src_root):  # security boundary: a hard error, not an evidence gap
             raise core.ReportError("oracle_exe path must stay inside the authorized source folder")
+        if "exe-oracle" not in p.config["manifest"].get("authorized_integrations", []):
+            return None, ["reference not executed: running the oracle EXE needs 'exe-oracle' in the manifest's authorized_integrations"]
         if not exe.exists():
-            raise core.ReportError(f"oracle executable not found: {exe} (build it first: see examples/exe_case/README.md)")
+            return None, [f"reference not executed: oracle executable not found: {oracle['path']} (build it first, see the case README)"]
         ref = equivalence.run_exe_trace(exe, trace["inputs"], oracle["fields"])
         notes.append(f"reference = own executable {exe.name} sha256 {core.sha256_file(exe)[:16]}")
     elif entry.suffix == ".c" and "reference-build" not in p.config["manifest"].get("authorized_integrations", []):
@@ -208,12 +225,24 @@ def h_test(p):
         ref = json.loads(subprocess.run([str(exe)], capture_output=True, text=True, timeout=60).stdout)
     else:
         notes.append("reference not executed: no C compiler (gcc/clang) on PATH")
+    return ref, notes
+
+
+def h_test(p):
+    cfg = game_cfg(p); trace = cfg.get("trace")
+    if not trace: return {"verdict": "insufficient-evidence", "blocking": False, "reason": "no trace spec in report.game.json"}
+    entry = p.root / "input" / cfg["entry"]
+    ref, notes = reference_trace(p, cfg, trace)
     port = equivalence.run_luau_trace(p.root / "output" / "luau" / (entry.stem + ".luau"), luau_trace_harness(trace))
     if port is None: notes.append("port not executed: `luau` CLI not on PATH")
     for t in (ref, port):
         if t is not None: t["inputs"] = trace["inputs"]
     res = equivalence.compare(ref, port, trace.get("tolerance"))
     res["notes"] = notes
+    if res["verdict"] == "insufficient-evidence":
+        # informative, never a pipeline stop: build/export continue and the reports show NOT_TESTED
+        res.update(blocking=False, missing=[n for n in notes if "not executed" in n] or [res.get("reason")],
+                   meaning="no claim about equivalence either way; the port was still generated, built and exported")
     (p.root / "output" / "equivalence_report.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
     return res
 
@@ -226,10 +255,12 @@ def h_export(p):
     from . import reports
     cfg = game_cfg(p)
     # roots the trace harness drives: step() plus one getter per traced field
-    entry = ["step"] + [f"get_{f}" for f in cfg.get("trace", {}).get("fields", [])]
+    tr = cfg.get("trace", {})
+    entry = [tr.get("step", "step")] + list(tr["fields"].values() if isinstance(tr.get("fields"), dict) else [])
     pt = p.root / "input" / "studio-playtest.json"  # recorded real Studio playtest, if any
     summary = reports.write_all(p.root / "input", dst / "reports", p.state()["completed"].get("test", {}).get("result"),
-                                entry, json.loads(pt.read_text(encoding="utf-8")) if pt.exists() else None)
+                                entry, json.loads(pt.read_text(encoding="utf-8")) if pt.exists() else None,
+                                entry_file=Path(cfg["entry"]).as_posix() if cfg.get("entry") else None)
     return {"export": str(dst), "reports": summary}
 
 
@@ -357,8 +388,16 @@ def main(argv=None):
                  ("agents", "list Claude Code agents"), ("verify", "run every test suite"), ("audit", "docs/registry/tests consistency")]:
         sub.add_parser(c, help=h)
     cp = sub.add_parser("compatibility", help="adapter compatibility matrix (optionally for a project)"); cp.add_argument("project", nargs="?")
+    pt = sub.add_parser("playtest", help="run the trace inside Roblox Studio via the official MCP and compare with the reference")
+    pt.add_argument("project"); pt.add_argument("--close-open-place", action="store_true",
+                                                help="allow closing the place open in Studio (without saving) and reopen it afterwards")
     sc = sub.add_parser("scan", help="inventory, coverage, dependency map, game profile and compatibility report of any input (reads only)")
     sc.add_argument("source"); sc.add_argument("-o", "--output", required=True)
+    sn = sub.add_parser("snes-tiles", help="uncompressed SNES 2/4/8bpp tiles (+ BGR555 palette) at given offsets -> PNG (reads only)")
+    sn.add_argument("file"); sn.add_argument("-o", "--output", required=True)
+    sn.add_argument("--offset", type=lambda v: int(v, 0), required=True); sn.add_argument("--count", type=int, required=True)
+    sn.add_argument("--bpp", type=int, choices=(2, 4, 8), default=4); sn.add_argument("--palette", type=lambda v: int(v, 0))
+    sn.add_argument("--colors", type=int, help="palette entries to read (default 2^bpp)")
     pl = sub.add_parser("pipeline", help="init + every phase end to end, resumable")
     pl.add_argument("source"); pl.add_argument("project"); pl.add_argument("--force", action="store_true", help="start over")
     i = sub.add_parser("init", help="create a project from a source folder (report.manifest.json optional)")
@@ -401,6 +440,14 @@ def main(argv=None):
             if not r["ok"]: sys.exit(1)
             return
         if a.cmd == "pipeline": return out(pipeline(a.source, a.project, a.force))
+        if a.cmd == "playtest":
+            from . import playtest
+            p = core.Project(a.project); cfg = game_cfg(p)
+            return out(playtest.playtest(p, place_tree(p)[0], reference_trace(p, cfg, cfg.get("trace") or {}) if cfg.get("trace") else (None, []),
+                                         a.close_open_place))
+        if a.cmd == "snes-tiles":
+            from . import snes
+            return out({**snes.convert(a.file, a.output, a.offset, a.count, a.bpp, a.palette, a.colors), "stages": snes.STAGES})
         if a.cmd == "scan":
             from . import reports
             return out(reports.write_all(a.source, a.output))

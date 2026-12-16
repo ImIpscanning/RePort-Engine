@@ -1,0 +1,327 @@
+{
+ "case": "exe_tiles",
+ "oracle": {
+  "path": "build/tiles.exe",
+  "sha256": "f591e89faeab6d5fde189516eab6174a59508164c2193d5d791a7024c2008abc",
+  "fields": [
+   "x",
+   "y",
+   "score",
+   "fbhash",
+   "vx",
+   "vy",
+   "ground"
+  ]
+ },
+ "reconstruction": {
+  "path": "reconstructed/game.c",
+  "sha256": "07a883ffedaec6dda2a29750acb89d4c8f36c5be560093f4daa9ac7bcaf8f961"
+ },
+ "scope": "identical outputs on these executed inputs only; not a proof for all inputs",
+ "suites": [
+  {
+   "name": "scripted",
+   "purpose": "the trace in report.game.json",
+   "frames": 638,
+   "A_reconstruction_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "distinct_values_seen": {
+    "x": 152,
+    "y": 105,
+    "score": 5,
+    "fbhash": 313,
+    "vx": 3,
+    "vy": 58,
+    "ground": 2
+   }
+  },
+  {
+   "name": "idle",
+   "purpose": "no input: gravity, landing, rest",
+   "frames": 600,
+   "A_reconstruction_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "distinct_values_seen": {
+    "x": 1,
+    "y": 1,
+    "score": 1,
+    "fbhash": 1,
+    "vx": 1,
+    "vy": 1,
+    "ground": 1
+   }
+  },
+  {
+   "name": "left-wall-push",
+   "purpose": "walk into the left boundary and keep pushing",
+   "frames": 400,
+   "A_reconstruction_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "distinct_values_seen": {
+    "x": 16,
+    "y": 1,
+    "score": 1,
+    "fbhash": 15,
+    "vx": 1,
+    "vy": 1,
+    "ground": 1
+   }
+  },
+  {
+   "name": "left-and-right",
+   "purpose": "both directions at once (vx must cancel) with jump held",
+   "frames": 300,
+   "A_reconstruction_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "distinct_values_seen": {
+    "x": 1,
+    "y": 37,
+    "score": 1,
+    "fbhash": 22,
+    "vx": 1,
+    "vy": 37,
+    "ground": 2
+   }
+  },
+  {
+   "name": "run-right-jump-held",
+   "purpose": "hold jump while running right: repeated jumps, landings, falls",
+   "frames": 900,
+   "A_reconstruction_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "distinct_values_seen": {
+    "x": 112,
+    "y": 80,
+    "score": 4,
+    "fbhash": 157,
+    "vx": 1,
+    "vy": 41,
+    "ground": 2
+   }
+  },
+  {
+   "name": "there-and-back",
+   "purpose": "long run right, then left while jumping",
+   "frames": 3000,
+   "A_reconstruction_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "distinct_values_seen": {
+    "x": 74,
+    "y": 54,
+    "score": 1,
+    "fbhash": 105,
+    "vx": 3,
+    "vy": 54,
+    "ground": 2
+   }
+  },
+  {
+   "name": "random-s1",
+   "purpose": "seeded random, right-biased",
+   "frames": 5000,
+   "A_reconstruction_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "distinct_values_seen": {
+    "x": 114,
+    "y": 129,
+    "score": 4,
+    "fbhash": 798,
+    "vx": 3,
+    "vy": 58,
+    "ground": 2
+   }
+  },
+  {
+   "name": "random-s2",
+   "purpose": "seeded random, uniform",
+   "frames": 5000,
+   "A_reconstruction_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "distinct_values_seen": {
+    "x": 61,
+    "y": 88,
+    "score": 1,
+    "fbhash": 665,
+    "vx": 3,
+    "vy": 49,
+    "ground": 2
+   }
+  },
+  {
+   "name": "random-s3",
+   "purpose": "seeded random, jump-heavy",
+   "frames": 5000,
+   "A_reconstruction_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "distinct_values_seen": {
+    "x": 118,
+    "y": 127,
+    "score": 5,
+    "fbhash": 1828,
+    "vx": 3,
+    "vy": 58,
+    "ground": 2
+   }
+  },
+  {
+   "name": "long-random",
+   "purpose": "long sequence (renders and hashes the framebuffer every frame)",
+   "frames": 20000,
+   "A_reconstruction_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "distinct_values_seen": {
+    "x": 113,
+    "y": 119,
+    "score": 5,
+    "fbhash": 368,
+    "vx": 3,
+    "vy": 58,
+    "ground": 2
+   }
+  }
+ ],
+ "mutations": [
+  {
+   "name": "tile_gfx row 0 of tile 0: first pixel 0 -> 1",
+   "detected": true,
+   "detected_by": "scripted",
+   "first_mismatch": {
+    "frame": 0,
+    "field": "fbhash",
+    "ref": 797268,
+    "port": 258362
+   }
+  },
+  {
+   "name": "gravity +3 -> +2",
+   "detected": true,
+   "detected_by": "scripted",
+   "first_mismatch": {
+    "frame": 1,
+    "field": "y",
+    "ref": 1099,
+    "port": 1098
+   }
+  },
+  {
+   "name": "respawn threshold 1664 -> 1665",
+   "detected": true,
+   "detected_by": "scripted",
+   "first_mismatch": {
+    "frame": 295,
+    "field": "x",
+    "ref": 128,
+    "port": 864
+   }
+  },
+  {
+   "name": "coin probe corner +127 -> +126",
+   "detected": false,
+   "detected_by": null,
+   "first_mismatch": null
+  }
+ ],
+ "original_source_coverage": {
+  "source": "game.c",
+  "lines_percent": 95.71,
+  "branches_percent": 91.89,
+  "functions_percent": 80,
+  "branch_outcomes_never_taken": [
+   {
+    "line": 84,
+    "outcome": "true"
+   },
+   {
+    "line": 98,
+    "outcome": "true"
+   },
+   {
+    "line": 138,
+    "outcome": "false"
+   }
+  ]
+ },
+ "recorded": "2026-12-16",
+ "built_from_commit": "a140157",
+ "uncommitted_changes_possible": true
+}

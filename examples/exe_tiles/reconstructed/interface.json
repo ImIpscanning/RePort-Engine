@@ -1,0 +1,43 @@
+{
+  "step": "game_step",
+  "columns": {
+    "x": "get_x",
+    "y": "get_y",
+    "score": "get_score",
+    "fbhash": "fb_hash",
+    "vx": "get_vx",
+    "vy": "get_vy",
+    "ground": "get_ground"
+  },
+  "render": "render",
+  "pixel": "get_pixel",
+  "color": "get_color",
+  "framebuffer": {
+    "width": 128,
+    "height": 96
+  },
+  "graphics_tables": [
+    {
+      "array": "tile_gfx",
+      "role": "map tiles (0 empty, 1/2 solid, 3 coin), palette indices",
+      "tile_w": 8,
+      "tile_h": 8,
+      "count": 4
+    },
+    {
+      "array": "player_sprite",
+      "role": "player sprite, palette indices, 0 = transparent",
+      "tile_w": 8,
+      "tile_h": 8,
+      "count": 1
+    }
+  ],
+  "palette_array": "palette",
+  "unresolved": [
+    "palette length (0x140003060): 8 entries inferred from layout and pixel values; get_color has no bounds check in the EXE",
+    "palette colour format: values look like 0x00RRGGBB but no code in the binary interprets them; channel order not established",
+    "get_pixel/get_color with out-of-range indices read adjacent memory in the EXE; the port behaves differently (outside the documented contract)",
+    "int32 wrap-around not analysed exhaustively; no reachable overflow identified; generated Luau does not wrap",
+    "driver behaviour (malformed stdin, EOF, --fb output) not ported by design"
+  ]
+}

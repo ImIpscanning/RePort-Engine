@@ -143,7 +143,7 @@ class SafetyGates(unittest.TestCase):
 class V4Reports(unittest.TestCase):
     def test_inventory_statuses_and_scope(self):
         from report import reports
-        inv = reports.inventory(core.REPO_ROOT / "examples/exe_case", "demonstrated", ["step", "get_x"])
+        inv = reports.inventory(core.REPO_ROOT / "examples/exe_case", "demonstrated", ["step", "get_x"], "reconstructed/game.c")
         by = {i["id"]: i for i in inv["items"]}
         self.assertEqual(by["file:report.manifest.json"]["status"], "NOT_APPLICABLE")
         step = by["function:reconstructed/game.c:step"]
@@ -152,14 +152,66 @@ class V4Reports(unittest.TestCase):
         self.assertEqual(by["file:main.c"]["status"], "UNRESOLVED")  # outside the C subset: listed, never dropped
         files = {p.relative_to(core.REPO_ROOT / "examples/exe_case").as_posix() for p in (core.REPO_ROOT / "examples/exe_case").rglob("*") if p.is_file()}
         self.assertEqual(files, {i["path"] for i in inv["items"] if i["kind"] == "file"})  # nothing omitted
-        unverified = reports.inventory(core.REPO_ROOT / "examples/exe_case", "insufficient-evidence", ["step"])
+        unverified = reports.inventory(core.REPO_ROOT / "examples/exe_case", "insufficient-evidence", ["step"], "reconstructed/game.c")
         self.assertFalse(any(i["status"] == "VERIFIED" for i in unverified["items"]))
+
+    def test_verified_only_in_traced_file_and_gaps_listed(self):
+        from report import reports
+        inv = reports.inventory(core.REPO_ROOT / "examples/exe_tiles", "demonstrated", ["game_step", "fb_hash"], "reconstructed/game.c")
+        verified = {i["path"] for i in inv["items"] if i["status"] == "VERIFIED"}
+        self.assertEqual(verified, {"reconstructed/game.c"})  # the original game.c was never traced: never VERIFIED
+        gaps = [i for i in inv["items"] if i["kind"] == "reconstruction-gap"]
+        self.assertTrue(gaps and all(g["status"] == "UNRESOLVED" for g in gaps))
 
     def test_fidelity_mapping(self):
         from report import reports
         dims, div = reports.fidelity({"verdict": "incompatible", "first_mismatch": {"frame": 3}})
         self.assertEqual((dims["logic"]["status"], dims["visual"]["status"], div["first_mismatch"]["frame"]), ("DIVERGENT", "NOT_TESTED", 3))
         self.assertEqual(reports.fidelity(None)[0]["logic"]["status"], "NOT_TESTED")
+
+
+class SNESGraphics(unittest.TestCase):
+    """Hand-derived vectors from the public SNES planar/BGR555 formats, plus round trips on original synthetic data."""
+    def test_2bpp_row_vector(self):
+        from report import snes
+        data = bytes([0x81, 0xC0]) + bytes(14)  # row 0: plane0 10000001, plane1 11000000
+        self.assertEqual(snes.decode_tiles(data, 2)[0][:8], [3, 2, 0, 0, 0, 0, 0, 1])
+
+    def test_4bpp_upper_planes(self):
+        from report import snes
+        data = bytearray(32); data[1] = 0x80; data[17] = 0x80  # pixel 0: plane1 and plane3 set -> 0b1010
+        self.assertEqual(snes.decode_tiles(bytes(data), 4)[0][0], 10)
+
+    def test_round_trip_all_depths(self):
+        import random
+        from report import snes
+        rng = random.Random(5)
+        for bpp in (2, 4, 8):
+            tiles = [[rng.randrange(1 << bpp) for _ in range(64)] for _ in range(3)]
+            enc = snes.encode_tiles(tiles, bpp)
+            self.assertEqual(len(enc), 3 * snes.TILE_BYTES[bpp])
+            self.assertEqual(snes.decode_tiles(enc, bpp), tiles)
+        with self.assertRaises(ValueError): snes.decode_tiles(bytes(31), 4)
+
+    def test_bgr555(self):
+        from report import snes
+        pal = snes.decode_palette(bytes([0xFF, 0x7F, 0x1F, 0x00, 0xE0, 0x03, 0x00, 0x7C, 0x10, 0x00]))
+        self.assertEqual(pal, [(255, 255, 255), (255, 0, 0), (0, 255, 0), (0, 0, 255), (132, 0, 0)])
+
+    def test_convert_to_png(self):
+        try:
+            import PIL  # noqa: F401
+        except ImportError:
+            self.skipTest("Pillow not installed")
+        from report import snes
+        tiles = [[(i + k) % 16 for k in range(64)] for i in range(4)]
+        blob = bytes(7) + snes.encode_tiles(tiles, 4) + bytes([0x1F, 0x00] * 16)  # original synthetic file
+        with tempfile.TemporaryDirectory() as t:
+            src = Path(t) / "gfx.bin"; src.write_bytes(blob)
+            r = snes.convert(src, Path(t) / "out.png", 7, 4, 4, 7 + 128)
+            self.assertTrue(r["round_trip_exact"]); self.assertEqual(r["size"], [128, 8])
+            with self.assertRaises(ValueError): snes.convert(src, Path(t) / "x.png", 7, 99, 4, None)
+        self.assertTrue(snes.STAGES["analysis"].startswith("NOT IMPLEMENTED"))
 
 
 class SNESHeader(unittest.TestCase):

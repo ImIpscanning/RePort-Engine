@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-16",
+  "tool": "official Roblox Studio MCP; `report playtest` (open_place, start_stop_play, get_console_output) and, for the visual check, user_keyboard_input + an execute_luau read-only probe",
+  "built_from_commit": "a140157 + uncommitted dev/v4 changes (committed together with this record)",
+  "place": "output/place/Game.rbxlx built by `report pipeline examples/exe_tiles`; playtest place = same tree + RePortTraceProbe.server.luau",
+  "status": "PLAYABLE_WITH_LIMITATIONS",
+  "checks": [
+    {
+      "check": "logic + framebuffer in Studio vs EXE (automated)",
+      "action": "`report playtest output/v4/exe_tiles --close-open-place`: 638-frame trace driven by a server script in Play mode",
+      "result": "pass",
+      "observed": "verdict demonstrated, 638 frames, 0 mismatches on x,y,score,fbhash,vx,vy,ground; console errors: 0; user place reopened: True",
+      "run_id": "cbbb9e5b2d0b"
+    },
+    {
+      "check": "host draws the framebuffer",
+      "action": "Play, hold D for 1.5 s, read the EditableImage back on the client",
+      "result": "pass",
+      "observed": "128x96 EditableImage shown at 768x576; 8 distinct colours = the 8 palette entries (sky 6ca0dc 9936 px, brick 8b5a2b 1400, grass 3fa34d 308, coin f2c230 112, others); HUD 'SCORE 0'"
+    }
+  ],
+  "not_checked": [
+    "movement caused by the manual key press (movement is covered by the automated trace, not by this manual step)",
+    "pixel-exact comparison of the on-screen image with the EXE during manual play (the automated check compares the framebuffer hash per frame)",
+    "audio (none)",
+    "multiple players",
+    "frame time on low-end devices"
+  ],
+  "limitations": [
+    "on-screen colours assume 0x00RRGGBB (channel order not established by the binary)",
+    "the host is a hand-written adaptation layer (ADAPTED), not reconstructed code"
+  ]
+}

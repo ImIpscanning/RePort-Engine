@@ -100,3 +100,12 @@ int get_x(void) { return px; }
 int get_y(void) { return py; }
 /* reconstructed from REA evidence ev_4eeb36b5..., Ghidra main @0x140001ad0 (printf arg 3: score) */
 int get_score(void) { return score; }
+
+/* ---- TEST-HARNESS ACCESSORS ------------------------------------------------------------------------------------
+   Added after the reconstruction so the intermediate state can be compared with build/platformer_state.exe.
+   They only read globals reconstructed above; they are not recovered from the binary and add no game logic. */
+int get_vx(void) { return vx; }
+int get_vy(void) { return vy; }
+int get_ground(void) { return on_ground; }
+int get_frame(void) { return frame; }
+int get_gem(void) { return gem_taken; }

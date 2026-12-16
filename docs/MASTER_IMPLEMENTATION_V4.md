@@ -217,7 +217,7 @@ Prioriza rutas completas demostrables. No anuncies soporte por detectar una cabe
 
 ## 15. CASO SNES EXISTENTE
 
-Existe una entrada indicada anteriormente: input/Contra3/CONTRA.SMC
+Existe una entrada indicada anteriormente: input/[REDACTED]/[REDACTED].SMC *(ruta redactada en el repositorio público: nombra una ROM comercial local del usuario)*
 
 Comprueba si está presente sin inventar su existencia.
 

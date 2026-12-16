@@ -45,7 +45,7 @@ def run_exe_trace(exe: Path, inputs, fields, timeout=60) -> dict:
     return {"frames": [dict(zip(fields, map(int, row))) for row in rows]}
 
 
-def run_luau_trace(module_path: Path, harness: str) -> dict | None:
+def run_luau_trace(module_path: Path, harness: str, timeout=60) -> dict | None:
     """Runs a generated module under the standalone `luau` CLI if installed; harness prints a JSON trace."""
     luau = core.which("luau")
     if not luau:
@@ -53,7 +53,7 @@ def run_luau_trace(module_path: Path, harness: str) -> dict | None:
     script = module_path.parent / "__trace.luau"
     script.write_text(f"local Game = (function()\n{module_path.read_text(encoding='utf-8')}\nend)()\n{harness}", encoding="utf-8")
     try:
-        r = subprocess.run([luau, str(script)], capture_output=True, text=True, timeout=60)
+        r = subprocess.run([luau, str(script)], capture_output=True, text=True, timeout=timeout)
     finally:
         script.unlink(missing_ok=True)
     if r.returncode != 0:

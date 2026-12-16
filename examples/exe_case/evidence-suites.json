@@ -1,0 +1,176 @@
+{
+ "oracle": {
+  "path": "build/platformer_state.exe",
+  "fields": [
+   "x",
+   "y",
+   "score",
+   "vx",
+   "vy",
+   "ground",
+   "frame",
+   "gem"
+  ]
+ },
+ "accessors": {
+  "x": "get_x",
+  "y": "get_y",
+  "score": "get_score",
+  "vx": "get_vx",
+  "vy": "get_vy",
+  "ground": "get_ground",
+  "frame": "get_frame",
+  "gem": "get_gem"
+ },
+ "coverage": {
+  "driver": "state_probe.c",
+  "source": "../platformer/game.c"
+ },
+ "suites": [
+  {
+   "name": "scripted",
+   "purpose": "the trace in report.game.json",
+   "from_game_json": true
+  },
+  {
+   "name": "idle",
+   "purpose": "no input: gravity, landing, rest",
+   "pattern": [
+    [
+     0,
+     0,
+     0,
+     600
+    ]
+   ]
+  },
+  {
+   "name": "left-wall-push",
+   "purpose": "walk into the left boundary and keep pushing",
+   "pattern": [
+    [
+     1,
+     0,
+     0,
+     400
+    ]
+   ]
+  },
+  {
+   "name": "left-and-right",
+   "purpose": "both directions at once (vx must cancel) with jump held",
+   "pattern": [
+    [
+     1,
+     1,
+     1,
+     300
+    ]
+   ]
+  },
+  {
+   "name": "run-right-jump-held",
+   "purpose": "hold jump while running right: repeated jumps, landings, falls",
+   "pattern": [
+    [
+     0,
+     1,
+     1,
+     900
+    ]
+   ]
+  },
+  {
+   "name": "there-and-back",
+   "purpose": "long run right, then left while jumping",
+   "pattern": [
+    [
+     0,
+     1,
+     0,
+     1500
+    ],
+    [
+     1,
+     0,
+     1,
+     1500
+    ]
+   ]
+  },
+  {
+   "name": "random-s1",
+   "purpose": "seeded random, right-biased",
+   "random": {
+    "seed": 1,
+    "n": 5000,
+    "p": [
+     0.25,
+     0.6,
+     0.15
+    ]
+   }
+  },
+  {
+   "name": "random-s2",
+   "purpose": "seeded random, uniform",
+   "random": {
+    "seed": 2,
+    "n": 5000,
+    "p": [
+     0.5,
+     0.5,
+     0.5
+    ]
+   }
+  },
+  {
+   "name": "random-s3",
+   "purpose": "seeded random, jump-heavy",
+   "random": {
+    "seed": 3,
+    "n": 5000,
+    "p": [
+     0.3,
+     0.4,
+     0.7
+    ]
+   }
+  },
+  {
+   "name": "long-random",
+   "purpose": "long sequence",
+   "random": {
+    "seed": 7,
+    "n": 100000,
+    "p": [
+     0.3,
+     0.55,
+     0.2
+    ]
+   }
+  }
+ ],
+ "mutations": [
+  {
+   "name": "jump impulse -110 -> -109",
+   "find": "vy = -110;",
+   "replace": "vy = -109;"
+  },
+  {
+   "name": "pit edge tx > 22 -> tx > 23",
+   "find": "tx > 22)) return 1;",
+   "replace": "tx > 23)) return 1;"
+  },
+  {
+   "name": "gem box px < 2560 -> px < 2559",
+   "find": "px < 2560",
+   "replace": "px < 2559"
+  },
+  {
+   "name": "terminal velocity 120 -> 119 (cap only)",
+   "find": "if (vy > 120) {\n        vy = 120;",
+   "replace": "if (vy > 120) {\n        vy = 119;"
+  }
+ ]
+}

@@ -10,4 +10,4 @@ Resolved: B-01 luau, B-02 C compiler, B-03 Rojo, B-05 Blender (5.2.6 LTS), B-06 
 | B-09 | CI on GitHub, release, plugin marketplace from GitHub | No remote repository | User decides account, name and visibility |
 | B-10 | Linux/macOS support claims | No Linux/macOS machine here | First CI run on GitHub |
 | B-11 | 65C816/SPC700 analysis for SNES inputs | No disassembler/decompiler adapter; Ghidra 12.2 has no built-in 65816 processor | Evaluate a reviewed Ghidra 65816 extension or another documented tool; ask before installing |
-| B-12 | Automated `report playtest` (no Claude in the loop) | Reading game state needs execute_luau, which the Python client refuses on purpose | Design a read-only probe contract (e.g. attributes written by the host) |
+| ~~B-12~~ | Automated `report playtest` | Resolved 2026-12-16: a test-only server script in a separate playtest place prints the traced fields to the Output console; the client reads it with allowlisted tools (no execute_luau) | — |

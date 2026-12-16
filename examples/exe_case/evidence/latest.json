@@ -1,0 +1,329 @@
+{
+ "case": "exe_case",
+ "oracle": {
+  "path": "build/platformer_state.exe",
+  "sha256": "4f46aae7a6613cd2f31d679a53c9ac3a42c1bcc870495761f533a07c6a0f637c",
+  "fields": [
+   "x",
+   "y",
+   "score",
+   "vx",
+   "vy",
+   "ground",
+   "frame",
+   "gem"
+  ]
+ },
+ "reconstruction": {
+  "path": "reconstructed/game.c",
+  "sha256": "939b35a6ff70f750d13e1788bfeef8a45aea130f19a2b1e8d2e59c224149ef7b"
+ },
+ "scope": "identical outputs on these executed inputs only; not a proof for all inputs",
+ "suites": [
+  {
+   "name": "scripted",
+   "purpose": "the trace in report.game.json",
+   "frames": 397,
+   "A_reconstruction_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "distinct_values_seen": {
+    "x": 217,
+    "y": 85,
+    "score": 2,
+    "vx": 3,
+    "vy": 55,
+    "ground": 2,
+    "frame": 397,
+    "gem": 2
+   }
+  },
+  {
+   "name": "idle",
+   "purpose": "no input: gravity, landing, rest",
+   "frames": 600,
+   "A_reconstruction_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "distinct_values_seen": {
+    "x": 1,
+    "y": 16,
+    "score": 1,
+    "vx": 1,
+    "vy": 16,
+    "ground": 2,
+    "frame": 600,
+    "gem": 1
+   }
+  },
+  {
+   "name": "left-wall-push",
+   "purpose": "walk into the left boundary and keep pushing",
+   "frames": 400,
+   "A_reconstruction_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "distinct_values_seen": {
+    "x": 32,
+    "y": 16,
+    "score": 1,
+    "vx": 1,
+    "vy": 16,
+    "ground": 2,
+    "frame": 400,
+    "gem": 1
+   }
+  },
+  {
+   "name": "left-and-right",
+   "purpose": "both directions at once (vx must cancel) with jump held",
+   "frames": 300,
+   "A_reconstruction_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "distinct_values_seen": {
+    "x": 1,
+    "y": 50,
+    "score": 1,
+    "vx": 1,
+    "vy": 51,
+    "ground": 2,
+    "frame": 300,
+    "gem": 1
+   }
+  },
+  {
+   "name": "run-right-jump-held",
+   "purpose": "hold jump while running right: repeated jumps, landings, falls",
+   "frames": 900,
+   "A_reconstruction_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "distinct_values_seen": {
+    "x": 204,
+    "y": 104,
+    "score": 2,
+    "vx": 1,
+    "vy": 55,
+    "ground": 2,
+    "frame": 900,
+    "gem": 2
+   }
+  },
+  {
+   "name": "there-and-back",
+   "purpose": "long run right, then left while jumping",
+   "frames": 3000,
+   "A_reconstruction_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "distinct_values_seen": {
+    "x": 243,
+    "y": 69,
+    "score": 1,
+    "vx": 2,
+    "vy": 55,
+    "ground": 2,
+    "frame": 3000,
+    "gem": 1
+   }
+  },
+  {
+   "name": "random-s1",
+   "purpose": "seeded random, right-biased",
+   "frames": 5000,
+   "A_reconstruction_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "distinct_values_seen": {
+    "x": 372,
+    "y": 146,
+    "score": 2,
+    "vx": 3,
+    "vy": 59,
+    "ground": 2,
+    "frame": 5000,
+    "gem": 2
+   }
+  },
+  {
+   "name": "random-s2",
+   "purpose": "seeded random, uniform",
+   "frames": 5000,
+   "A_reconstruction_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "distinct_values_seen": {
+    "x": 35,
+    "y": 50,
+    "score": 1,
+    "vx": 3,
+    "vy": 51,
+    "ground": 2,
+    "frame": 5000,
+    "gem": 1
+   }
+  },
+  {
+   "name": "random-s3",
+   "purpose": "seeded random, jump-heavy",
+   "frames": 5000,
+   "A_reconstruction_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "distinct_values_seen": {
+    "x": 310,
+    "y": 114,
+    "score": 2,
+    "vx": 3,
+    "vy": 55,
+    "ground": 2,
+    "frame": 5000,
+    "gem": 2
+   }
+  },
+  {
+   "name": "long-random",
+   "purpose": "long sequence",
+   "frames": 100000,
+   "A_reconstruction_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_exe": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "distinct_values_seen": {
+    "x": 399,
+    "y": 146,
+    "score": 2,
+    "vx": 3,
+    "vy": 59,
+    "ground": 2,
+    "frame": 100000,
+    "gem": 2
+   }
+  }
+ ],
+ "mutations": [
+  {
+   "name": "jump impulse -110 -> -109",
+   "detected": true,
+   "detected_by": "scripted",
+   "first_mismatch": {
+    "frame": 55,
+    "field": "y",
+    "ref": 2744,
+    "port": 2745
+   }
+  },
+  {
+   "name": "pit edge tx > 22 -> tx > 23",
+   "detected": false,
+   "detected_by": null,
+   "first_mismatch": null
+  },
+  {
+   "name": "gem box px < 2560 -> px < 2559",
+   "detected": false,
+   "detected_by": null,
+   "first_mismatch": null
+  },
+  {
+   "name": "terminal velocity 120 -> 119 (cap only)",
+   "detected": true,
+   "detected_by": "run-right-jump-held",
+   "first_mismatch": {
+    "frame": 116,
+    "field": "y",
+    "ref": 2466,
+    "port": 2465
+   }
+  }
+ ],
+ "original_source_coverage": {
+  "source": "../platformer/game.c",
+  "lines_percent": 85.71,
+  "branches_percent": 96,
+  "functions_percent": 37.5,
+  "branch_outcomes_never_taken": [
+   {
+    "line": 13,
+    "outcome": "true"
+   },
+   {
+    "line": 14,
+    "outcome": "false"
+   }
+  ]
+ },
+ "recorded": "2026-12-16",
+ "built_from_commit": "a140157",
+ "uncommitted_changes_possible": true
+}

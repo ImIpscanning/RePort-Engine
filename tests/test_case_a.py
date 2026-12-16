@@ -2,6 +2,7 @@
 The EXE is rebuilt here from examples/exe_case/main.c (our own CC0 code) and never committed."""
 import random, subprocess, sys, tempfile, unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from report import cli, compiler, core, equivalence, rea  # noqa: E402
@@ -53,16 +54,21 @@ class CaseAOracle(unittest.TestCase):
             m.write_text(compiler.c_to_luau(src.replace(old, new, 1))[0], encoding="utf-8")
             self.assertIn("incompatible", {self.verdict(m, player_trace(s))["verdict"] for s in range(10)}, old)
 
-    def test_pipeline_refuses_unauthorized_oracle(self):
+    def test_pipeline_does_not_run_unauthorized_oracle(self):
+        """Without 'exe-oracle' the EXE is never started; since V4 (D-V4-06) that is reported as missing evidence
+        (blocking: false) instead of stopping the local pipeline."""
         with tempfile.TemporaryDirectory() as t:
             src = Path(t) / "src"; (src / "reconstructed").mkdir(parents=True); (src / "build").mkdir()
             for f in ("report.manifest.json", "report.game.json"):
                 (src / f).write_text((ROOT / "examples/exe_case" / f).read_text(encoding="utf-8").replace('"exe-oracle"', '"none"'), encoding="utf-8")
             (src / "reconstructed/game.c").write_text(RECON.read_text(encoding="utf-8"), encoding="utf-8")
             (src / "build/platformer.exe").write_bytes(self.exe.read_bytes())
-            with self.assertRaisesRegex(core.ReportError, "exe-oracle"):
-                cli.pipeline(src, Path(t) / "proj")
-            self.assertIn("exe-oracle", core.Project(Path(t) / "proj").state()["failed"]["test"]["error"])
+            with mock.patch("report.equivalence.run_exe_trace", side_effect=AssertionError("EXE run without exe-oracle")):
+                r = cli.pipeline(src, Path(t) / "proj")
+            self.assertEqual(r["failed"], {})
+            res = core.Project(Path(t) / "proj").state()["completed"]["test"]["result"]
+            self.assertEqual((res["verdict"], res["blocking"]), ("insufficient-evidence", False))
+            self.assertIn("exe-oracle", res["missing"][0])
 
 
 @unittest.skipUnless(rea.decompiler_available() and CC, "needs pinned Ghidra + JDK (report setup ghidra) and clang")
