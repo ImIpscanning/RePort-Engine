@@ -1,0 +1,4 @@
+{
+  "_comment": "Copy to report.local.json (git-ignored) to override defaults. REPORT_TOOLS_DIR takes precedence.",
+  "tools_dir": "tools"
+}

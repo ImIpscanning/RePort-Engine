@@ -1,0 +1,95 @@
+{
+  "_comment": "Pinned external tools. scripts/setup.* -> report/tooling.py downloads ONLY these URLs, checks sha256, extracts into the tools dir (REPORT_TOOLS_DIR / report.local.json / ./tools). Platforms: windows-x64, linux-x64, macos-arm64. A missing platform = not provided by the installer (use your system package manager). sha256 sources: 'publisher' = digest published by the project; 'computed' = hashed by us from the official URL on 2026-12-16.",
+  "schema": 1,
+  "tools": {
+    "luau": {
+      "version": "0.750", "license": "MIT", "home": "https://github.com/luau-lang/luau", "dest": "bin", "provides": ["luau", "luau-analyze"], "required": true,
+      "platforms": {
+        "windows-x64": {"url": "https://github.com/luau-lang/luau/releases/download/0.750/luau-windows.zip", "sha256": "9b89613725cf6c665020f0bdb3feee5c9dbc7884aec78db92a38b7bc3419dba4", "sha256_source": "publisher"},
+        "linux-x64": {"url": "https://github.com/luau-lang/luau/releases/download/0.750/luau-ubuntu.zip", "sha256": "4590dfc8af7dfcec163ab8a0947a5f90dbdca7bb5e12e2cb169dbe8f6e878cab", "sha256_source": "computed"},
+        "macos-arm64": {"url": "https://github.com/luau-lang/luau/releases/download/0.750/luau-macos.zip", "sha256": "e8f395aa1e9451e1d0fd24d5a4a24be98e54b525e3a38ac10ece717efe028e01", "sha256_source": "computed"}
+      }
+    },
+    "rojo": {
+      "version": "7.8.0", "license": "MPL-2.0", "home": "https://github.com/rojo-rbx/rojo", "dest": "bin", "provides": ["rojo"], "required": true,
+      "platforms": {
+        "windows-x64": {"url": "https://github.com/rojo-rbx/rojo/releases/download/v7.8.0/rojo-7.8.0-windows-x86_64.zip", "sha256": "e0030779d582ab3f1c93eedbe2255ce018225e85c306405e750eccb37366da5a", "sha256_source": "publisher"},
+        "linux-x64": {"url": "https://github.com/rojo-rbx/rojo/releases/download/v7.8.0/rojo-7.8.0-linux-x86_64.zip", "sha256": "a49c4ea3e0ec04eef8c15a3549e2b601ba4f9225b161729b163f291690931681", "sha256_source": "computed"},
+        "macos-arm64": {"url": "https://github.com/rojo-rbx/rojo/releases/download/v7.8.0/rojo-7.8.0-macos-aarch64.zip", "sha256": "99beddeb342dfaa6f15651d8da4fc8c96e26662a7008be3773ffa4cacb4dfbc0", "sha256_source": "computed"}
+      }
+    },
+    "luau-lsp": {
+      "version": "1.71.0", "license": "MIT", "home": "https://github.com/JohnnyMorganz/luau-lsp", "dest": "bin", "provides": ["luau-lsp"], "required": true,
+      "platforms": {
+        "windows-x64": {"url": "https://github.com/JohnnyMorganz/luau-lsp/releases/download/1.71.0/luau-lsp-win64.zip", "sha256": "161e790671463b39b2f5060df1846c2e7cb1caa62bb579d0e49c695045cf1693", "sha256_source": "publisher"},
+        "linux-x64": {"url": "https://github.com/JohnnyMorganz/luau-lsp/releases/download/1.71.0/luau-lsp-linux-x86_64.zip", "sha256": "8da6ed202c577bca5907ba40d43eb8f50c8807f427a866622c8831fdc11418c2", "sha256_source": "computed"},
+        "macos-arm64": {"url": "https://github.com/JohnnyMorganz/luau-lsp/releases/download/1.71.0/luau-lsp-macos.zip", "sha256": "612629aebc90b80d5925409d42958bacbca4921879ed01474308af1324dea726", "sha256_source": "computed"}
+      }
+    },
+    "roblox-types": {
+      "version": "luau-lsp@af698a2473a0c79217164dc9608a607538aa0d62", "license": "MIT (repo); generated from the Roblox API dump", "home": "https://github.com/JohnnyMorganz/luau-lsp", "dest": "bin/globalTypes.None.d.luau", "file": true, "required": true,
+      "platforms": {
+        "any": {"url": "https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/af698a2473a0c79217164dc9608a607538aa0d62/scripts/globalTypes.None.d.luau", "sha256": "cbc2c2694857635f518d4e187e4345d5832c65a9a4bfc9e91c8d67b28e556984", "sha256_source": "computed"}
+      }
+    },
+    "llvm-mingw": {
+      "version": "20261215 (clang 23.1.8)", "license": "Apache-2.0 WITH LLVM-exception; MinGW-w64 runtime licences", "home": "https://github.com/mstorsjo/llvm-mingw", "dest": "llvm-mingw", "strip": 1, "required": false,
+      "note": "C reference builds. Linux/macOS: use the system cc/clang (apt install clang / xcode-select --install).",
+      "platforms": {
+        "windows-x64": {"url": "https://github.com/mstorsjo/llvm-mingw/releases/download/20261215/llvm-mingw-20261215-ucrt-x86_64.zip", "sha256": "3a8a99a53ba23f48e8f9c41214e3170a97aeb1b0b7d9dd2eb4e2c514669a2797", "sha256_source": "publisher"}
+      }
+    },
+    "blender": {
+      "version": "5.2.6 LTS", "license": "GPL-2.0-or-later", "home": "https://www.blender.org", "dest": "blender", "strip": 1, "required": false,
+      "note": "macOS is distributed only as .dmg: install Blender.app and put it on PATH or symlink into the tools dir.",
+      "platforms": {
+        "windows-x64": {"url": "https://download.blender.org/release/Blender5.2/blender-5.2.6-windows-x64.zip", "sha256": "005457c5228eb777adadc3587a8d8eef864cac730b92001f6cffd1918c1f033e", "sha256_source": "publisher"},
+        "linux-x64": {"url": "https://download.blender.org/release/Blender5.2/blender-5.2.6-linux-x64.tar.xz", "sha256": "cb46b4a3f2cb033e4a1813d024ca5b184bd8738194e5aca8e6d313cd8a4cde4e", "sha256_source": "publisher"}
+      }
+    },
+    "node": {
+      "version": "24.24.0", "license": "MIT", "home": "https://nodejs.org", "dest": "node", "strip": 1, "required": false,
+      "note": "Portable runtime for REA only; never added to the global PATH.",
+      "platforms": {
+        "windows-x64": {"url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip", "sha256": "97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc", "sha256_source": "publisher"},
+        "linux-x64": {"url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz", "sha256": "e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17", "sha256_source": "publisher"},
+        "macos-arm64": {"url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-arm64.tar.gz", "sha256": "a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14", "sha256_source": "publisher"}
+      }
+    },
+    "rea": {
+      "version": "7.1.0", "license": "MIT", "home": "https://github.com/morluto/rea", "dest": "rea", "required": false, "requires": ["node"],
+      "npm": "rea-agents@7.1.0", "note": "Installed with npm --ignore-scripts --omit=optional (no install scripts run)."
+    },
+    "jdk": {
+      "version": "Temurin 25.0.5+1-LTS", "license": "GPL-2.0 WITH Classpath-exception-2.0", "home": "https://adoptium.net", "dest": "jdk", "strip": 1, "required": false,
+      "note": "Needed only by Ghidra (REA decompilation).",
+      "platforms": {
+        "windows-x64": {"url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_x64_windows_hotspot_25.0.5.1_2.zip", "sha256": "849d380ab0a64d9098e7d3a2de28beb73841c3b255c8284f019ccd8748c5eb5b", "sha256_source": "publisher"},
+        "linux-x64": {"url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_x64_linux_hotspot_25.0.5.1_2.tar.gz", "sha256": "760f91b22c3efc9bd1b64ff950598231be82928cc807e30691a0e7a2995a62c0", "sha256_source": "publisher"},
+        "macos-arm64": {"url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_aarch64_mac_hotspot_25.0.5.1_2.tar.gz", "sha256": "248353ea41be39d5d2c1c67c7ce0ae4d1668966aacd0c5308464bc1be42f677b", "sha256_source": "publisher"}
+      }
+    },
+    "ghidra": {
+      "version": "12.2 (20261016)", "license": "Apache-2.0", "home": "https://github.com/NationalSecurityAgency/ghidra", "dest": "ghidra", "strip": 1, "required": false, "requires": ["jdk"],
+      "platforms": {
+        "any": {"url": "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip", "sha256": "2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67", "sha256_source": "publisher"}
+      }
+    },
+    "reverseport": {
+      "version": "1.37.0", "license": "MIT", "home": "https://github.com/laaielichter/Reverseport", "dest": "upstream/reverseport", "required": false,
+      "git": "https://github.com/laaielichter/Reverseport", "commit": "219811461d5e89db401c3116bf5d4bd9f83848ef",
+      "note": "Reference checkout only (design reuse); RePort does not execute it."
+    },
+    "rea-games": {
+      "version": "commit 6d39f4f0", "license": "MIT", "home": "https://github.com/erkamyaman/rea-games", "dest": "upstream/rea-games", "required": false,
+      "git": "https://github.com/erkamyaman/rea-games", "commit": "6d39f4f0f1b09ac7712ee5909d2fd07b6aa79e75",
+      "note": "Reference checkout only (GAME.md / tape-verify method); RePort does not execute it."
+    }
+  },
+  "system": {
+    "python": {"min": "3.11", "note": "required"},
+    "pillow": {"pip": "Pillow>=10", "note": "sprite slicing"},
+    "ffmpeg": {"note": "optional (audio). No official binaries: winget install Gyan.FFmpeg / apt install ffmpeg / brew install ffmpeg"},
+    "roblox-studio": {"note": "Windows/macOS only; install from https://create.roblox.com. Enable 'Studio as MCP server' in Assistant settings."}
+  }
+}

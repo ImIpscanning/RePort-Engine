@@ -1,0 +1,194 @@
+"""Reproducible tool installer: downloads only the pinned URLs in tools.lock.json, verifies sha256, extracts into the
+configured tools dir (core.TOOLS_ROOT). Never touches the global PATH; never runs downloaded install scripts."""
+import json, os, platform, shutil, stat, subprocess, sys, tarfile, urllib.request, zipfile
+from pathlib import Path
+from . import core
+
+LOCK = core.REPO_ROOT / "tools.lock.json"
+
+
+class ToolError(core.ReportError):
+    pass
+
+
+def platform_key():
+    s, m = sys.platform, platform.machine().lower()
+    arch = "arm64" if m in ("arm64", "aarch64") else "x64" if m in ("amd64", "x86_64") else m
+    osname = "windows" if s.startswith("win") else "macos" if s == "darwin" else "linux" if s.startswith("linux") else s
+    return f"{osname}-{arch}"
+
+
+def lock():
+    return json.loads(LOCK.read_text(encoding="utf-8"))
+
+
+def _state_path(root):
+    return Path(root) / ".installed.json"
+
+
+def installed(root=None):
+    p = _state_path(root or core.TOOLS_ROOT)
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+
+
+def _artifact(spec, key):
+    plats = spec.get("platforms", {})
+    return plats.get(key) or plats.get("any")
+
+
+def _download(url, dest: Path, sha256):
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if not (dest.exists() and core.sha256_file(dest) == sha256):
+        tmp = dest.with_suffix(dest.suffix + ".part")
+        req = urllib.request.Request(url, headers={"User-Agent": "report-engine-setup"})
+        with urllib.request.urlopen(req, timeout=120) as r, open(tmp, "wb") as f:
+            shutil.copyfileobj(r, f, 1 << 20)
+        got = core.sha256_file(tmp)
+        if got != sha256:
+            tmp.unlink()
+            raise ToolError(f"sha256 mismatch for {url}: expected {sha256}, got {got}")
+        tmp.replace(dest)
+    return dest
+
+
+def _safe_target(base: Path, name: str, strip: int):
+    parts = [p for p in name.replace("\\", "/").split("/") if p not in ("", ".")][strip:]
+    if not parts:
+        return None
+    if any(p == ".." for p in parts) or ":" in parts[0]:
+        raise ToolError(f"unsafe path in archive: {name}")  # zip-slip guard: archives are untrusted data
+    return base.joinpath(*parts)
+
+
+def extract(archive: Path, dest: Path, strip=0):
+    dest.mkdir(parents=True, exist_ok=True)
+    n = archive.name
+    if n.endswith(".zip"):
+        with zipfile.ZipFile(archive) as z:
+            for info in z.infolist():
+                t = _safe_target(dest, info.filename, strip)
+                if t is None: continue
+                if info.is_dir():
+                    t.mkdir(parents=True, exist_ok=True); continue
+                t.parent.mkdir(parents=True, exist_ok=True)
+                with z.open(info) as src, open(t, "wb") as out:
+                    shutil.copyfileobj(src, out, 1 << 20)
+                mode = info.external_attr >> 16
+                if os.name != "nt" and mode & 0o111:
+                    t.chmod(t.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    elif n.endswith((".tar.gz", ".tgz", ".tar.xz")):
+        with tarfile.open(archive) as tf:
+            for m in tf.getmembers():
+                t = _safe_target(dest, m.name, strip)
+                if t is None: continue
+                if m.isdir():
+                    t.mkdir(parents=True, exist_ok=True)
+                elif m.issym():
+                    if os.path.isabs(m.linkname) or not (t.parent / m.linkname).resolve().is_relative_to(dest.resolve()):
+                        raise ToolError(f"unsafe symlink in archive: {m.name}")
+                    t.parent.mkdir(parents=True, exist_ok=True)
+                    if t.exists() or t.is_symlink(): t.unlink()
+                    os.symlink(m.linkname, t)
+                elif m.isfile():
+                    t.parent.mkdir(parents=True, exist_ok=True)
+                    with tf.extractfile(m) as src, open(t, "wb") as out:
+                        shutil.copyfileobj(src, out, 1 << 20)
+                    t.chmod(m.mode & 0o755 | 0o600)
+    else:
+        raise ToolError(f"unsupported archive type: {n}")
+
+
+def _npm(root: Path):
+    node = root / "node"
+    return node / "npm.cmd" if os.name == "nt" else node / "bin" / "npm"
+
+
+def _present(spec, root: Path):
+    dest = root / spec["dest"]
+    if "provides" in spec:  # several tools share bin/: look for this tool's own executables
+        ext = ".exe" if os.name == "nt" else ""
+        return all((dest / (p + ext)).exists() for p in spec["provides"])
+    return dest.exists()
+
+
+def install_one(name, spec, root: Path, key, force=False):
+    state = installed(root)
+    dest = root / spec["dest"]
+    if not force and state.get(name, {}).get("version") == spec["version"] and _present(spec, root):
+        return {"tool": name, "status": "up-to-date"}
+    if not force and name not in state and _present(spec, root):
+        return {"tool": name, "status": "present-unmanaged", "hint": "pass --force to replace with the pinned version"}
+    if "npm" in spec:
+        npm = _npm(root)
+        if not npm.exists():
+            raise ToolError(f"{name} needs node in the tools dir: install 'node' first")
+        env = dict(os.environ, PATH=str(npm.parent) + os.pathsep + os.environ.get("PATH", ""))
+        cmd = [str(npm), "install", "--prefix", str(dest), spec["npm"], "--ignore-scripts", "--omit=optional", "--no-audit", "--no-fund"]
+        r = subprocess.run((["cmd.exe", "/c"] if os.name == "nt" else []) + cmd, capture_output=True, text=True, env=env, timeout=900)
+        if r.returncode:
+            raise ToolError(f"npm install {spec['npm']} failed: {(r.stdout + r.stderr)[-600:]}")
+        rec = {"version": spec["version"], "npm": spec["npm"]}
+    elif "git" in spec:
+        git = shutil.which("git")
+        if not git:
+            raise ToolError("git not found (needed for reference checkouts)")
+        dest.mkdir(parents=True, exist_ok=True)
+        for c in (["init", "-q"], ["fetch", "-q", "--depth", "1", spec["git"], spec["commit"]], ["checkout", "-q", "FETCH_HEAD"]):
+            r = subprocess.run([git, "-C", str(dest), *c], capture_output=True, text=True, timeout=600)
+            if r.returncode:
+                raise ToolError(f"git {' '.join(c)} failed: {r.stderr[-400:]}")
+        rec = {"version": spec["version"], "commit": spec["commit"]}
+    else:
+        art = _artifact(spec, key)
+        if not art:
+            return {"tool": name, "status": "not-provided", "note": spec.get("note", f"no pinned build for {key}")}
+        archive = _download(art["url"], root / "_downloads" / art["url"].rsplit("/", 1)[-1].replace("%2B", "+"), art["sha256"])
+        if spec.get("file"):
+            dest.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(archive, dest)
+        else:
+            if spec.get("strip") and dest.exists():
+                shutil.rmtree(dest)  # whole-dir tools are replaced, never merged with another version
+            extract(archive, dest, spec.get("strip", 0))
+        rec = {"version": spec["version"], "sha256": art["sha256"], "url": art["url"]}
+    state = installed(root); state[name] = rec
+    _state_path(root).write_text(json.dumps(state, indent=1), encoding="utf-8")
+    return {"tool": name, "status": "installed", **rec}
+
+
+def resolve(names=None, optional=False):
+    tools = lock()["tools"]
+    names = list(names or [n for n, s in tools.items() if s.get("required") or optional])
+    unknown = [n for n in names if n not in tools]
+    if unknown:
+        raise ToolError(f"unknown tools: {unknown}; known: {sorted(tools)}")
+    order = []
+    def add(n):
+        for d in tools[n].get("requires", []): add(d)
+        if n not in order: order.append(n)
+    for n in names: add(n)
+    return order
+
+
+def install(names=None, optional=False, force=False, root=None):
+    root, key, tools = Path(root or core.TOOLS_ROOT), platform_key(), lock()["tools"]
+    root.mkdir(parents=True, exist_ok=True)
+    results = []
+    for n in resolve(names, optional):
+        try:
+            results.append(install_one(n, tools[n], root, key, force))
+        except (ToolError, OSError, subprocess.SubprocessError) as e:
+            results.append({"tool": n, "status": "failed", "error": str(e)})
+    return {"platform": key, "tools_dir": str(root), "results": results, "ok": all(r["status"] != "failed" for r in results)}
+
+
+def status(root=None):
+    root, key = Path(root or core.TOOLS_ROOT), platform_key()
+    st = installed(root)
+    out = {}
+    for n, s in lock()["tools"].items():
+        rec = st.get(n)
+        out[n] = {"pinned": s["version"], "required": bool(s.get("required")),
+                  "installed": rec["version"] if rec else ("unmanaged" if _present(s, root) else None),
+                  "current": bool(rec and rec["version"] == s["version"]),
+                  "provided_for_platform": bool("npm" in s or "git" in s or _artifact(s, key))}
+    return {"platform": key, "tools_dir": str(root), "tools": out}

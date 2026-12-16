@@ -1,0 +1,84 @@
+"""Installer (report/tooling.py): integrity, archive safety, dependency order, configurable tools dir. Offline."""
+import io, json, os, sys, tarfile, tempfile, unittest, zipfile
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from report import core, tooling
+
+
+def make_zip(path, files):
+    with zipfile.ZipFile(path, "w") as z:
+        for n, data in files.items(): z.writestr(n, data)
+    return path
+
+
+class Tooling(unittest.TestCase):
+    def test_lock_is_complete(self):
+        tools = tooling.lock()["tools"]
+        for n, s in tools.items():
+            for k in ("version", "license", "home", "dest"): self.assertIn(k, s, n)
+            for plat, art in s.get("platforms", {}).items():
+                self.assertRegex(art["sha256"], r"^[0-9a-f]{64}$", f"{n}/{plat}")
+                self.assertTrue(art["url"].startswith("https://"), n)
+            for d in s.get("requires", []): self.assertIn(d, tools)
+            if "git" in s: self.assertRegex(s["commit"], r"^[0-9a-f]{40}$")
+
+    def test_dependency_order(self):
+        order = tooling.resolve(["ghidra", "rea"])
+        self.assertLess(order.index("jdk"), order.index("ghidra"))
+        self.assertLess(order.index("node"), order.index("rea"))
+        with self.assertRaises(tooling.ToolError): tooling.resolve(["not-a-tool"])
+
+    def test_extract_strip_and_zip_slip(self):
+        with tempfile.TemporaryDirectory() as t:
+            t = Path(t)
+            ok = make_zip(t / "ok.zip", {"pkg-1.0/bin/tool.txt": "x", "pkg-1.0/README": "r"})
+            tooling.extract(ok, t / "out", strip=1)
+            self.assertEqual((t / "out/bin/tool.txt").read_text(), "x")
+            evil = make_zip(t / "evil.zip", {"../escaped.txt": "pwned"})
+            with self.assertRaises(tooling.ToolError): tooling.extract(evil, t / "out2")
+            self.assertFalse((t / "escaped.txt").exists())
+            tp = t / "evil.tar.gz"
+            with tarfile.open(tp, "w:gz") as tf:
+                info = tarfile.TarInfo("pkg/link"); info.type = tarfile.SYMTYPE; info.linkname = "../../outside"
+                tf.addfile(info)
+            with self.assertRaises(tooling.ToolError): tooling.extract(tp, t / "out3", strip=1)
+
+    def test_install_verifies_sha256_and_records_state(self):
+        with tempfile.TemporaryDirectory() as t:
+            t = Path(t)
+            src = make_zip(t / "fake-1.0.zip", {"fake-1.0/fake.txt": "hello"})
+            good = core.sha256_file(src)
+            url = src.as_uri()
+            spec = {"version": "1.0", "license": "MIT", "home": "x", "dest": "fake", "strip": 1,
+                    "platforms": {"any": {"url": url, "sha256": good}}}
+            bad = dict(spec, dest="bad", platforms={"any": {"url": url, "sha256": "0" * 64}})
+            with mock.patch.object(tooling, "lock", return_value={"tools": {"fake": spec, "bad": bad}}):
+                r = tooling.install(["fake", "bad"], root=t / "tools")
+                st = {x["tool"]: x["status"] for x in r["results"]}
+                self.assertEqual(st, {"fake": "installed", "bad": "failed"})
+                self.assertIn("sha256 mismatch", r["results"][1]["error"])
+                self.assertFalse(r["ok"])
+                self.assertEqual((t / "tools/fake/fake.txt").read_text(), "hello")
+                self.assertEqual(tooling.installed(t / "tools")["fake"]["sha256"], good)
+                self.assertEqual(tooling.install(["fake"], root=t / "tools")["results"][0]["status"], "up-to-date")
+
+    def test_tools_dir_is_configurable(self):
+        with tempfile.TemporaryDirectory() as t:
+            with mock.patch.dict(os.environ, {"REPORT_TOOLS_DIR": t}):
+                self.assertEqual(core.tools_root(), Path(t))
+            with mock.patch.dict(os.environ, {}, clear=False):
+                os.environ.pop("REPORT_TOOLS_DIR", None)
+                with mock.patch.object(core, "LOCAL_CONFIG", Path(t) / "report.local.json"):
+                    (Path(t) / "report.local.json").write_text(json.dumps({"tools_dir": t}))
+                    self.assertEqual(core.tools_root(), Path(t))
+                    (Path(t) / "report.local.json").write_text("{}")
+                    self.assertEqual(core.tools_root(), core.REPO_ROOT / "tools")
+
+    def test_platform_key(self):
+        self.assertRegex(tooling.platform_key(), r"^(windows|linux|macos)-(x64|arm64)$")
+
+
+if __name__ == "__main__":
+    unittest.main()
