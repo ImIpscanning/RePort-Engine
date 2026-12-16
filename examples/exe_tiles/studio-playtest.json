@@ -17,14 +17,21 @@
       "action": "Play, hold D for 1.5 s, read the EditableImage back on the client",
       "result": "pass",
       "observed": "128x96 EditableImage shown at 768x576; 8 distinct colours = the 8 palette entries (sky 6ca0dc 9936 px, brick 8b5a2b 1400, grass 3fa34d 308, coin f2c230 112, others); HUD 'SCORE 0'"
+    },
+    {
+      "check": "on-screen image vs EXE framebuffer (visual, at rest)",
+      "action": "Play with no input for 4 s; hash the RGB bytes of the host's EditableImage (ReadPixelsBuffer) and compare with the EXE's --fb after 600 idle frames decoded through the recovered palette (h = (h*31 + byte) % 1000003 over R,G,B of all 12288 pixels)",
+      "result": "pass",
+      "observed": "Studio 900618 (and 900618 one second later), EXE reference 900618; 12288/12288 pixels opaque. The EXE framebuffer is identical after 600 and 1200 idle frames"
     }
   ],
   "not_checked": [
     "movement caused by the manual key press (movement is covered by the automated trace, not by this manual step)",
-    "pixel-exact comparison of the on-screen image with the EXE during manual play (the automated check compares the framebuffer hash per frame)",
     "audio (none)",
     "multiple players",
-    "frame time on low-end devices"
+    "frame time on low-end devices",
+    "on-screen image during movement (only the settled idle frame was compared; moving frames are covered by the per-frame framebuffer hash inside the logic)",
+    "the Roblox viewport itself (scaling/resampling of the ImageLabel) - the compared image is the EditableImage content"
   ],
   "limitations": [
     "on-screen colours assume 0x00RRGGBB (channel order not established by the binary)",
