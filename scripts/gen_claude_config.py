@@ -93,11 +93,11 @@ Constraints: work only inside this repo; authorized inputs only (report.manifest
 Acceptance: {acc}.
 
 Reply with JSON: {{"status": "done|blocked|partial", "changed": [files], "evidence": [commands run + results], "blockers": [..]}}
-""", encoding="utf-8")
+""", encoding="utf-8", newline="\n")
     s = ROOT / ".claude" / "skills"
     for name, body in SKILLS.items():
         (s / name).mkdir(parents=True, exist_ok=True)
-        (s / name / "SKILL.md").write_text(f"---\nname: {name}\ndescription: RePort Engine — {re.split(r'(?<=[a-z0-9)`])\\.\\s', body)[0].rstrip('.')}.\n---\n{body}\n", encoding="utf-8")
+        (s / name / "SKILL.md").write_text(f"---\nname: {name}\ndescription: RePort Engine — {re.split(r'(?<=[a-z0-9)`])\\.\\s', body)[0].rstrip('.')}.\n---\n{body}\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
