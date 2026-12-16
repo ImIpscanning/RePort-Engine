@@ -52,7 +52,7 @@ int sign(int v) {
 
 /* reconstructed from REA evidence ev_ee5ed6b0..., Ghidra step @0x1400014b0 */
 void step(int l, int r, int j) {
-    int s;
+    int s = 0;
     vx = (r - l) * 24;
     if (j != 0 && on_ground != 0) {
         vy = -110;

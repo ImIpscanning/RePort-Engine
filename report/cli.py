@@ -170,7 +170,16 @@ def h_test(p):
     entry = p.root / "input" / cfg["entry"]
     ref = port = None; notes = []
     cc = core.which("gcc") or core.which("clang")
-    if cc and entry.suffix == ".c":
+    oracle = cfg.get("oracle_exe")
+    if oracle:  # Case A: the original EXE is the reference; the reconstructed C is only the port's source
+        if "exe-oracle" not in p.config["manifest"].get("authorized_integrations", []):
+            raise core.ReportError("oracle_exe set but the manifest does not authorize 'exe-oracle' (running a binary)")
+        exe = Path(p.config["source"]) / oracle["path"]
+        if not exe.exists():
+            raise core.ReportError(f"oracle executable not found: {exe} (build it first, see the example README)")
+        ref = equivalence.run_exe_trace(exe, trace["inputs"], oracle["fields"])
+        notes.append(f"reference = own executable {exe.name} sha256 {core.sha256_file(exe)[:16]}")
+    elif cc and entry.suffix == ".c":
         build = p.root / ".report" / "ref"; build.mkdir(parents=True, exist_ok=True)
         (build / "ref.c").write_text(c_trace_harness(entry.read_text(encoding="utf-8"), trace), encoding="utf-8")
         exe = build / "ref.exe"

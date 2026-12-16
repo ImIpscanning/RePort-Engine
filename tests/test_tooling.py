@@ -82,3 +82,20 @@ class Tooling(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PrepublishAudit(unittest.TestCase):
+    def test_detects_planted_problems(self):
+        sys.path.insert(0, str(core.REPO_ROOT / "scripts"))
+        import prepublish_audit as pa
+        with tempfile.TemporaryDirectory(dir=core.REPO_ROOT) as t:
+            t = Path(t); rel = lambda p: p.relative_to(core.REPO_ROOT).as_posix()  # noqa: E731
+            rom = t / "game.txt"; rom.write_bytes(b"NES\x1a" + bytes([2, 1, 0x10, 0]) + bytes(8) + bytes(32768))
+            exe = t / "notes.dat"; exe.write_bytes((core.REPO_ROOT / "fixtures").exists() and b"MZ" + bytes(0x3A) + (0x40).to_bytes(4, "little") + b"PE\0\0\x64\x86" + bytes(400))
+            key = t / "cfg.py"; key.write_text('TOKEN = "ghp_' + "a" * 36 + '"\n')
+            home = t / "doc.md"; home.write_text("see C:\\Users\\someone\\Desktop\\x\n")
+            clean = t / "ok.md"; clean.write_text("nothing here\n")
+            got = {f["file"]: f["issue"] for f in pa.audit([rel(p) for p in (rom, exe, key, home, clean)])}
+            self.assertIn("NES", got[rel(rom)]); self.assertIn("PE", got[rel(exe)])
+            self.assertIn("GitHub token", got[rel(key)]); self.assertIn("user path", got[rel(home)])
+            self.assertNotIn(rel(clean), got)

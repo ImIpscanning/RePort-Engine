@@ -34,6 +34,17 @@ def compare(ref: dict | None, port: dict | None, tolerance: dict | None = None, 
             "max_abs_error": max_err, "tolerance": tol}
 
 
+def run_exe_trace(exe: Path, inputs, fields, timeout=60) -> dict:
+    """Case A oracle: runs the user's OWN, manifest-authorized executable with one "a b c" line per frame on stdin and
+    reads one line of space-separated ints per frame (same order as `fields`). No shell, no arguments, bounded time."""
+    stdin = "".join(" ".join(map(str, i)) + "\n" for i in inputs)
+    r = subprocess.run([str(exe)], input=stdin, capture_output=True, text=True, timeout=timeout, shell=False)
+    if r.returncode != 0:
+        raise RuntimeError(f"oracle exited {r.returncode}: {r.stderr[-500:]}")
+    rows = [l.split() for l in r.stdout.splitlines() if l.strip()]
+    return {"frames": [dict(zip(fields, map(int, row))) for row in rows]}
+
+
 def run_luau_trace(module_path: Path, harness: str) -> dict | None:
     """Runs a generated module under the standalone `luau` CLI if installed; harness prints a JSON trace."""
     luau = core.which("luau")
