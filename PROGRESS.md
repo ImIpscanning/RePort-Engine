@@ -61,3 +61,4 @@ Not verified: Studio, Linux/macOS, CI, Case B ROM.
 - SNES: stage table in `report/snes.py`; uncompressed 2/4/8bpp tiles + BGR555 palettes → PNG (`report snes-tiles`), tested with hand-derived vectors. Analysis, reconstruction, Luau and execution for SNES are not implemented; the local ROM diagnosis is not a port.
 - Visual check: the image the exe_tiles host draws in Studio (EditableImage RGB, hash 900618) equals the EXE framebuffer after 600 idle frames decoded through the recovered palette (900618). One settled frame only.
 - CI run 49929783191 (e6f543a): 8/9 jobs success; macOS/py3.13 cancelled after 15 min waiting for a runner (no step started), same pattern as before, not a test failure. The run for db46925 was cancelled as superseded by 3c4cc41 (which fixes a stale test fixture in db46925).
+- CI run 49932223090 (3c4cc41): all 9 jobs success (tests on windows/ubuntu/macos × py3.11/3.13, heavy-integrations, docs-and-schemas, security).
