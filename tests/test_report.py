@@ -1,5 +1,5 @@
 """RePort Engine tests. Run: python -m unittest discover -s tests -v"""
-import json, shutil, subprocess, tempfile, unittest, xml.etree.ElementTree as ET
+import json, shutil, subprocess, sys, tempfile, unittest, xml.etree.ElementTree as ET
 from pathlib import Path
 from report import core, detect, compiler, studio, equivalence, assets, cli
 
@@ -87,8 +87,10 @@ class Detector(unittest.TestCase):
             self.assertEqual((by["x.bin.exe"]["platform"], by["x.bin.exe"]["title"]), ("Game Boy", "TEST"))
             self.assertIn("x.bin.exe", [e["path"] for e in r["roms"]])
             self.assertTrue(by["junk.gba"]["format"].startswith("unknown"))
-            if CC:
+            if CC and sys.platform == "win32":  # the host compiler emits PE only on Windows
                 self.assertEqual((by["own.exe"]["format"], by["own.exe"]["arch"], by["own.exe"]["dll"]), ("PE", "x86_64", False))
+            elif CC and sys.platform.startswith("linux"):
+                self.assertEqual(by["own.exe"]["format"], "ELF")
 
     def test_fixture(self):
         r = detect.detect(ROOT / "examples/platformer")

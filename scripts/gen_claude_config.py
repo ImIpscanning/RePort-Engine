@@ -97,7 +97,8 @@ Reply with JSON: {{"status": "done|blocked|partial", "changed": [files], "eviden
     s = ROOT / ".claude" / "skills"
     for name, body in SKILLS.items():
         (s / name).mkdir(parents=True, exist_ok=True)
-        (s / name / "SKILL.md").write_text(f"---\nname: {name}\ndescription: RePort Engine — {re.split(r'(?<=[a-z0-9)`])\\.\\s', body)[0].rstrip('.')}.\n---\n{body}\n", encoding="utf-8", newline="\n")
+        desc = body.rstrip(".")  # whole body: the old first-sentence regex never matched (and split on "e.g.")
+        (s / name / "SKILL.md").write_text(f"---\nname: {name}\ndescription: RePort Engine — {desc}.\n---\n{body}\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
