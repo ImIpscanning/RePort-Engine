@@ -3,8 +3,30 @@
     "PostToolUse": [
       {
         "matcher": "Edit|Write",
-        "hooks": [{ "type": "command", "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/run-tests.sh\"" }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/run-tests.sh\""
+          }
+        ]
       }
+    ]
+  },
+  "permissions": {
+    "deny": [
+      "mcp__Roblox_Studio__insert_asset",
+      "mcp__Roblox_Studio__upload_image",
+      "mcp__Roblox_Studio__store_image",
+      "mcp__Roblox_Studio__open_cloud_invoke",
+      "mcp__Roblox_Studio__submit_feedback",
+      "mcp__Roblox_Studio__http_get",
+      "mcp__Roblox_Studio__generate_avatar",
+      "mcp__Roblox_Studio__generate_mesh",
+      "mcp__Roblox_Studio__generate_material",
+      "mcp__Roblox_Studio__generate_texture",
+      "mcp__Roblox_Studio__generate_scene",
+      "mcp__Roblox_Studio__generate_animation",
+      "mcp__Roblox_Studio__generate_procedural_model"
     ]
   }
 }

@@ -11,6 +11,11 @@ FORBIDDEN = {"insert_asset", "upload_image", "store_image", "open_cloud_invoke",
              "generate_procedural_model", "http_get"}
 
 
+# local, non-publishing operations RePort uses to build and test places (names from the official server docs)
+ALLOWED = {"list_roblox_studios", "open_place", "save_place", "start_stop_play", "get_console_output", "screen_capture",
+           "inspect_instance", "search_game_tree", "script_read"}
+
+
 class StudioMCPError(Exception):
     pass
 
@@ -56,6 +61,8 @@ class StudioMCP:
         return [t["name"] for t in self.request("tools/list")["tools"]]
 
     def call(self, name, **args):
+        if name not in ALLOWED:  # allowlist: unknown/future tools (incl. code execution that could reach HttpService) are refused
+            raise StudioMCPError(f"{name} is not on RePort's Studio MCP allowlist {sorted(ALLOWED)}")
         if name in FORBIDDEN:
             raise StudioMCPError(f"{name} touches the Roblox account/cloud; RePort never calls it without explicit user approval")
         res = self.request("tools/call", {"name": name, "arguments": args})

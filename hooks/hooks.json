@@ -3,7 +3,7 @@
     "SessionStart": [
       {
         "hooks": [
-          { "type": "command", "command": "python \"${CLAUDE_PLUGIN_ROOT}/scripts/session_context.py\"", "timeout": 30 }
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/session_context.py\" 2>/dev/null || python \"${CLAUDE_PLUGIN_ROOT}/scripts/session_context.py\"", "timeout": 30 }
         ]
       }
     ]

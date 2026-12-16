@@ -186,11 +186,16 @@ def h_test(p):
     if oracle:  # Case A: the original EXE is the reference; the reconstructed C is only the port's source
         if "exe-oracle" not in p.config["manifest"].get("authorized_integrations", []):
             raise core.ReportError("oracle_exe set but the manifest does not authorize 'exe-oracle' (running a binary)")
-        exe = Path(p.config["source"]) / oracle["path"]
+        src_root = Path(p.config["source"]).resolve()
+        exe = (src_root / oracle["path"]).resolve()
+        if not exe.is_relative_to(src_root):
+            raise core.ReportError("oracle_exe path must stay inside the authorized source folder")
         if not exe.exists():
-            raise core.ReportError(f"oracle executable not found: {exe} (build it first, see the example README)")
+            raise core.ReportError(f"oracle executable not found: {exe} (build it first: see examples/exe_case/README.md)")
         ref = equivalence.run_exe_trace(exe, trace["inputs"], oracle["fields"])
         notes.append(f"reference = own executable {exe.name} sha256 {core.sha256_file(exe)[:16]}")
+    elif entry.suffix == ".c" and "reference-build" not in p.config["manifest"].get("authorized_integrations", []):
+        notes.append("reference not executed: compiling and running input/ code needs 'reference-build' in the manifest")
     elif cc and entry.suffix == ".c":
         build = p.root / ".report" / "ref"; build.mkdir(parents=True, exist_ok=True)
         (build / "ref.c").write_text(c_trace_harness(entry.read_text(encoding="utf-8"), trace), encoding="utf-8")
@@ -234,7 +239,7 @@ def integrations():
     try:  # live probe of the official server; never calls account-touching tools
         with studio_mcp.StudioMCP(timeout=20) as m:
             studios = json.loads(m.call("list_roblox_studios")).get("studios", []) if "list_roblox_studios" in (tools := m.tools()) else []
-            res["roblox-studio-mcp"].update(available=True, server=m.server.get("serverInfo"), tools=len(tools), studios=len(studios),
+            res["roblox-studio-mcp"].update(available=bool(tools), reachable=True, server=m.server.get("serverInfo"), tools=len(tools), studios=len(studios),
                                             note=None if tools else "server reachable but Studio is not running with 'Enable Studio as MCP server'")
     except Exception as e:
         res["roblox-studio-mcp"].update(available=False, error=str(e)[-300:])
@@ -323,6 +328,8 @@ HANDLERS = {"validate": h_validate, "inspect": h_inspect, "import": h_import, "t
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="report", description="RePort Engine: port authorized games to Roblox Studio.")
+    from . import __version__
+    ap.add_argument("--version", action="version", version=f"report-engine {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("doctor", help="check tools and capabilities")
     su = sub.add_parser("setup", help="install pinned tools from tools.lock.json into the tools dir")

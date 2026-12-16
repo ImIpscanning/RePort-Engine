@@ -54,3 +54,19 @@ equivalence test has been run against the EXE. The orchestrator runs that separa
 - **Inputs outside {0,1}.** `vx = (r - l) * 24` and `j != 0` are reproduced for all ints. The pixel-step loops end only because the map has bounded walls; that bound depends on the map, not on the inputs.
 - **Names.** The global names come from the COFF symbol table of the EXE. Local and parameter names (`l`, `r`, `j`, `s`) are mine.
 - **frame and vx.** `frame` and `vx` are kept as globals because the binary writes them. They are not observable through `main`.
+
+## Verification (added by the orchestrator, 2026-12-16)
+The status above is the reconstructing agent's own, written before any test. Afterwards, the orchestrator verified the
+reconstruction independently against the executable as oracle (`tests/test_case_a.py`, `report pipeline examples/exe_case`):
+- **demonstrated** on the 397-frame example trace and on 10 random player-like traces × 3000 frames (30,000 frames), 0 mismatches;
+- mutations of the jump impulse and the gem bound are detected (incompatible); a gravity-cap mutation is an equivalent
+  mutant (falls never last long enough to reach the cap before respawn), so it cannot be detected by any trace in this level.
+- The tests rebuild the EXE from `examples/exe_case/main.c`. That build is not byte-reproducible (sha256 differs from the
+  decompiled 0c68… build) but comes from the same source; the comparison is behavioural.
+
+## Limits of the clean-room claim
+- Separation was by instruction: the reconstructing agent was told not to read `examples/platformer/` (the original source)
+  and reported that it did not; nothing technically prevented it.
+- The EXE keeps its COFF symbol table, which names the original functions too (`step`, `solid`, `hit`, ...), not only the
+  globals. The helper name `solid` coincides with the original; its *body* was derived from the inline code, but the name was
+  likely visible in the symbol table. Future clean-room runs should strip symbols (`-s`) before decompiling.

@@ -49,10 +49,12 @@ ADAPTERS = [
      "capabilities": ["compile-reference"], "dependencies": ["clang"], "tested": "LanguageEquivalence", "limitations": ""},
     {"name": "blender", "kind": "integration", "recognizes": [], "compatibility": "partial", "capabilities": ["headless-python"],
      "dependencies": ["blender"], "tested": "tests/test_blender.py", "limitations": ""},
-    {"name": "rea", "kind": "integration", "recognizes": [], "compatibility": "unsupported", "capabilities": [],
-     "dependencies": ["rea"], "tested": None, "limitations": "see docs/UPSTREAM_RESEARCH.md"},
-    {"name": "roblox-studio-mcp", "kind": "integration", "recognizes": [], "compatibility": "unsupported", "capabilities": [],
-     "dependencies": [], "tested": None, "limitations": "see BLOCKERS.md"},
+    {"name": "rea", "kind": "integration", "recognizes": [], "compatibility": "compatible",
+     "capabilities": ["static-evidence", "decompile (Ghidra provider)"], "dependencies": ["node"],
+     "tested": "REAIntegration, CaseADecompile", "limitations": "decompile needs pinned Ghidra + JDK (report setup ghidra); IDA/Hopper/Kuna providers not used"},
+    {"name": "roblox-studio-mcp", "kind": "integration", "recognizes": [], "compatibility": "partial",
+     "capabilities": ["play", "console", "screenshot", "inspect"], "dependencies": [], "tested": "SafetyGates.test_studio_mcp_allowlist",
+     "limitations": "official server reachable; nothing run in Studio yet (needs 'Enable Studio as MCP server'); Windows launcher only"},
 ]
 
 

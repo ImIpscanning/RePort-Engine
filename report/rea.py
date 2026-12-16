@@ -23,8 +23,11 @@ NODE_BIN = NODE_DIR if WIN else NODE_DIR / "bin"  # official Node archives: node
 
 
 def _cmd():
-    c = REA_DIR / "node_modules" / ".bin" / ("rea.cmd" if WIN else "rea")
-    return c if c.exists() and (NODE_BIN / ("node.exe" if WIN else "node")).exists() else None
+    """[node, rea.mjs]: run REA's JS entry with node directly. No cmd.exe/.cmd shim, so file names containing
+    shell metacharacters (& | ^) are passed as plain arguments and cannot inject commands."""
+    entry = REA_DIR / "node_modules" / "rea-agents" / "scripts" / "rea.mjs"
+    node = NODE_BIN / ("node.exe" if WIN else "node")
+    return [str(node), str(entry)] if entry.exists() and node.exists() else None
 
 
 def _env():
@@ -55,7 +58,7 @@ def run(command, *args, timeout=600):
     c = _cmd()
     if not c:
         raise REAError("REA not installed in tools/rea (see docs/DEPENDENCIES.md)")
-    r = subprocess.run((["cmd.exe", "/c"] if WIN else []) + [str(c), command, *map(str, args)] + ([] if command == "--version" else ["--json"]),
+    r = subprocess.run(c + [command, *map(str, args)] + ([] if command == "--version" else ["--json"]),
                        capture_output=True, text=True, timeout=timeout, env=_env())
     if command == "--version":
         return r.stdout.strip()

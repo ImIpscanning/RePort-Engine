@@ -91,6 +91,8 @@ def extract(archive: Path, dest: Path, strip=0):
                     os.symlink(m.linkname, t)
                 elif m.isfile():
                     t.parent.mkdir(parents=True, exist_ok=True)
+                    if not t.parent.resolve().is_relative_to(dest.resolve()):  # write through an earlier symlink chain
+                        raise ToolError(f"archive member escapes the install dir: {m.name}")
                     with tf.extractfile(m) as src, open(t, "wb") as out:
                         shutil.copyfileobj(src, out, 1 << 20)
                     t.chmod(m.mode & 0o755 | 0o600)
@@ -123,7 +125,10 @@ def install_one(name, spec, root: Path, key, force=False):
         if not npm.exists():
             raise ToolError(f"{name} needs node in the tools dir: install 'node' first")
         env = dict(os.environ, PATH=str(npm.parent) + os.pathsep + os.environ.get("PATH", ""))
-        cmd = [str(npm), "install", "--prefix", str(dest), spec["npm"], "--ignore-scripts", "--omit=optional", "--no-audit", "--no-fund"]
+        lockdir = core.REPO_ROOT / spec["lockfile_dir"]  # committed package-lock.json: every package pinned by sha512 integrity
+        dest.mkdir(parents=True, exist_ok=True)
+        for f in ("package.json", "package-lock.json"): shutil.copyfile(lockdir / f, dest / f)
+        cmd = [str(npm), "ci", "--prefix", str(dest), "--ignore-scripts", "--omit=optional", "--no-audit", "--no-fund"]
         r = subprocess.run((["cmd.exe", "/c"] if os.name == "nt" else []) + cmd, capture_output=True, text=True, env=env, timeout=900)
         if r.returncode:
             raise ToolError(f"npm install {spec['npm']} failed: {(r.stdout + r.stderr)[-600:]}")

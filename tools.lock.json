@@ -58,7 +58,7 @@
     },
     "rea": {
       "version": "7.1.0", "license": "MIT", "home": "https://github.com/morluto/rea", "dest": "rea", "required": false, "requires": ["node"],
-      "npm": "rea-agents@7.1.0", "note": "Installed with npm --ignore-scripts --omit=optional (no install scripts run)."
+      "npm": "rea-agents@7.1.0", "lockfile_dir": "locks/rea", "note": "npm ci from locks/rea/package-lock.json (sha512 integrity for every package), --ignore-scripts --omit=optional."
     },
     "jdk": {
       "version": "Temurin 25.0.5+1-LTS", "license": "GPL-2.0 WITH Classpath-exception-2.0", "home": "https://adoptium.net", "dest": "jdk", "strip": 1, "required": false,

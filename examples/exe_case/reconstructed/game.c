@@ -5,7 +5,7 @@
  * plus .data initial values and COFF symbol names read from the EXE as data (never executed).
  * Evidence: ev_4eeb36b5512fbffe0c52a46efa60163454699294333a0b7dbc8714ccaf6ad816 (decompile_all, all functions)
  *           ev_ee5ed6b00ad2d808b6382ff059e1ec5e3bbdb15839a5d1c9004e63678e230bb7 (decompile_all, step only)
- * Licence: CC0 (our own binary). Behavioural equivalence NOT yet verified; see RECONSTRUCTION.md.
+ * Licence: CC0 (our own binary). Behaviour verified against the EXE afterwards (tests/test_case_a.py); see RECONSTRUCTION.md.
  */
 
 /* reconstructed from REA evidence ev_4eeb36b5..., Ghidra DAT_140005000 @0x140005000 (COFF symbol px, .data+0x00 = 0x200) */

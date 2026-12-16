@@ -4,10 +4,6 @@ tools
 /report.local.json
 **/_downloads/
 # portable runtimes / large third-party installs, wherever they end up
-**/blender-*/
-**/ghidra_*/
-**/jdk-*/
-**/node-v*/
 *.zip
 *.tar.gz
 *.tar.xz

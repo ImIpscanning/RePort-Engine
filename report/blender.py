@@ -15,7 +15,7 @@ def run(mode, src, out_dir, opts=None, timeout=300):
     exe = core.which("blender")
     if not exe:
         raise BlenderError("Blender not installed (tools/blender)")
-    r = subprocess.run([exe, "--background", "--factory-startup", "--python", str(SCRIPTS / "convert.py"), "--",
+    r = subprocess.run([exe, "--background", "--factory-startup", "--disable-autoexec", "--python", str(SCRIPTS / "convert.py"), "--",
                         mode, str(src), str(out_dir), json.dumps(opts or {})], capture_output=True, text=True, timeout=timeout)
     line = next((l for l in r.stdout.splitlines() if l.startswith("REPORT_JSON")), None)
     if r.returncode or not line:

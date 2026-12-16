@@ -32,12 +32,27 @@ First development pre-release. **Not stable.** Nothing has been verified inside 
 - The REA environment inherited a stale `GHIDRA_INSTALL_DIR` and an old `JAVA_HOME`.
 - The tools in the shared `bin/` were detected as one another.
 - The pre-publication check missed binaries because the header check never fired.
+- Independent pre-release audit findings:
+  - Two Blender skills were git-ignored by an overly broad pattern.
+  - The C reference was compiled and run from `input/` without authorization; it now needs `reference-build` in the manifest.
+  - The Studio MCP client used a blocklist; it now uses an allowlist, and the upload/cloud tools are denied to agents in `.claude/settings.json`.
+  - REA ran through `cmd.exe`, which allowed injection through file names; it now runs `node` directly.
+  - REA's npm tree was unpinned; it is now installed with `npm ci` from a lockfile.
+  - The registry and docs disagreed on the REA and Studio MCP statuses.
+  - The `oracle_exe` path could leave the source folder.
+  - Tar extraction could write through a symlink chain.
+  - Blender now runs with `--disable-autoexec`.
+  - The version string disagreed with the plugin version.
+  - The hook required `python`; it now falls back to `python3` first.
+  - `examples/exe_case` had no README.
+  - The limits of the clean-room claim are now documented.
+- `setup` regenerated the Claude config with CRLF, which dirtied a fresh clone.
 
 ### Verified integrations (Windows 10 x64, Python 3.14)
 Rojo 7.8.0, Luau 0.750, luau-lsp 1.71.0, clang 23.1.8 (llvm-mingw), Blender 5.2.6, Node 24.24.0, REA 7.1.0, Ghidra 12.2, Temurin JDK 25.0.5, and Claude Code 2.1.348 (plugin validate and install).
 
 ### Test results
-- Python: 55 tests. Luau runtime: 55 tests. All pass.
+- Python: 57 tests. Luau runtime: 55 tests. All pass.
 - Clean clone with every tool installed by `setup.ps1 -Optional` and a minimal PATH: all suites pass.
 - Equivalence demonstrated: 2D 397 frames, 2.5D 346 frames, 3D 920 frames, Case A 30,000 random frames against the EXE.
 

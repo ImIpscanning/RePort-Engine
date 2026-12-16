@@ -116,3 +116,25 @@ class Dashboard(unittest.TestCase):
         counts = dashboard.requirement_counts()
         self.assertGreater(sum(counts.values()), 40)
         for s in counts: self.assertIn(s, page)
+
+
+class SafetyGates(unittest.TestCase):
+    def test_studio_mcp_allowlist(self):
+        from report import studio_mcp
+        m = object.__new__(studio_mcp.StudioMCP)  # no server needed: refusal happens before any request
+        for name in ("insert_asset", "run_code", "publish_place", "some_future_tool"):
+            with self.assertRaises(studio_mcp.StudioMCPError): m.call(name)
+        self.assertFalse(studio_mcp.ALLOWED & studio_mcp.FORBIDDEN)
+
+    def test_reference_build_needs_authorization(self):
+        from report import cli
+        with tempfile.TemporaryDirectory() as t:
+            src = Path(t) / "src"; src.mkdir()
+            for f in ("game.c", "report.game.json", "host.client.luau"):
+                (src / f).write_text((core.REPO_ROOT / "examples/platformer" / f).read_text(encoding="utf-8"), encoding="utf-8")
+            m = json.loads((core.REPO_ROOT / "examples/platformer/report.manifest.json").read_text())
+            m["authorized_integrations"] = ["rojo"]
+            (src / "report.manifest.json").write_text(json.dumps(m))
+            r = cli.pipeline(src, Path(t) / "p")
+            self.assertEqual(r["verdict"], "insufficient-evidence")
+            self.assertFalse((Path(t) / "p/.report/ref").exists())  # nothing compiled from input/

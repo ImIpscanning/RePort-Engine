@@ -8,7 +8,7 @@
 
 RePort Engine is a Python framework and Claude Code plugin. It turns authorized game sources (C code, your own EXE, homebrew, engine projects, models and sprites) into a Rojo project and a `Game.rbxl`/`.rbxlx` with readable Luau code. It also runs the original and the port side by side on the same inputs and compares them frame by frame. A port is called equivalent only after that comparison has actually run.
 
-**What it will not do:** bypass DRM, anti-cheat, licence checks, authentication or protective encryption; fetch private code; run files from a project's `input/`; present a ROM running in an emulator as a port; publish or upload anything to Roblox without your explicit approval. Every input needs a `report.manifest.json` declaring ownership or authorization.
+**What it will not do:** bypass DRM, anti-cheat, licence checks, authentication or protective encryption; fetch private code; run files from a project's `input/` unless the manifest explicitly authorizes building/running your reference (`reference-build`) or your own EXE oracle (`exe-oracle`); present a ROM running in an emulator as a port; publish or upload anything to Roblox without your explicit approval. Every input needs a `report.manifest.json` declaring ownership or authorization.
 
 ## Architecture
 
@@ -48,7 +48,7 @@ Verified means an automated test or a recorded command ran and passed on **2026-
 | | Status |
 |---|---|
 | C subset → Luau, 3 example games (2D 397 frames, 2.5D 346, 3D 920) **demonstrated** equivalent | ✅ verified |
-| Case A: own EXE decompiled (Ghidra 12.2 via REA 7.1.0), reconstructed clean-room, **demonstrated** vs the EXE on 30,000+ random frames; mutations detected | ✅ verified |
+| Case A: own EXE decompiled (Ghidra 12.2 via REA 7.1.0), reconstructed clean-room, **demonstrated** vs the EXE on 30,000 random frames; mutations detected | ✅ verified |
 | Blender: 6 model cases (static, multi-object, textured, rig, animation, collision) converted and re-import verified | ✅ verified |
 | Places build with Rojo and **0** Roblox type diagnostics | ✅ verified |
 | Clean install from a fresh clone (all 12 pinned tools), full suite on a minimal PATH | ✅ verified (Windows) |
@@ -76,7 +76,7 @@ python scripts/doctor.py
 ```
 Linux/macOS: `sh scripts/setup.sh [--optional]`.
 
-- The installer creates `.venv`, downloads **only** the URLs pinned in [`tools.lock.json`](tools.lock.json) and checks each SHA-256. It never runs downloaded install scripts and never changes your PATH.
+- The installer creates `.venv`, downloads **only** the URLs pinned in [`tools.lock.json`](tools.lock.json) and checks each SHA-256. REA's npm tree is installed with `npm ci` from `locks/rea/package-lock.json` (sha512 per package); the two reference repositories are pinned by git commit. It never runs downloaded install scripts and never changes your PATH.
 - To use another tools folder, pass `-ToolsDir D:\report-tools`, or set `REPORT_TOOLS_DIR`, or add `report.local.json` (see `report.local.example.json`).
 - To install specific tools: `python -m report setup blender ghidra`. To check for newer upstream versions: `python scripts/update-tools.py` (read-only).
 
@@ -93,9 +93,10 @@ When installed as a plugin, tools go to `~/.report-engine/tools`. Run `report se
 
 ## REA integration
 
-`report/rea.py` runs REA (pinned 7.1.0, portable Node) with an allowlist:
+`report/rea.py` runs REA (pinned 7.1.0 via `npm ci` from a committed lockfile, portable Node, no shell) with an allowlist:
 - static commands: `inspect-artifact`, `inspect-pe-imports`, `audit-release-exposure`;
-- `decompile-all` through the pinned Ghidra + JDK.
+- `decompile-all` and `analyze` through the pinned Ghidra + JDK;
+- `doctor`, `evidence-import`, `--version` for diagnostics.
 
 Evidence is accepted only if its SHA-256 matches the analysed file. Decompiled pseudocode is evidence, not source. A reconstruction step turns it into the C subset, and the result is verified against the binary. See [`examples/exe_case`](examples/exe_case) and its [RECONSTRUCTION.md](examples/exe_case/reconstructed/RECONSTRUCTION.md). A manifest must authorize `rea`, and `exe-oracle` to let RePort run your executable as the reference.
 
@@ -106,7 +107,7 @@ Only the **official** Studio MCP server is used (`.mcp.json` → `%LOCALAPPDATA%
 2. Open Assistant → … → Settings → MCP Servers.
 3. Turn on **Enable Studio as MCP server**.
 
-`python -m report integrations` then reports the live state. Tools that upload, publish or call cloud services are refused in code. On macOS, set `REPORT_STUDIO_MCP` to the launcher (not verified by us).
+`python -m report integrations` then reports the live state. The Python client only calls an allowlist of local tools (play, console, screenshot, inspect, open/save); `.claude/settings.json` denies the upload/cloud tools to Claude agents too. The plugin's MCP entry is Windows-only. On macOS, set `REPORT_STUDIO_MCP` to the launcher (not verified by us).
 
 ## Usage
 
@@ -152,7 +153,7 @@ Bring your own authorized games separately. Never commit games, ROMs or assets y
 
 ## Development
 
-- `python -m report verify` runs all suites (Python 55, Luau 55).
+- `python -m report verify` runs all suites (Python 57, Luau 55).
 - `python -m report audit` checks docs and registry consistency.
 - `python scripts/prepublish_audit.py` scans for secrets, personal paths and binaries/ROMs.
 - `python scripts/benchmark.py` measures performance. About 1.3 s per example end to end and under 1 MiB of Python memory on a 12-thread Windows PC; most of that time is the Rojo build plus the type check.

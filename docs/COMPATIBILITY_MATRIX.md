@@ -8,7 +8,7 @@ Live version: `python -m report compatibility` (from report/registry.py). Compat
 | Lua | yes | copy + diagnostics | no | |
 | C++, C#, JS, TS, Python, GDScript, Rust | yes | no | no | unsupported |
 | Unity, Unreal, Godot, GameMaker, RPG Maker, Ren'Py, Source, CryEngine, LÖVE | yes (marker file) | no | no | no importer |
-| PE/ELF binaries | yes (header: arch, bits, DLL) | REA static evidence | no reconstruction | decompile blocked (B-07) |
+| PE/ELF binaries (own) | yes (header: arch, bits, DLL) | REA static evidence + Ghidra decompilation | yes: Case A (examples/exe_case) vs the EXE | reconstruction to the C subset is a manual/agent step per game |
 | ROMs NES/GB/GBC/GBA | yes (header: platform, CPU, mapper/title) | no | no | an emulator would never be presented as a port |
 | PNG sprite sheets | yes | slice, hash, dedupe | yes | Roblox image ids require upload (never automatic) |
 | glTF/GLB, OBJ, FBX, .blend | yes | FBX + .blend via Blender | yes (6 cases, round trip) | Studio import pending (B-04) |

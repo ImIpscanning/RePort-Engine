@@ -2,7 +2,7 @@
 
 Statuses (V2 §20): VERIFIED · IMPLEMENTED_NOT_VERIFIED · PARTIAL · BLOCKED · UNSUPPORTED · NOT_STARTED.
 VERIFIED = an automated test or recorded command ran and passed on 2026-12-16 (Windows 10 IoT LTSC, Python 3.14.5).
-Suites: `tests/test_report.py`, `tests/test_tooling.py`, `tests/test_case_a.py`, `tests/test_blender.py`, `tests/test_rea.py` (55 total), `tests/luau/run.luau` (55). Run all: `python -m report verify`.
+Suites: `tests/test_report.py`, `tests/test_tooling.py`, `tests/test_case_a.py`, `tests/test_blender.py`, `tests/test_rea.py` (57 total), `tests/luau/run.luau` (55). Run all: `python -m report verify`.
 Agents: owner names refer to `.claude/agents/` (see docs/AGENT_REGISTRY.md).
 
 | ID | Requirement | Deps | Owner | Status | Evidence | Blocker |
@@ -11,7 +11,7 @@ Agents: owner names refer to `.claude/agents/` (see docs/AGENT_REGISTRY.md).
 | REQ-02 | Authorization manifest; refuse unauthorized/DRM | — | security-compliance-agent | VERIFIED | `Manifest.*`, `Pipeline.test_init_rejects_unauthorized` | |
 | REQ-03 | Inputs are data, never executed | REQ-02 | security-compliance-agent | IMPLEMENTED_NOT_VERIFIED | `h_import` copies only; REA/Blender run fixed allowlisted commands; no test proves absence of execution | |
 | REQ-04 | Upstream research (REA, ReversePort, REA-Games, dev-kit, Studio MCP, tools) | — | dependency-researcher | VERIFIED | `docs/UPSTREAM_RESEARCH.md` (commits, licences, interfaces read 2026-12-16) | |
-| REQ-05 | Claude Code config: agents, skills, hooks, settings, .mcp.json | — | master-architect | VERIFIED | `.claude/` (27 agents, 30 skills, PostToolUse test hook); `.mcp.json` = official Roblox_Studio server | |
+| REQ-05 | Claude Code config: agents, skills, hooks, settings, .mcp.json | — | master-architect | VERIFIED | `.claude/` (27 agents, 32 skills, PostToolUse test hook in the clone; SessionStart hook in the plugin); `.mcp.json` = official Roblox_Studio server | |
 | REQ-06 | Agents usable for real work | REQ-05 | master-architect | PARTIAL | dependency-researcher, runtime-architect, reconstruction-agent (clean-room Case A) and the claude-code-guide researcher did real work; the others are untested |  |
 | REQ-08 | Environment doctor / capabilities | — | environment-agent | VERIFIED | `report doctor`, `report capabilities` | |
 | REQ-09 | Reproducible pinned dependencies in tools/ | — | environment-agent | VERIFIED | `tools.lock.json` + `report setup`; clean clone installed all 12 tools via `setup.ps1 -Optional` and passed the suite with a minimal PATH; `Tooling.*` tests (sha256 mismatch, zip slip) |  |
