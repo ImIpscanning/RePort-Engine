@@ -1,5 +1,5 @@
 ---
 name: roblox-studio-integration
-description: RePort Engine — Open output/place/Game.rbxlx in Studio. Official Studio MCP not yet configured (BLOCKERS.md). Never publish/upload without approval.
+description: RePort Engine — Open output/place/Game.rbxl(x) in Studio. Tests in Studio need Studio running with 'Enable Studio as MCP server'; `report integrations` shows the live state. Never publish/upload without approval.
 ---
-Open output/place/Game.rbxlx in Studio. Official Studio MCP not yet configured (BLOCKERS.md). Never publish/upload without approval.
+Open output/place/Game.rbxl(x) in Studio. Tests in Studio need Studio running with 'Enable Studio as MCP server'; `report integrations` shows the live state. Never publish/upload without approval.

@@ -1,0 +1,15 @@
+{
+  "name": "report-engine-marketplace",
+  "owner": {
+    "name": "RePort Engine contributors"
+  },
+  "description": "RePort Engine plugin (this repository).",
+  "plugins": [
+    {
+      "name": "report-engine",
+      "source": "./",
+      "description": "Port your own or authorized games to native Roblox Studio projects: C->Luau compiler, 2D/2.5D/3D runtimes, Blender and REA integrations, trace-based equivalence checks.",
+      "category": "development"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 ---
 name: report-orchestrator
-description: RePort Engine — Run the pipeline: python -m report init <proj> --source <dir>; python -m report resume <proj>; python -m report status <proj>.
+description: RePort Engine — Run everything with `report pipeline <authorized-source-dir> <project-dir>` (resumable; `report status|resume|diagnostics <project>`). Outside a clone use the plugin launcher `report` (bin/report).
 ---
-Run the pipeline: python -m report init <proj> --source <dir>; python -m report resume <proj>; python -m report status <proj>.
+Run everything with `report pipeline <authorized-source-dir> <project-dir>` (resumable; `report status|resume|diagnostics <project>`). Outside a clone use the plugin launcher `report` (bin/report).

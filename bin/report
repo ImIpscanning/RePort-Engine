@@ -1,0 +1,7 @@
+#!/usr/bin/env sh
+# RePort Engine CLI launcher (plugin bin/ is added to the Bash tool PATH by Claude Code).
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+PY=python3; command -v python3 >/dev/null 2>&1 || PY=python
+[ -x "$ROOT/.venv/bin/python" ] && PY="$ROOT/.venv/bin/python"
+[ -x "$ROOT/.venv/Scripts/python.exe" ] && PY="$ROOT/.venv/Scripts/python.exe"
+PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}" exec "$PY" -m report "$@"

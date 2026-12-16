@@ -1,5 +1,5 @@
 ---
 name: 3d-engine-adaptation
-description: RePort Engine — Not implemented (runtime/3d pending). Document coordinate conversion (Roblox is Y-up, right-handed, studs).
+description: RePort Engine — runtime/3d (Coords, Physics3D, Camera3D, Renderer3D); examples/game3d. Roblox is Y-up, 1 stud = 0.28 m; convert units in Coords, never in game logic.
 ---
-Not implemented (runtime/3d pending). Document coordinate conversion (Roblox is Y-up, right-handed, studs).
+runtime/3d (Coords, Physics3D, Camera3D, Renderer3D); examples/game3d. Roblox is Y-up, 1 stud = 0.28 m; convert units in Coords, never in game logic.

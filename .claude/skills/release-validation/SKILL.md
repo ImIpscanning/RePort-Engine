@@ -1,5 +1,5 @@
 ---
 name: release-validation
-description: RePort Engine — python -m unittest discover -s tests; every REQ in docs/REQUIREMENTS.md has status+evidence; BLOCKERS.md current.
+description: RePort Engine — `report verify`, `report audit`, `python scripts/prepublish_audit.py`, `claude plugin validate .`; CHANGELOG entry for the version; every REQ has a V2 status + evidence.
 ---
-python -m unittest discover -s tests; every REQ in docs/REQUIREMENTS.md has status+evidence; BLOCKERS.md current.
+`report verify`, `report audit`, `python scripts/prepublish_audit.py`, `claude plugin validate .`; CHANGELOG entry for the version; every REQ has a V2 status + evidence.

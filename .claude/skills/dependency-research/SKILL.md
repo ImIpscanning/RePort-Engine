@@ -1,5 +1,5 @@
 ---
 name: dependency-research
-description: RePort Engine — Record url, license, pinned version/commit and verdict in docs/DEPENDENCIES.md before installing anything.
+description: RePort Engine — New external tools go in tools.lock.json (official URL, version, licence, publisher sha256) and docs/DEPENDENCIES.md; install with `report setup <tool>`; ask the user first.
 ---
-Record url, license, pinned version/commit and verdict in docs/DEPENDENCIES.md before installing anything.
+New external tools go in tools.lock.json (official URL, version, licence, publisher sha256) and docs/DEPENDENCIES.md; install with `report setup <tool>`; ask the user first.

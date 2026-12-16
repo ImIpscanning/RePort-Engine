@@ -115,12 +115,14 @@ LOCAL_CONFIG = REPO_ROOT / "report.local.json"  # per-user, git-ignored; see rep
 
 
 def tools_root():
-    """Tools directory: $REPORT_TOOLS_DIR, else report.local.json "tools_dir", else <repo>/tools."""
+    """Tools directory: $REPORT_TOOLS_DIR, else report.local.json "tools_dir", else <repo>/tools (~/.report-engine/tools for an installed plugin)."""
     import os
     d = os.environ.get("REPORT_TOOLS_DIR")
     if not d and LOCAL_CONFIG.exists():
         d = json.loads(LOCAL_CONFIG.read_text(encoding="utf-8")).get("tools_dir")
-    p = Path(d).expanduser() if d else REPO_ROOT / "tools"
+    # an installed Claude Code plugin lives in a versioned cache dir that is replaced on update: keep tools per user
+    default = Path.home() / ".report-engine" / "tools" if "plugins" in REPO_ROOT.parts and "cache" in REPO_ROOT.parts else REPO_ROOT / "tools"
+    p = Path(d).expanduser() if d else default
     return p if p.is_absolute() else REPO_ROOT / p
 
 

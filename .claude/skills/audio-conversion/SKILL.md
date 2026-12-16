@@ -1,5 +1,5 @@
 ---
 name: audio-conversion
-description: RePort Engine — ffmpeg is available; conversion step not yet wired into the CLI.
+description: RePort Engine — Not wired yet: audio files are hashed/inventoried by report assets only. Roblox audio needs upload, which RePort never does without approval.
 ---
-ffmpeg is available; conversion step not yet wired into the CLI.
+Not wired yet: audio files are hashed/inventoried by report assets only. Roblox audio needs upload, which RePort never does without approval.

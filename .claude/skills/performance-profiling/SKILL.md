@@ -1,5 +1,5 @@
 ---
 name: performance-profiling
-description: RePort Engine — Pending: measure with time/tracemalloc on the pipeline and MicroProfiler in Studio.
+description: RePort Engine — python scripts/benchmark.py measures pipeline phases (time, peak memory); in-Studio frame time is not measured yet.
 ---
-Pending: measure with time/tracemalloc on the pipeline and MicroProfiler in Studio.
+python scripts/benchmark.py measures pipeline phases (time, peak memory); in-Studio frame time is not measured yet.

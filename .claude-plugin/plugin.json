@@ -1,0 +1,54 @@
+{
+  "name": "report-engine",
+  "displayName": "RePort Engine",
+  "version": "0.1.0-alpha.1",
+  "description": "Port your own or authorized games to native Roblox Studio projects: C->Luau compiler, 2D/2.5D/3D runtimes, Blender and REA integrations, trace-based equivalence checks.",
+  "author": {
+    "name": "RePort Engine contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "roblox",
+    "luau",
+    "rojo",
+    "porting",
+    "game-development",
+    "decompilation",
+    "equivalence"
+  ],
+  "agents": [
+    "./.claude/agents/animation-engineer.md",
+    "./.claude/agents/asset-engineer.md",
+    "./.claude/agents/audio-agent.md",
+    "./.claude/agents/blender-agent.md",
+    "./.claude/agents/compiler-architect.md",
+    "./.claude/agents/dependency-researcher.md",
+    "./.claude/agents/documentation-agent.md",
+    "./.claude/agents/environment-agent.md",
+    "./.claude/agents/equivalence-agent.md",
+    "./.claude/agents/game-format-agent.md",
+    "./.claude/agents/graphics-agent.md",
+    "./.claude/agents/hybrid-runtime-engineer.md",
+    "./.claude/agents/ir-architect.md",
+    "./.claude/agents/master-architect.md",
+    "./.claude/agents/networking-agent.md",
+    "./.claude/agents/performance-agent.md",
+    "./.claude/agents/physics-agent.md",
+    "./.claude/agents/qa-agent.md",
+    "./.claude/agents/rea-games-engineer.md",
+    "./.claude/agents/rea-integration-agent.md",
+    "./.claude/agents/reconstruction-agent.md",
+    "./.claude/agents/reverseport-engineer.md",
+    "./.claude/agents/roblox-builder.md",
+    "./.claude/agents/roblox-studio-agent.md",
+    "./.claude/agents/runtime-architect.md",
+    "./.claude/agents/runtime3d-engineer.md",
+    "./.claude/agents/security-compliance-agent.md"
+  ],
+  "skills": [
+    "./.claude/skills/"
+  ],
+  "hooks": "./hooks/hooks.json",
+  "mcpServers": "./.mcp.json",
+  "icon": "./.claude-plugin/icon.png"
+}

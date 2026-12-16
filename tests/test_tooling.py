@@ -76,6 +76,13 @@ class Tooling(unittest.TestCase):
                     (Path(t) / "report.local.json").write_text("{}")
                     self.assertEqual(core.tools_root(), core.REPO_ROOT / "tools")
 
+    def test_plugin_install_keeps_tools_per_user(self):
+        fake = Path.home() / ".claude" / "plugins" / "cache" / "m" / "report-engine" / "0.1.0"
+        with mock.patch.dict(os.environ, {}, clear=False), mock.patch.object(core, "REPO_ROOT", fake), \
+                mock.patch.object(core, "LOCAL_CONFIG", fake / "report.local.json"):
+            os.environ.pop("REPORT_TOOLS_DIR", None)
+            self.assertEqual(core.tools_root(), Path.home() / ".report-engine" / "tools")
+
     def test_platform_key(self):
         self.assertRegex(tooling.platform_key(), r"^(windows|linux|macos)-(x64|arm64)$")
 
