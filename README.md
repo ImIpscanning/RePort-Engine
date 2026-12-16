@@ -152,7 +152,7 @@ Bring your own authorized games separately. Never commit games, ROMs or assets y
 
 ## Development
 
-- `python -m report verify` runs all suites (Python 57, Luau 55).
+- `python -m report verify` runs all suites (Python 55, Luau 55).
 - `python -m report audit` checks docs and registry consistency.
 - `python scripts/prepublish_audit.py` scans for secrets, personal paths and binaries/ROMs.
 - `python scripts/benchmark.py` measures performance. About 1.3 s per example end to end and under 1 MiB of Python memory on a 12-thread Windows PC; most of that time is the Rojo build plus the type check.

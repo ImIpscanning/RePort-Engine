@@ -19,7 +19,7 @@ Run everything: `python -m report verify` (Python suites incl. Blender and REA, 
 | Homebrew ROM end to end | NOT_STARTED | |
 | Logical equivalence | VERIFIED | Test A 397, Test B 920, 2.5D 346 frames; mathlib 20 cases; gravity mutation |
 | Graphical comparisons | NOT_STARTED | needs Studio screenshots |
-| Regression tests pass | VERIFIED | 57 Python + 55 Luau; also in a clean clone with minimal PATH |
+| Regression tests pass | VERIFIED | 55 Python + 55 Luau; also in a clean clone with minimal PATH |
 | .rbxl / .rbxlx export | VERIFIED | Rojo 7.8.0 + XML writer, 3 places |
 | Resume | VERIFIED | `Recovery.test_resume` |
 | Unified CLI | VERIFIED | `report pipeline` (3 games) |

@@ -37,7 +37,7 @@ First development pre-release. **Not stable.** Nothing has been verified inside 
 Rojo 7.8.0, Luau 0.750, luau-lsp 1.71.0, clang 23.1.8 (llvm-mingw), Blender 5.2.6, Node 24.24.0, REA 7.1.0, Ghidra 12.2, Temurin JDK 25.0.5, and Claude Code 2.1.348 (plugin validate and install).
 
 ### Test results
-- Python: 57 tests. Luau runtime: 55 tests. All pass.
+- Python: 55 tests. Luau runtime: 55 tests. All pass.
 - Clean clone with every tool installed by `setup.ps1 -Optional` and a minimal PATH: all suites pass.
 - Equivalence demonstrated: 2D 397 frames, 2.5D 346 frames, 3D 920 frames, Case A 30,000 random frames against the EXE.
 

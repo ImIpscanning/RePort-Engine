@@ -152,7 +152,7 @@ Tus propios juegos autorizados se aportan por separado. Nunca subas juegos, ROMs
 
 ## Desarrollo
 
-- `python -m report verify` ejecuta todas las suites (Python 57, Luau 55).
+- `python -m report verify` ejecuta todas las suites (Python 55, Luau 55).
 - `python -m report audit` comprueba la coherencia entre la documentación y el registro.
 - `python scripts/prepublish_audit.py` busca secretos, rutas personales y binarios/ROMs.
 - `python scripts/benchmark.py` mide el rendimiento: unos 1,3 s por ejemplo de principio a fin y menos de 1 MiB de memoria de Python en un PC Windows de 12 hilos. La mayor parte del tiempo es la construcción con Rojo más la comprobación de tipos.

@@ -2,7 +2,7 @@
 
 Statuses (V2 §20): VERIFIED · IMPLEMENTED_NOT_VERIFIED · PARTIAL · BLOCKED · UNSUPPORTED · NOT_STARTED.
 VERIFIED = an automated test or recorded command ran and passed on 2026-12-16 (Windows 10 IoT LTSC, Python 3.14.5).
-Suites: `tests/test_report.py`, `tests/test_tooling.py`, `tests/test_case_a.py`, `tests/test_blender.py`, `tests/test_rea.py` (57 total), `tests/luau/run.luau` (55). Run all: `python -m report verify`.
+Suites: `tests/test_report.py`, `tests/test_tooling.py`, `tests/test_case_a.py`, `tests/test_blender.py`, `tests/test_rea.py` (55 total), `tests/luau/run.luau` (55). Run all: `python -m report verify`.
 Agents: owner names refer to `.claude/agents/` (see docs/AGENT_REGISTRY.md).
 
 | ID | Requirement | Deps | Owner | Status | Evidence | Blocker |
