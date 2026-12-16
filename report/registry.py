@@ -1,0 +1,78 @@
+"""Declarative adapter/integration registry (spec V2 §10). Recognition is not support:
+`compatibility` states what is demonstrated by tests, not what could be detected.
+compatibility values: compatible (end-to-end tested) | partial | recognized (detected only) | unsupported."""
+from . import core
+
+ADAPTERS = [
+    # ---- languages ----
+    {"name": "c-subset", "kind": "language", "recognizes": [".c", ".h"], "compatibility": "compatible",
+     "capabilities": ["parse", "type-check", "ir", "luau", "equivalence"], "dependencies": [], "optional": ["clang", "luau"],
+     "tested": "tests/test_report.py LanguageEquivalence, Pipeline", "limitations": "see docs/LANGUAGE_SUBSETS.md (no pointers/arrays/structs)"},
+    {"name": "lua-passthrough", "kind": "language", "recognizes": [".lua"], "compatibility": "partial",
+     "capabilities": ["copy", "diagnostics"], "dependencies": [], "tested": "Compiler.test_lua_diagnostics",
+     "limitations": "no rewriting; incompatible constructs reported only"},
+    {"name": "luau-passthrough", "kind": "language", "recognizes": [".luau"], "compatibility": "compatible",
+     "capabilities": ["copy"], "dependencies": [], "tested": "Pipeline.test_full", "limitations": ""},
+    *[{"name": f"{l.lower()}-frontend", "kind": "language", "recognizes": ext, "compatibility": "unsupported",
+       "capabilities": [], "dependencies": [], "tested": None, "limitations": "no parser/transformer yet"}
+      for l, ext in [("Cpp", [".cpp", ".hpp", ".cc"]), ("CSharp", [".cs"]), ("JavaScript", [".js"]),
+                     ("TypeScript", [".ts"]), ("Python", [".py"]), ("GDScript", [".gd"]), ("Rust", [".rs"])]],
+    # ---- engines (recognition only until a real importer exists) ----
+    *[{"name": f"engine-{e}", "kind": "engine", "recognizes": [m], "compatibility": "recognized", "capabilities": ["detect"],
+       "dependencies": [], "tested": "Detector.test_engines_and_limits" if e == "godot" else None,
+       "limitations": "scene/asset import not implemented"}
+      for e, m in [("unity", "ProjectSettings/ProjectVersion.txt"), ("unreal", "*.uproject"), ("godot", "project.godot"),
+                   ("gamemaker", "*.yyp"), ("rpgmaker", "js/rmmz_core.js|js/rpg_core.js"), ("renpy", "game/*.rpy"),
+                   ("source", "gameinfo.txt"), ("cryengine", "*.cryproject"), ("love2d", "main.lua")]],
+    # ---- binaries / ROMs ----
+    {"name": "pe-header", "kind": "binary", "recognizes": [".exe", ".dll"], "compatibility": "recognized",
+     "capabilities": ["detect", "architecture"], "dependencies": [], "tested": "Detector.test_binary_headers",
+     "limitations": "code recovery requires an authorized analysis provider (REA)"},
+    {"name": "elf-header", "kind": "binary", "recognizes": [".elf", ".so"], "compatibility": "recognized",
+     "capabilities": ["detect", "architecture"], "dependencies": [], "tested": "Detector.test_binary_headers", "limitations": ""},
+    {"name": "rom-header", "kind": "rom", "recognizes": [".nes", ".gb", ".gbc", ".gba", ".sfc"], "compatibility": "recognized",
+     "capabilities": ["detect", "platform"], "dependencies": [], "tested": "Detector.test_binary_headers",
+     "limitations": "no CPU-level translation; an emulator is never presented as a port"},
+    # ---- assets ----
+    {"name": "png-sprites", "kind": "asset", "recognizes": [".png"], "compatibility": "compatible",
+     "capabilities": ["hash", "dedupe", "slice"], "dependencies": [], "optional": ["pillow"], "tested": "Assets.test_sheet_and_dedupe",
+     "limitations": "Roblox needs uploaded image ids (never uploaded automatically)"},
+    {"name": "blender-models", "kind": "asset", "recognizes": [".obj", ".fbx", ".gltf", ".glb", ".blend"], "compatibility": "partial",
+     "capabilities": ["import", "normalize", "export-fbx", "report"], "dependencies": ["blender"], "tested": "tests/test_blender.py",
+     "limitations": "see docs/COMPATIBILITY_MATRIX.md"},
+    # ---- integrations / backends ----
+    {"name": "rojo", "kind": "integration", "recognizes": [], "compatibility": "compatible", "capabilities": ["build-rbxl"],
+     "dependencies": ["rojo"], "tested": "Pipeline.test_full", "limitations": ""},
+    {"name": "luau-cli", "kind": "integration", "recognizes": [], "compatibility": "compatible",
+     "capabilities": ["execute", "analyze"], "dependencies": ["luau", "luau-analyze"], "tested": "LuauTypeCheck, LanguageEquivalence", "limitations": ""},
+    {"name": "clang-reference", "kind": "integration", "recognizes": [], "compatibility": "compatible",
+     "capabilities": ["compile-reference"], "dependencies": ["clang"], "tested": "LanguageEquivalence", "limitations": ""},
+    {"name": "blender", "kind": "integration", "recognizes": [], "compatibility": "partial", "capabilities": ["headless-python"],
+     "dependencies": ["blender"], "tested": "tests/test_blender.py", "limitations": ""},
+    {"name": "rea", "kind": "integration", "recognizes": [], "compatibility": "unsupported", "capabilities": [],
+     "dependencies": ["rea"], "tested": None, "limitations": "see docs/UPSTREAM_RESEARCH.md"},
+    {"name": "roblox-studio-mcp", "kind": "integration", "recognizes": [], "compatibility": "unsupported", "capabilities": [],
+     "dependencies": [], "tested": None, "limitations": "see BLOCKERS.md"},
+]
+
+
+def available(a):
+    missing = [d for d in a["dependencies"] if not core.which(d)]
+    return {"available": not missing, "missing": missing}
+
+
+def for_extension(ext):
+    return [a for a in ADAPTERS if ext in a["recognizes"]]
+
+
+def matrix():
+    return [{**{k: a[k] for k in ("name", "kind", "compatibility", "capabilities", "tested", "limitations")}, **available(a)}
+            for a in ADAPTERS]
+
+
+RUNTIMES = {"2d": "runtime/2d", "2.5d": "runtime/2.5d", "3d": "runtime/3d"}
+
+
+def select_runtime(profile):
+    """Never upgrades dimensionality: 2D stays 2D."""
+    return profile.get("dimensionality") if profile.get("dimensionality") in RUNTIMES else None

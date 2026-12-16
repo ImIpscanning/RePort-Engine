@@ -1,0 +1,135 @@
+"""Core: project state, checkpoints, structured log, authorization manifest, adapter registry."""
+import json, time, hashlib
+from pathlib import Path
+
+PHASES = ["validate", "inspect", "import", "transform", "assets", "build", "test", "export"]
+
+MANIFEST_REQUIRED = ["owner", "license", "authorization", "allowed_assets", "allowed_adaptations",
+                     "redistribution", "authorized_integrations"]
+AUTHORIZATION_VALUES = {"own", "homebrew", "open-source", "explicit-permission"}
+
+
+class ReportError(Exception):
+    pass
+
+
+def validate_manifest(m: dict) -> list[str]:
+    """Trust boundary: returns list of problems; empty means the input is authorized to process."""
+    errs = [f"missing field: {k}" for k in MANIFEST_REQUIRED if k not in m]
+    if m.get("authorization") not in AUTHORIZATION_VALUES:
+        errs.append(f"authorization must be one of {sorted(AUTHORIZATION_VALUES)}")
+    for k in ("allowed_assets", "allowed_adaptations", "authorized_integrations"):
+        if k in m and not isinstance(m[k], list):
+            errs.append(f"{k} must be a list")
+    if m.get("drm_circumvention"):
+        errs.append("DRM/protection circumvention is never permitted")
+    return errs
+
+
+class Project:
+    """A project dir: report.project.json (manifest+config), .report/state.json (checkpoints), .report/log.jsonl."""
+
+    def __init__(self, root):
+        self.root = Path(root).resolve()
+        self.meta = self.root / ".report"
+        self.state_file = self.meta / "state.json"
+
+    @classmethod
+    def init(cls, root, name, source, manifest):
+        p = cls(root)
+        p.root.mkdir(parents=True, exist_ok=True)
+        (p.root / "report.project.json").write_text(json.dumps(
+            {"name": name, "source": str(source), "manifest": manifest}, indent=2), encoding="utf-8")
+        p.meta.mkdir(exist_ok=True)
+        p.save_state({"completed": {}, "failed": {}})
+        p.log("init", name=name)
+        return p
+
+    @property
+    def config(self):
+        f = self.root / "report.project.json"
+        if not f.exists():
+            raise ReportError(f"not a RePort project: {self.root}")
+        return json.loads(f.read_text(encoding="utf-8"))
+
+    def state(self):
+        return json.loads(self.state_file.read_text(encoding="utf-8")) if self.state_file.exists() else {"completed": {}, "failed": {}}
+
+    def save_state(self, s):
+        self.meta.mkdir(exist_ok=True)
+        tmp = self.state_file.with_suffix(".tmp")
+        tmp.write_text(json.dumps(s, indent=2), encoding="utf-8")
+        tmp.replace(self.state_file)  # atomic: an interrupted write never corrupts the checkpoint
+
+    def log(self, event, **kw):
+        self.meta.mkdir(exist_ok=True)
+        with open(self.meta / "log.jsonl", "a", encoding="utf-8") as f:
+            f.write(json.dumps({"t": time.time(), "event": event, **kw}) + "\n")
+
+    def checkpoint(self, phase, result):
+        s = self.state()
+        s["completed"][phase] = {"t": time.time(), "result": result}
+        s["failed"].pop(phase, None)
+        self.save_state(s)
+        self.log("checkpoint", phase=phase)
+
+    def fail(self, phase, error):
+        s = self.state()
+        s["failed"][phase] = {"t": time.time(), "error": str(error)}
+        self.save_state(s)
+        self.log("error", phase=phase, error=str(error))
+
+    def pending(self):
+        done = self.state()["completed"]
+        return [p for p in PHASES if p not in done]
+
+
+def run_phases(project, handlers, phases=None, max_retries=1):
+    """Runs pending phases in order; completed phases are skipped (resume). Stops on first hard failure."""
+    results = {}
+    for phase in phases or project.pending():
+        if phase in project.state()["completed"]:
+            continue
+        for attempt in range(max_retries + 1):
+            try:
+                results[phase] = handlers[phase](project)
+                project.checkpoint(phase, results[phase])
+                break
+            except Exception as e:  # recorded, retried within budget, then surfaced
+                project.fail(phase, e)
+                if attempt == max_retries:
+                    raise
+    return results
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 16), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+LOCAL_CONFIG = REPO_ROOT / "report.local.json"  # per-user, git-ignored; see report.local.example.json
+
+
+def tools_root():
+    """Tools directory: $REPORT_TOOLS_DIR, else report.local.json "tools_dir", else <repo>/tools."""
+    import os
+    d = os.environ.get("REPORT_TOOLS_DIR")
+    if not d and LOCAL_CONFIG.exists():
+        d = json.loads(LOCAL_CONFIG.read_text(encoding="utf-8")).get("tools_dir")
+    p = Path(d).expanduser() if d else REPO_ROOT / "tools"
+    return p if p.is_absolute() else REPO_ROOT / p
+
+
+TOOLS_ROOT = tools_root()
+# per-OS layouts produced by scripts/setup (tools.lock.json); missing dirs are harmless
+_TOOL_DIRS = [TOOLS_ROOT / d for d in ("bin", "llvm-mingw/bin", "blender", "blender/Blender.app/Contents/MacOS", "node", "node/bin")]
+
+
+def which(name):
+    """Project-local tools first (pinned versions, see tools.lock.json), then PATH."""
+    import os, shutil
+    return shutil.which(name, path=os.pathsep.join(map(str, _TOOL_DIRS))) or shutil.which(name)

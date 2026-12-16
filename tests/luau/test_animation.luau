@@ -1,0 +1,35 @@
+local Animation = require("../../runtime/common/Animation")
+
+return function(test)
+	test("loop with fps, exact boundaries advance", function(t)
+		local c = Animation.clip({ frames = { "a", "b", "c" }, fps = 12 })
+		t.eq(Animation.frameAt(c, 0), "a")
+		t.eq(Animation.frameAt(c, 1 / 12), "b")
+		t.eq(Animation.frameAt(c, 2 / 12 - 1e-6), "b")
+		t.eq(Animation.frameAt(c, 3 / 12), "a")
+		t.eq(Animation.frameAt(c, 1 + 1 / 12), "b") -- 13/12 wraps: 13 mod 3 = 1
+	end)
+	test("once holds last frame; negative time is first frame", function(t)
+		local c = Animation.clip({ frames = { 1, 2 }, durations = { 0.1, 0.3 }, mode = "once" })
+		t.eq(Animation.frameAt(c, -5), 1)
+		t.eq(Animation.frameAt(c, 0.2), 2)
+		t.eq(Animation.frameAt(c, 99), 2)
+	end)
+	test("pingpong sequence 1 2 3 2 1 2", function(t)
+		local c = Animation.clip({ frames = { 1, 2, 3 }, fps = 1, mode = "pingpong" })
+		local seq = {}
+		for i = 0, 5 do
+			local _, idx = Animation.frameAt(c, i + 0.5)
+			table.insert(seq, idx)
+		end
+		t.list(seq, { 1, 2, 3, 2, 1, 2 })
+	end)
+	test("per-frame durations and validation", function(t)
+		local c = Animation.clip({ frames = { "x", "y" }, durations = { 1, 3 } })
+		t.eq(Animation.frameAt(c, 0.99), "x")
+		t.eq(Animation.frameAt(c, 3.9), "y")
+		t.eq(Animation.frameAt(c, 4.5), "x")
+		t.throws(function() Animation.clip({ frames = {} }) end, "at least one")
+		t.throws(function() Animation.clip({ frames = { 1 } }) end, "positive duration")
+	end)
+end

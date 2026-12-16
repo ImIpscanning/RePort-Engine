@@ -1,0 +1,43 @@
+local Collision2D = require("../../runtime/2d/Collision2D")
+
+-- 16px tiles; floor row at ty = 5, wall column at tx = 6
+local function solid(tx: number, ty: number): boolean
+	return ty == 5 or tx == 6
+end
+
+return function(test)
+	test("overlap is strict at edges", function(t)
+		t.eq(Collision2D.overlaps({ x = 0, y = 0, w = 10, h = 10 }, { x = 10, y = 0, w = 5, h = 5 }), false)
+		t.eq(Collision2D.overlaps({ x = 0, y = 0, w = 10, h = 10 }, { x = 9.5, y = 9.5, w = 5, h = 5 }), true)
+	end)
+	test("lands on floor and reports bottom contact", function(t)
+		local b, c = Collision2D.moveAndCollide({ x = 16, y = 60, w = 12, h = 14 }, 0, 10, 16, solid)
+		t.eq(b.y, 80 - 14)
+		t.ok(c.bottom and not c.top and not c.left and not c.right)
+	end)
+	test("resting on floor with dy=0 has no contact and stays", function(t)
+		local b, c = Collision2D.moveAndCollide({ x = 16, y = 66, w = 12, h = 14 }, 3, 0, 16, solid)
+		t.eq(b.x, 19)
+		t.eq(b.y, 66)
+		t.ok(not c.bottom)
+	end)
+	test("X resolved before Y: diagonal into wall corner", function(t)
+		local b, c = Collision2D.moveAndCollide({ x = 80, y = 60, w = 12, h = 14 }, 10, 10, 16, solid)
+		t.eq(b.x, 96 - 12)
+		t.eq(b.y, 66)
+		t.ok(c.right and c.bottom)
+	end)
+	test("fast move does not tunnel through a 1-tile wall", function(t)
+		local b, c = Collision2D.moveAndCollide({ x = 0, y = 0, w = 8, h = 8 }, 200, 0, 16, function(tx, ty) return tx == 6 end)
+		t.eq(b.x, 96 - 8)
+		t.ok(c.right)
+	end)
+	test("moving left and up hits ceiling/wall", function(t)
+		local b, c = Collision2D.moveAndCollide({ x = 114, y = 100, w = 8, h = 8 }, -10, 0, 16, solid)
+		t.eq(b.x, 112)
+		t.ok(c.left)
+		local b2, c2 = Collision2D.moveAndCollide({ x = 20, y = 98, w = 8, h = 8 }, 0, -10, 16, solid)
+		t.eq(b2.y, 96)
+		t.ok(c2.top)
+	end)
+end

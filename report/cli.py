@@ -1,0 +1,369 @@
+"""report — RePort Engine command line. Run `python -m report <command> -h` for help on each command."""
+import argparse, json, shutil, subprocess, sys, os
+from pathlib import Path
+from . import core, detect, compiler, assets, studio, equivalence, blender, registry, rea
+
+ROOT = Path(__file__).resolve().parent.parent
+RUNTIME = ROOT / "runtime"
+TOOLS = ["python", "node", "git", "rojo", "luau", "luau-analyze", "blender", "ffmpeg", "stylua", "selene", "lune", "gcc", "clang"]
+MAX_IMPORT_BYTES = 512 * 1024 * 1024  # resource budget for an import
+
+
+def out(obj):
+    print(json.dumps(obj, indent=2, default=str))
+
+
+def doctor(_=None):
+    from . import tooling, studio_mcp
+    tools = {t: core.which(t) for t in TOOLS}
+    plat = tooling.platform_key()
+    studio_dir = {"windows": Path(os.environ.get("LOCALAPPDATA", "")) / "Roblox" / "Versions",
+                  "macos": Path("/Applications/RobloxStudio.app")}.get(plat.split("-")[0])
+    try:
+        import PIL; pillow = PIL.__version__
+    except ImportError:
+        pillow = None
+    caps = {
+        "transform_c": True, "build_rbxlx": True, "build_rbxl": bool(tools["rojo"]),
+        "run_luau_tests": bool(tools["luau"]), "run_c_reference": bool(tools["gcc"] or tools["clang"]),
+        "blender_conversion": bool(tools["blender"]), "sprite_slicing": bool(pillow),
+        "roblox_studio_installed": bool(studio_dir and studio_dir.exists()),
+        "studio_mcp_launcher": studio_mcp.LAUNCHER.exists(),
+        "rea_static": rea.available(), "rea_decompile": rea.decompiler_available(),
+    }
+    hints = []
+    if plat.startswith("linux"): hints.append("Roblox Studio does not run on Linux: build/test/equivalence work, Studio steps are unavailable")
+    if not caps["run_c_reference"]: hints.append("no C compiler: install clang/gcc (Windows: setup installs llvm-mingw)")
+    if not studio_dir or not studio_dir.exists(): hints.append("Roblox Studio not found")
+    elif not caps["studio_mcp_launcher"]: hints.append("Studio MCP launcher not found; set REPORT_STUDIO_MCP")
+    if any(v["required"] and not v["installed"] for v in tooling.status()["tools"].values()):
+        hints.append("required pinned tools missing: run scripts/setup.ps1 (Windows) or scripts/setup.sh")
+    return {"python": sys.version.split()[0], "platform": plat, "tools_dir": str(core.TOOLS_ROOT), "tools": tools,
+            "pillow": pillow, "capabilities": caps, "hints": hints}
+
+
+# ---------- phase handlers (each returns a JSON-able result that is checkpointed) ----------
+def h_validate(p):
+    errs = core.validate_manifest(p.config["manifest"])
+    if errs: raise core.ReportError("manifest rejected: " + "; ".join(errs))
+    return {"manifest": "ok"}
+
+
+def h_inspect(p):
+    prof = detect.detect(p.config["source"])
+    targets = prof["binaries"] + prof["roms"]
+    if targets and "rea" in p.config["manifest"].get("authorized_integrations", []):
+        if not rea.available():
+            prof["analysis"] = {"skipped": "REA not installed"}
+        else:  # authorized static analysis; evidence stored with provenance for reconstruction
+            src = Path(p.config["source"])
+            base = src if src.is_dir() else src.parent
+            prof["analysis"] = [rea.analyze_artifact(base / t["path"], p.root / "output" / "analysis") for t in targets]
+    elif targets:
+        prof["analysis"] = {"skipped": "manifest does not authorize the 'rea' integration"}
+    return prof
+
+
+def h_import(p):
+    src, dst = Path(p.config["source"]), p.root / "input"
+    total = sum(f.stat().st_size for f in src.rglob("*") if f.is_file())
+    if total > MAX_IMPORT_BYTES: raise core.ReportError(f"import exceeds budget ({total} bytes)")
+    if dst.exists(): shutil.rmtree(dst)
+    shutil.copytree(src, dst)  # copied as data only; nothing in input/ is ever executed
+    return {"files": sum(1 for f in dst.rglob("*") if f.is_file()), "bytes": total}
+
+
+def h_transform(p):
+    inp, outd = p.root / "input", p.root / "output" / "luau"
+    outd.mkdir(parents=True, exist_ok=True)
+    report = {}
+    for f in sorted(inp.rglob("*")):
+        if f.suffix == ".c":
+            try:
+                code, ir = compiler.c_to_luau(f.read_text(encoding="utf-8"))
+            except compiler.CompileError as e:
+                report[f.name] = {"status": "unsupported", "error": str(e)}; continue
+            (outd / (f.stem + ".luau")).write_text(code, encoding="utf-8")
+            (outd / (f.stem + ".ir.json")).write_text(json.dumps(ir, indent=1), encoding="utf-8")
+            report[f.name] = {"status": "transformed", "diagnostics": ir["diagnostics"]}
+        elif f.suffix == ".lua":
+            d = compiler.lua_diagnostics(f.read_text(encoding="utf-8"))
+            (outd / (f.stem + ".luau")).write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
+            report[f.name] = {"status": "passthrough" if not any(x["level"] == "error" for x in d) else "needs-manual-fixes", "diagnostics": d}
+    (p.root / "output" / "transform_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    return {k: v["status"] for k, v in report.items()}
+
+
+def h_assets(p):
+    res = assets.scan(p.root / "input", p.config["manifest"])
+    (p.root / "output").mkdir(exist_ok=True)
+    models = [a for a in res["assets"] if a.get("category") == "model" and "duplicate_of" not in a]
+    converted = failed = 0
+    if models and not core.which("blender"):
+        for a in models: a["conversion"] = "skipped: Blender not installed"
+    for a in models if core.which("blender") else []:
+        try:  # each model in its own Blender process: one bad file cannot take down the batch
+            rep = blender.convert(p.root / "input" / a["path"], p.root / "output" / "models", scale=blender.STUDS_PER_METRE)
+            a["conversion"] = {"fbx": rep["outputs"]["fbx"], "blend": rep["outputs"]["blend"],
+                               "verified": rep["verification"]["ok"], "incompatible": rep["incompatible"]}
+            converted += 1
+        except blender.BlenderError as e:
+            a["conversion"] = {"error": str(e)[-500:]}; failed += 1
+    assets.write_manifest(res, p.root / "output" / "asset_manifest.json")
+    return {"unique": res["unique"], "total": len(res["assets"]), "models_converted": converted, "models_failed": failed}
+
+
+def game_cfg(p):
+    f = p.root / "input" / "report.game.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+
+
+def h_build(p):
+    cfg, luau = game_cfg(p), p.root / "output" / "luau"
+    if not cfg.get("entry"): raise core.ReportError("input/report.game.json with an 'entry' is required to build a place")
+    entry = luau / (Path(cfg["entry"]).stem + ".luau")
+    if not entry.exists(): raise core.ReportError(f"entry not transformed: {entry.name}")
+    cfg_lua = "return {\n" + "".join(f"\t{k} = {json.dumps(v).replace('[', '{').replace(']', '}')},\n"
+                                     for k, v in cfg.items() if k != "trace") + "}\n"
+    kind = registry.select_runtime({"dimensionality": cfg.get("kind")})
+    if not kind: raise core.ReportError(f"report.game.json 'kind' must be one of {sorted(registry.RUNTIMES)}")
+    # runtime selection: common modules + only the selected dimensionality (2D is never upgraded to 3D)
+    runtime = {f.name: f.read_text(encoding="utf-8") for d in ("common", kind)
+               for f in sorted((RUNTIME / d).glob("*.luau"))}
+    tree = {
+        "ReplicatedStorage": {"Game.luau": entry.read_text(encoding="utf-8"), "GameConfig.luau": cfg_lua,
+                              "RePortRuntime": runtime},
+        "ServerScriptService": {"Boot.server.luau": "-- RePort: the ported game owns the player avatar, Roblox characters are disabled\n"
+                                                    "game:GetService(\"Players\").CharacterAutoLoads = false\n"},
+    }
+    if cfg.get("host"):
+        tree["StarterPlayer.StarterPlayerScripts"] = {"Host.client.luau": (p.root / "input" / cfg["host"]).read_text(encoding="utf-8")}
+    res = studio.build(p.root / "output" / "place", cfg.get("name", "RePortGame"), tree)
+    res["runtime"] = kind
+    res["typecheck"] = studio.typecheck(p.root / "output" / "place")
+    return res
+
+
+def c_trace_harness(src, trace):
+    ins = trace["inputs"]
+    rows = ",".join("{%d,%d,%d}" % tuple(i) for i in ins)
+    fields = trace["fields"]
+    fmt = ",".join(f'\\"{k}\\":%d' for k in fields)
+    args = ",".join(f"{g}()" for g in fields.values())
+    return (src + f"\n#include <stdio.h>\nint main(void){{int in[][3]={{{rows}}};int n={len(ins)};"
+            f'printf("{{\\"frames\\":[");for(int i=0;i<n;i++){{step(in[i][0],in[i][1],in[i][2]);'
+            f'printf("%s{{{fmt}}}",i?",":"",{args});}}printf("]}}");return 0;}}\n')
+
+
+def luau_trace_harness(trace):
+    rows = ",".join("{%d,%d,%d}" % tuple(i) for i in trace["inputs"])
+    fmt = ",".join(f'"{k}":%.17g' for k in trace["fields"])
+    args = ",".join(f"Game.{g}()" for g in trace["fields"].values())
+    return (f"local out = {{}}\nfor _, i in {{{rows}}} do\n\tGame.step(i[1], i[2], i[3])\n"
+            f"\ttable.insert(out, string.format('{{{fmt}}}', {args}))\nend\n"
+            f"print('{{\"frames\":[' .. table.concat(out, ',') .. ']}}')\n")
+
+
+def h_test(p):
+    cfg = game_cfg(p); trace = cfg.get("trace")
+    if not trace: return {"verdict": "insufficient-evidence", "reason": "no trace spec in report.game.json"}
+    entry = p.root / "input" / cfg["entry"]
+    ref = port = None; notes = []
+    cc = core.which("gcc") or core.which("clang")
+    if cc and entry.suffix == ".c":
+        build = p.root / ".report" / "ref"; build.mkdir(parents=True, exist_ok=True)
+        (build / "ref.c").write_text(c_trace_harness(entry.read_text(encoding="utf-8"), trace), encoding="utf-8")
+        exe = build / "ref.exe"
+        r = subprocess.run([cc, "-O0", "-o", str(exe), str(build / "ref.c")], capture_output=True, text=True)
+        if r.returncode: raise core.ReportError("reference build failed: " + r.stderr[-1000:])
+        ref = json.loads(subprocess.run([str(exe)], capture_output=True, text=True, timeout=60).stdout)
+    else:
+        notes.append("reference not executed: no C compiler (gcc/clang) on PATH")
+    port = equivalence.run_luau_trace(p.root / "output" / "luau" / (entry.stem + ".luau"), luau_trace_harness(trace))
+    if port is None: notes.append("port not executed: `luau` CLI not on PATH")
+    for t in (ref, port):
+        if t is not None: t["inputs"] = trace["inputs"]
+    res = equivalence.compare(ref, port, trace.get("tolerance"))
+    res["notes"] = notes
+    (p.root / "output" / "equivalence_report.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+    return res
+
+
+def h_export(p):
+    dst = p.root / "export"
+    if dst.exists(): shutil.rmtree(dst)
+    shutil.copytree(p.root / "output", dst)
+    shutil.copy(p.state_file, dst / "state.json")
+    return {"export": str(dst)}
+
+
+def agents():
+    out_ = []
+    for f in sorted((ROOT / ".claude" / "agents").glob("*.md")):
+        head = f.read_text(encoding="utf-8").split("---")[1]
+        meta = dict(l.split(": ", 1) for l in head.strip().splitlines() if ": " in l)
+        out_.append({"name": meta.get("name"), "tools": meta.get("tools"), "description": meta.get("description")})
+    return out_
+
+
+def integrations():
+    res = {a["name"]: {"compatibility": a["compatibility"], **registry.available(a)}
+           for a in registry.ADAPTERS if a["kind"] == "integration"}
+    from . import studio_mcp
+    try:  # live probe of the official server; never calls account-touching tools
+        with studio_mcp.StudioMCP(timeout=20) as m:
+            studios = json.loads(m.call("list_roblox_studios")).get("studios", []) if "list_roblox_studios" in (tools := m.tools()) else []
+            res["roblox-studio-mcp"].update(available=True, server=m.server.get("serverInfo"), tools=len(tools), studios=len(studios),
+                                            note=None if tools else "server reachable but Studio is not running with 'Enable Studio as MCP server'")
+    except Exception as e:
+        res["roblox-studio-mcp"].update(available=False, error=str(e)[-300:])
+    return res
+
+
+def diagnostics(p):
+    st = p.state(); log = p.meta / "log.jsonl"
+    errors = [json.loads(l) for l in log.read_text(encoding="utf-8").splitlines() if '"error"' in l][-20:] if log.exists() else []
+    tr = p.root / "output" / "transform_report.json"
+    return {"failed": st["failed"], "recent_errors": errors,
+            "transform": json.loads(tr.read_text(encoding="utf-8")) if tr.exists() else None,
+            "typecheck": st["completed"].get("build", {}).get("result", {}).get("typecheck"),
+            "equivalence": st["completed"].get("test", {}).get("result")}
+
+
+def verify():
+    """Runs every test suite for real and reports counts; exit code 1 on any failure."""
+    suites = {"python": [sys.executable, "-m", "unittest", "discover", "-s", "tests"]}
+    if (ROOT / "tests" / "luau" / "run.luau").exists() and core.which("luau"):
+        suites["luau-runtime"] = [core.which("luau"), "tests/luau/run.luau"]
+    res = {}
+    for name, cmd in suites.items():
+        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=1800)
+        res[name] = {"ok": r.returncode == 0, "tail": (r.stdout + r.stderr).strip().splitlines()[-4:]}
+    res["ok"] = all(v["ok"] for v in res.values())
+    return res
+
+
+def audit():
+    """Static consistency checks between docs, registry, tests and files. Findings, not fixes."""
+    import re
+    findings = []
+    tests_src = "".join(f.read_text(encoding="utf-8") for f in (ROOT / "tests").glob("*.py"))
+    for a in registry.ADAPTERS:
+        for name in re.findall(r"\b([A-Z]\w+)(?:\.(test_\w+))?", a["tested"] or ""):
+            cls, meth = name
+            if f"class {cls}" not in tests_src or (meth and f"def {meth}" not in tests_src):
+                findings.append(f"registry {a['name']}: cited test {cls}.{meth} not found")
+        if a["compatibility"] == "compatible" and not a["tested"]:
+            findings.append(f"registry {a['name']}: 'compatible' without a test")
+    req = (ROOT / "docs" / "REQUIREMENTS.md").read_text(encoding="utf-8")
+    allowed = {"VERIFIED", "IMPLEMENTED_NOT_VERIFIED", "PARTIAL", "BLOCKED", "UNSUPPORTED", "NOT_STARTED"}
+    si = ei = None
+    for line in req.splitlines():
+        cells = [c.strip() for c in line.split("|")]
+        if "Status" in cells and "Evidence" in cells:  # columns located from the header row
+            si, ei = cells.index("Status"), cells.index("Evidence"); continue
+        if si and len(cells) > max(si, ei) and re.match(r"(REQ|V2)-\d+", cells[1]):
+            status = cells[si].split()[0] if cells[si] else ""
+            if status not in allowed: findings.append(f"{cells[1]}: status '{cells[si]}' not in {sorted(allowed)}")
+            if status == "VERIFIED" and not re.search(r"`[^`]+`|\d+ (frames|tests|cases)", cells[ei]):
+                findings.append(f"{cells[1]}: VERIFIED without cited evidence")
+    for doc in re.findall(r"`?(docs/[\w_]+\.md)`?", (ROOT / "CLAUDE.md").read_text(encoding="utf-8") + req):
+        if not (ROOT / doc).exists(): findings.append(f"referenced doc missing: {doc}")
+    if len(list((ROOT / ".claude" / "agents").glob("*.md"))) == 0: findings.append("no agents")
+    return {"findings": findings, "ok": not findings}
+
+
+def init_project(project, source, name=None):
+    mf = Path(source) / "report.manifest.json"
+    if not mf.exists(): raise core.ReportError(f"{mf} not found: every input needs an authorization manifest")
+    manifest = json.loads(mf.read_text(encoding="utf-8"))
+    errs = core.validate_manifest(manifest)
+    if errs: raise core.ReportError("manifest rejected: " + "; ".join(errs))
+    return core.Project.init(project, name or Path(source).name, Path(source).resolve(), manifest)
+
+
+def pipeline(source, project, force=False):
+    proj = Path(project)
+    if force and proj.exists(): shutil.rmtree(proj)
+    if not (proj / "report.project.json").exists():
+        init_project(proj, source)
+    p = core.Project(proj)
+    results = core.run_phases(p, HANDLERS)
+    st = p.state()
+    return {"project": str(p.root), "ran": list(results), "pending": p.pending(), "failed": st["failed"],
+            "runtime": st["completed"].get("inspect", {}).get("result", {}).get("runtime"),
+            "verdict": st["completed"].get("test", {}).get("result", {}).get("verdict"),
+            "place": st["completed"].get("build", {}).get("result", {}).get("rbxl")}
+
+
+HANDLERS = {"validate": h_validate, "inspect": h_inspect, "import": h_import, "transform": h_transform,
+            "assets": h_assets, "build": h_build, "test": h_test, "export": h_export}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="report", description="RePort Engine: port authorized games to Roblox Studio.")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("doctor", help="check tools and capabilities")
+    su = sub.add_parser("setup", help="install pinned tools from tools.lock.json into the tools dir")
+    su.add_argument("tools", nargs="*", help="tool names (default: required ones)")
+    su.add_argument("--optional", action="store_true", help="also install every optional tool for this platform")
+    su.add_argument("--force", action="store_true", help="reinstall even if present")
+    sub.add_parser("tools", help="pinned vs installed tool versions")
+    for c, h in [("capabilities", "tools + registry availability"), ("integrations", "integration status incl. live Studio MCP probe"),
+                 ("agents", "list Claude Code agents"), ("verify", "run every test suite"), ("audit", "docs/registry/tests consistency")]:
+        sub.add_parser(c, help=h)
+    cp = sub.add_parser("compatibility", help="adapter compatibility matrix (optionally for a project)"); cp.add_argument("project", nargs="?")
+    pl = sub.add_parser("pipeline", help="init + every phase end to end, resumable")
+    pl.add_argument("source"); pl.add_argument("project"); pl.add_argument("--force", action="store_true", help="start over")
+    i = sub.add_parser("init", help="create a project from an authorized source folder (needs report.manifest.json)")
+    i.add_argument("project"); i.add_argument("--source", required=True); i.add_argument("--name")
+    for c, h in [("inspect", "detect engine/languages/assets"), ("validate", "check authorization manifest"),
+                 ("import", "snapshot source into project/input"), ("transform", "C/Lua -> Luau"),
+                 ("assets", "hash/dedupe/license assets"), ("build", "write Rojo project + Game.rbxlx"),
+                 ("test", "run equivalence traces"), ("export", "copy outputs + state to export/"),
+                 ("resume", "run every pending phase in order"), ("status", "show checkpoints"),
+                 ("diagnostics", "errors, diagnostics, type check and equivalence of a project")]:
+        s = sub.add_parser(c, help=h); s.add_argument("project")
+        if c not in ("resume", "status", "diagnostics"): s.add_argument("--force", action="store_true", help="re-run even if checkpointed")
+    a = ap.parse_args(argv)
+    try:
+        if a.cmd == "doctor": return out(doctor())
+        if a.cmd == "setup":
+            from . import tooling
+            r = tooling.install(a.tools or None, a.optional, a.force); out(r); return 0 if r["ok"] else 1
+        if a.cmd == "tools":
+            from . import tooling
+            return out(tooling.status())
+        if a.cmd == "capabilities": return out({**doctor(), "adapters": registry.matrix()})
+        if a.cmd == "integrations": return out(integrations())
+        if a.cmd == "agents": return out(agents())
+        if a.cmd == "compatibility":
+            m = registry.matrix()
+            if a.project:
+                prof = core.Project(a.project).state()["completed"].get("inspect", {}).get("result")
+                if not prof: raise core.ReportError("run `report inspect` first")
+                exts = {Path(f).suffix.lower() for f in (Path(core.Project(a.project).config["source"])).rglob("*") if f.is_file()}
+                m = [x for x in m if set(next(a_["recognizes"] for a_ in registry.ADAPTERS if a_["name"] == x["name"])) & exts]
+            return out(m)
+        if a.cmd in ("verify", "audit"):
+            r = verify() if a.cmd == "verify" else audit(); out(r)
+            if not r["ok"]: sys.exit(1)
+            return
+        if a.cmd == "pipeline": return out(pipeline(a.source, a.project, a.force))
+        if a.cmd == "init":
+            p = init_project(a.project, a.source, a.name)
+            return out({"project": str(p.root), "pending": p.pending()})
+        p = core.Project(a.project); p.config
+        if a.cmd == "status": return out({"completed": list(p.state()["completed"]), "failed": p.state()["failed"], "pending": p.pending()})
+        if a.cmd == "resume": return out(core.run_phases(p, HANDLERS))
+        if a.cmd == "diagnostics": return out(diagnostics(p))
+        if getattr(a, "force", False):
+            s = p.state(); s["completed"].pop(a.cmd, None); p.save_state(s)
+        res = core.run_phases(p, HANDLERS, [a.cmd])
+        return out(res.get(a.cmd, {"skipped": f"{a.cmd} already checkpointed (use --force)"}))
+    except core.ReportError as e:
+        print(f"error: {e}", file=sys.stderr); sys.exit(2)
+
+
+if __name__ == "__main__":
+    main()
