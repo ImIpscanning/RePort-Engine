@@ -1,0 +1,36 @@
+name: Release
+# Tag vX.Y.Z[-pre] -> validate, build sdist/wheel + portable ZIP, create a DRAFT GitHub release.
+# Nothing is published to PyPI.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Validate version and changelog
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          grep -q "\"version\": \"$v\"" .claude-plugin/plugin.json || { echo "plugin.json version != $v"; exit 1; }
+          grep -q "^## \[$v\]" CHANGELOG.md || { echo "CHANGELOG.md has no [$v] section"; exit 1; }
+      - run: python scripts/prepublish_audit.py
+      - run: python -m pip install build && python -m pip install -e ".[assets]"
+      - run: python -m report setup
+      - run: python -m report verify
+      - name: Build packages
+        run: |
+          python -m build
+          git archive --format=zip --prefix="RePort-Engine-${GITHUB_REF_NAME}/" -o "dist/RePort-Engine-${GITHUB_REF_NAME}-portable.zip" HEAD
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          awk -v v="$v" '$0 ~ "^## \\["v"\\]"{p=1;next} /^## \[/{p=0} p' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* --draft --prerelease --title "RePort Engine $GITHUB_REF_NAME" --notes-file notes.md

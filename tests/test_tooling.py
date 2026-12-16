@@ -100,9 +100,19 @@ class PrepublishAudit(unittest.TestCase):
             rom = t / "game.txt"; rom.write_bytes(b"NES\x1a" + bytes([2, 1, 0x10, 0]) + bytes(8) + bytes(32768))
             exe = t / "notes.dat"; exe.write_bytes((core.REPO_ROOT / "fixtures").exists() and b"MZ" + bytes(0x3A) + (0x40).to_bytes(4, "little") + b"PE\0\0\x64\x86" + bytes(400))
             key = t / "cfg.py"; key.write_text('TOKEN = "ghp_' + "a" * 36 + '"\n')
-            home = t / "doc.md"; home.write_text("see C:\\Users\\someone\\Desktop\\x\n")
+            home = t / "doc.md"; home.write_text("see " + "\\".join(["C:", "Users", "someone", "Desktop", "x"]) + "\n")
             clean = t / "ok.md"; clean.write_text("nothing here\n")
             got = {f["file"]: f["issue"] for f in pa.audit([rel(p) for p in (rom, exe, key, home, clean)])}
             self.assertIn("NES", got[rel(rom)]); self.assertIn("PE", got[rel(exe)])
             self.assertIn("GitHub token", got[rel(key)]); self.assertIn("user path", got[rel(home)])
             self.assertNotIn(rel(clean), got)
+
+
+class Dashboard(unittest.TestCase):
+    def test_render_escapes_and_counts(self):
+        from report import dashboard
+        page = dashboard.render([], {"x<script>": {"compatibility": "partial", "available": False, "note": "<b>n</b>"}})
+        self.assertIn("&lt;script&gt;", page); self.assertNotIn("<b>n</b>", page)
+        counts = dashboard.requirement_counts()
+        self.assertGreater(sum(counts.values()), 40)
+        for s in counts: self.assertIn(s, page)

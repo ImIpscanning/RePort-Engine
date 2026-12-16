@@ -8,19 +8,19 @@ P0 environment ─┬─> P1 core ──> P2 detector ──> P3 analysis import
 P15 CLI grows with each phase; dashboard last.
 ```
 
-| Phase | State |
+| Phase | State (2026-12-16) |
 |---|---|
-| P0 | doctor done; installer pending |
-| P1 | done (cache/queue pending) |
-| P2 | done |
-| P3 | pending (needs REA research) |
-| P4 | code-level IR done; game-level IR pending |
-| P5 | C subset done, Lua partial, others pending |
-| P6/P7 | GameLoop + Renderer2D |
-| P8/P9 | pending |
-| P10 | scan/hash/slice done |
-| P11 | blocked |
-| P12 | rbxlx + Rojo project done; Studio run blocked |
-| P13 | engine done; execution blocked |
-| P15 | CLI done; dashboard pending |
-| P16 | D, E verified; A/F partial; B pending; C blocked |
+| P0 environment | done: pinned installer, doctor, configurable tools dir |
+| P1 core | done (no cross-project cache) |
+| P2 detector | done |
+| P3 analysis | REA static + Ghidra decompilation done |
+| P4 IR | function-level IR done; scene/entity IR pending |
+| P5 transform | C subset done; Lua partial; others not started |
+| P6–P9 runtimes | common/2D/2.5D/3D done outside Studio |
+| P10–P11 assets/Blender | done (Studio import pending) |
+| P12 Studio/Rojo | Rojo done; Studio runs blocked on the MCP setting |
+| P13 equivalence | done (logical); visual pending |
+| P15 CLI + dashboard | done |
+| P16 real tests | 2D, 2.5D, 3D, Case A done; Case B (ROM) not started |
+| P17 performance | pipeline measured; Studio frame time pending |
+| Release | v0.1.0-alpha.1 prepared locally; GitHub remote awaits user authorization |

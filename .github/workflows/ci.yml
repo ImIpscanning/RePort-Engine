@@ -1,0 +1,99 @@
+name: CI
+# Runs everything that does not need Roblox Studio. Studio steps (playtests, screenshots, model import) need a
+# signed-in Studio with the official MCP server and are run locally only (see docs/ACCEPTANCE_TESTS.md).
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+        python: ["3.11", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Cache pinned tools
+        uses: actions/cache@v4
+        with:
+          path: tools
+          key: tools-${{ runner.os }}-${{ hashFiles('tools.lock.json') }}
+      - name: Install Python deps
+        run: python -m pip install -e ".[assets]"
+      - name: Install required pinned tools (+ clang on Windows)
+        shell: bash
+        run: |
+          extra=""; [ "$RUNNER_OS" = "Windows" ] && extra="llvm-mingw"
+          python -m report setup $extra
+      - name: Doctor
+        run: python scripts/doctor.py
+      - name: Python + Luau suites (compiler, IR, equivalence, runtimes, installer)
+        run: python -m report verify
+      - name: Static checks (byte-compile; Roblox-aware Luau typecheck runs inside the suite)
+        run: python -m compileall -q report scripts tests
+
+  heavy-integrations:
+    # Blender + REA/Ghidra on one OS only: large downloads (~1.2 GB), cached by lock hash.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v4
+        with:
+          path: tools
+          key: tools-full-${{ runner.os }}-${{ hashFiles('tools.lock.json') }}
+      - run: python -m pip install -e ".[assets]"
+      - run: python -m report setup --optional
+      - name: Blender, REA, Ghidra, Case A suites
+        run: python -m unittest tests.test_blender tests.test_rea tests.test_case_a -v
+
+  docs-and-schemas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Requirement matrix / registry / docs consistency
+        run: python -m report audit
+      - name: Schemas (manifests, game configs, lock, plugin)
+        run: |
+          python - <<'PY'
+          import json, pathlib, sys
+          from report import core
+          errs = []
+          for mf in pathlib.Path("examples").glob("*/report.manifest.json"):
+              errs += [f"{mf}: {e}" for e in core.validate_manifest(json.loads(mf.read_text()))]
+          for f in ["tools.lock.json", ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", ".mcp.json",
+                    *map(str, pathlib.Path("examples").glob("*/report.game.json"))]:
+              json.loads(pathlib.Path(f).read_text())
+          print("\n".join(errs) or "schemas ok"); sys.exit(1 if errs else 0)
+          PY
+      - name: Generated Claude config is up to date
+        run: |
+          python scripts/gen_claude_config.py
+          git diff --exit-code -- .claude
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Secrets, personal paths, binaries/ROMs, large files
+        run: python scripts/prepublish_audit.py
+      - name: Pinned tool lock integrity
+        run: python -m unittest tests.test_tooling.Tooling.test_lock_is_complete
+      - name: Upstream versions (informational)
+        continue-on-error: true
+        run: python scripts/update-tools.py

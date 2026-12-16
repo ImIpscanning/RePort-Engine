@@ -1,0 +1,69 @@
+{
+ "machine": {
+  "os": "Windows-10-10.0.19044-SP0",
+  "cpu": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+  "cores": 12,
+  "python": "3.14.5",
+  "date": "2026-12-16"
+ },
+ "results": [
+  {
+   "example": "platformer",
+   "seconds": {
+    "validate": 0.006,
+    "inspect": 0.006,
+    "import": 0.006,
+    "transform": 0.015,
+    "assets": 0.005,
+    "build": 1.134,
+    "test": 0.183,
+    "export": 0.019
+   },
+   "total_s": 1.374,
+   "python_peak_mib": 0.5,
+   "verdict": "demonstrated",
+   "frames": 397,
+   "luau_bytes": 2602
+  },
+  {
+   "example": "lanes25d",
+   "seconds": {
+    "validate": 0.002,
+    "inspect": 0.004,
+    "import": 0.005,
+    "transform": 0.018,
+    "assets": 0.005,
+    "build": 1.084,
+    "test": 0.165,
+    "export": 0.019
+   },
+   "total_s": 1.302,
+   "python_peak_mib": 0.5,
+   "verdict": "demonstrated",
+   "frames": 346,
+   "luau_bytes": 3055
+  },
+  {
+   "example": "game3d",
+   "seconds": {
+    "validate": 0.001,
+    "inspect": 0.006,
+    "import": 0.005,
+    "transform": 0.024,
+    "assets": 0.005,
+    "build": 1.101,
+    "test": 0.185,
+    "export": 0.021
+   },
+   "total_s": 1.348,
+   "python_peak_mib": 0.7,
+   "verdict": "demonstrated",
+   "frames": 920,
+   "luau_bytes": 3737
+  }
+ ],
+ "limitations": [
+  "subprocess (rojo, luau-lsp, clang, luau) memory not measured",
+  "in-Studio frame time not measured (needs Studio)"
+ ]
+}

@@ -260,3 +260,14 @@ class LuauRuntimeSuite(unittest.TestCase):
         r = subprocess.run([LUAU, "tests/luau/run.luau"], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout[-1500:] + r.stderr[-1500:])
         self.assertIn("0 failed", r.stdout)
+
+
+class GameConfigLiteral(unittest.TestCase):
+    @unittest.skipUnless(LUAU, "needs luau")
+    def test_nested_config_round_trips_through_luau(self):
+        cfg = {"name": "x\"y", "n": [1, 2.5], "nested": {"a": {"b": [True, False]}, "with space": 3}, "flag": True}
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / "c.luau"
+            f.write_text("local c = " + cli.lua_literal(cfg) + "\nprint(c.name, c.n[2], c.nested.a.b[1], c.nested['with space'], c.flag)\n")
+            r = subprocess.run([LUAU, str(f)], capture_output=True, text=True)
+            self.assertEqual(r.stdout.split(), ['x"y', "2.5", "true", "3", "true"], r.stderr)

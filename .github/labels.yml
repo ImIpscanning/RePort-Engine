@@ -1,0 +1,13 @@
+# Recommended labels (create with: gh label create <name> --color <hex> --description <text>)
+- {name: bug, color: d73a4a, description: Something does not work as documented}
+- {name: enhancement, color: a2eeef, description: New feature or improvement}
+- {name: compiler, color: 5319e7, description: C subset -> IR -> Luau}
+- {name: runtime, color: 0e8a16, description: Luau runtime 2D / 2.5D / 3D}
+- {name: integration, color: fbca04, description: REA, Ghidra, Blender, Studio MCP, Rojo}
+- {name: equivalence, color: 1d76db, description: Traces, verdicts, fidelity}
+- {name: installer, color: c5def5, description: setup scripts, tools.lock.json, doctor}
+- {name: plugin, color: bfdadc, description: Claude Code plugin, agents, skills}
+- {name: needs-studio, color: f9d0c4, description: Can only be verified inside Roblox Studio}
+- {name: docs, color: 0075ca, description: Documentation}
+- {name: good first issue, color: 7057ff, description: Small, well-scoped}
+- {name: security, color: b60205, description: Safety, authorization, secrets}

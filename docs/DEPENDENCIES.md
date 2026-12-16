@@ -15,4 +15,8 @@ All downloaded from the projects' official GitHub releases; SHA-256 checked agai
 | Roblox type definitions | globalTypes.None.d.luau @ luau-lsp commit af698a24 (sha256 cbc2c269…6984) | MIT repo (generated from Roblox API dump; dump terms not reviewed) | type check | `tools/bin/` |
 | Node.js (portable) | 24.24.0 (node-v24.24.0-win-x64.zip, sha256 97cde0e6…61fc from nodejs.org SHASUMS256) | MIT | runs REA | `tools/node/` |
 | REA (rea-agents) | 7.1.0 from npm, installed with --ignore-scripts --omit=optional | MIT | static analysis evidence | `tools/rea/` |
-| Ghidra / JDK 25 | — | Apache-2.0 / GPL+CE | REA decompilation | not installed (B-07) |
+| Ghidra | 12.2 (ghidra_12.2_PUBLIC_20261016.zip, sha256 2c2cd776…be67 from the release notes) | Apache-2.0 | REA decompilation | `tools/ghidra/` |
+| Eclipse Temurin JDK | 25.0.5+1 LTS (sha256 849d380a…eb5b from the Adoptium API) | GPL-2.0 WITH Classpath-exception | runs Ghidra | `tools/jdk/` |
+| ReversePort / rea-games | pinned commits (reference checkouts, not executed) | MIT | design references | `tools/upstream/` |
+
+The authoritative list for installation is `tools.lock.json` (all platforms); this file records licence notes and verification history.

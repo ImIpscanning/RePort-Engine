@@ -31,3 +31,11 @@ Still unverified: runtime/ GameLoop, Renderer2D and the host script have never r
 - CLI: capabilities, integrations (live official Studio MCP probe), agents, compatibility, diagnostics, verify, audit, pipeline.
 - Official Studio MCP reached over stdio; 0 tools until the Studio setting is on (B-04).
 Not verified: anything inside Roblox Studio; REA decompilation; ROM case; dashboard; performance.
+
+## 2026-12-16 — GitHub release spec
+- Portable: tools dir configurable (REPORT_TOOLS_DIR / report.local.json / per-user for plugin installs); no personal paths in tracked files.
+- tools.lock.json pins 12 tools for windows-x64 / linux-x64 / macos-arm64 with sha256; `report setup` + setup.ps1/setup.sh + doctor + update-tools. Clean clone install of everything on Windows verified; suite passed with minimal PATH.
+- Ghidra 12.2 + JDK 25 installed through the installer; REA decompile-all works. Case A complete outside Studio: reconstruction by a separate agent from pseudocode only, demonstrated against the EXE (397 + 30,000 random frames); one Ghidra pseudocode inaccuracy found by the agent from machine code.
+- Bug fixes found on the way: GameConfig serialization of nested objects; shared bin/ presence check; prepublish header check; stale user GHIDRA/JAVA env.
+- Plugin + marketplace validated and installed for real; MIT + notices; README en/es; CI/release workflows (not run: no remote); CHANGELOG 0.1.0-alpha.1; dashboard; benchmark.
+Not verified: Studio, Linux/macOS, CI, Case B ROM.

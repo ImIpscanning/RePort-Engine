@@ -1,5 +1,5 @@
 """report — RePort Engine command line. Run `python -m report <command> -h` for help on each command."""
-import argparse, json, shutil, subprocess, sys, os
+import argparse, json, os, re, shutil, subprocess, sys
 from pathlib import Path
 from . import core, detect, compiler, assets, studio, equivalence, blender, registry, rea
 
@@ -118,13 +118,25 @@ def game_cfg(p):
     return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
 
 
+def lua_literal(v, ind=""):
+    """JSON value -> Luau literal (tables for arrays/objects; keys quoted unless valid identifiers)."""
+    if isinstance(v, bool): return "true" if v else "false"
+    if v is None: return "nil"
+    if isinstance(v, (int, float)): return repr(v)
+    if isinstance(v, str): return json.dumps(v)  # JSON string escapes are valid Luau escapes
+    inner = ind + "\t"
+    if isinstance(v, list):
+        return "{" + ", ".join(lua_literal(x, inner) for x in v) + "}"
+    keys = [(k if re.fullmatch(r"[A-Za-z_]\w*", k) else f"[{json.dumps(k)}]") for k in v]
+    return "{\n" + "".join(f"{inner}{k} = {lua_literal(x, inner)},\n" for k, x in zip(keys, v.values())) + ind + "}"
+
+
 def h_build(p):
     cfg, luau = game_cfg(p), p.root / "output" / "luau"
     if not cfg.get("entry"): raise core.ReportError("input/report.game.json with an 'entry' is required to build a place")
     entry = luau / (Path(cfg["entry"]).stem + ".luau")
     if not entry.exists(): raise core.ReportError(f"entry not transformed: {entry.name}")
-    cfg_lua = "return {\n" + "".join(f"\t{k} = {json.dumps(v).replace('[', '{').replace(']', '}')},\n"
-                                     for k, v in cfg.items() if k != "trace") + "}\n"
+    cfg_lua = "return " + lua_literal({k: v for k, v in cfg.items() if k not in ("trace", "oracle_exe")}) + "\n"  # test-only keys stay out
     kind = registry.select_runtime({"dimensionality": cfg.get("kind")})
     if not kind: raise core.ReportError(f"report.game.json 'kind' must be one of {sorted(registry.RUNTIMES)}")
     # runtime selection: common modules + only the selected dimensionality (2D is never upgraded to 3D)
@@ -318,6 +330,9 @@ def main(argv=None):
     su.add_argument("--optional", action="store_true", help="also install every optional tool for this platform")
     su.add_argument("--force", action="store_true", help="reinstall even if present")
     sub.add_parser("tools", help="pinned vs installed tool versions")
+    db = sub.add_parser("dashboard", help="write a static HTML status dashboard")
+    db.add_argument("projects", nargs="*"); db.add_argument("-o", "--output", default="output/dashboard.html")
+    db.add_argument("--no-probe", action="store_true", help="skip the live Studio MCP probe")
     for c, h in [("capabilities", "tools + registry availability"), ("integrations", "integration status incl. live Studio MCP probe"),
                  ("agents", "list Claude Code agents"), ("verify", "run every test suite"), ("audit", "docs/registry/tests consistency")]:
         sub.add_parser(c, help=h)
@@ -340,6 +355,11 @@ def main(argv=None):
         if a.cmd == "setup":
             from . import tooling
             r = tooling.install(a.tools or None, a.optional, a.force); out(r); return 0 if r["ok"] else 1
+        if a.cmd == "dashboard":
+            from . import dashboard
+            o = Path(a.output); o.parent.mkdir(parents=True, exist_ok=True)
+            o.write_text(dashboard.render(a.projects, None if a.no_probe else integrations()), encoding="utf-8")
+            return out({"dashboard": str(o.resolve())})
         if a.cmd == "tools":
             from . import tooling
             return out(tooling.status())

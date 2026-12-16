@@ -1,0 +1,27 @@
+name: Bug report
+description: Something in RePort Engine does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not attach commercial games, ROMs, extracted assets or anything you are not allowed to share."
+  - type: textarea
+    id: what
+    attributes: {label: What happened, description: Command run and full output}
+    validations: {required: true}
+  - type: textarea
+    id: doctor
+    attributes: {label: "Output of `python scripts/doctor.py`"}
+    validations: {required: true}
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [installer/doctor, compiler/IR, runtime 2D, runtime 2.5D, runtime 3D, Blender, REA/Ghidra, Studio MCP, equivalence, Claude Code plugin, docs]
+  - type: checkboxes
+    id: auth
+    attributes:
+      label: Authorization
+      options:
+        - label: The input is my own, homebrew, compatibly licensed, or I am explicitly authorized to port it
+          required: true
