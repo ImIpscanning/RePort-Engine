@@ -1,0 +1,22 @@
+# Compatibility matrix
+
+Live version: `python -m report compatibility` (from report/registry.py). Compatible = demonstrated end to end by tests; recognized = detected only.
+
+| Input | Recognized | Transformed | Demonstrated | Notes |
+|---|---|---|---|---|
+| C (subset) source | yes | yes → Luau | yes (3 games, 20 edge cases) | docs/LANGUAGE_SUBSETS.md |
+| Lua | yes | copy + diagnostics | no | |
+| C++, C#, JS, TS, Python, GDScript, Rust | yes | no | no | unsupported |
+| Unity, Unreal, Godot, GameMaker, RPG Maker, Ren'Py, Source, CryEngine, LÖVE | yes (marker file) | no | no | no importer |
+| PE/ELF binaries | yes (header: arch, bits, DLL) | REA static evidence | no reconstruction | decompile blocked (B-07) |
+| ROMs NES/GB/GBC/GBA | yes (header: platform, CPU, mapper/title) | no | no | an emulator would never be presented as a port |
+| PNG sprite sheets | yes | slice, hash, dedupe | yes | Roblox image ids require upload (never automatic) |
+| glTF/GLB, OBJ, FBX, .blend | yes | FBX + .blend via Blender | yes (6 cases, round trip) | Studio import pending (B-04) |
+| Audio (wav/ogg/mp3) | yes | no | no | ffmpeg present, not wired |
+
+## Documented transforms and unavoidable differences
+- 3D: source metres (or mm) → studs, 1 stud = 0.28 m; FBX export axis forward −Z, up Y; Blender scenes Z-up converted by the exporter. Verified by re-import (size, hierarchy, bones, frame range).
+- 2D: game Y down → Roblox Y up (studY = −gameY); a 2D game is rendered on one plane with a fixed camera, never as free 3D.
+- Numbers: Luau uses doubles; C int overflow is not wrapped (exact below 2^53); integer division/modulo/truncation emulated.
+- Physics: the port's own deterministic step owns gameplay; Roblox parts are anchored and non-colliding (Physics3D `mode = native` opt-in per entity).
+- Meshes over 20 000 triangles are reported as incompatible (Roblox import limit).

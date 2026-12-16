@@ -1,0 +1,18 @@
+# Dependencies
+
+All downloaded from the projects' official GitHub releases; SHA-256 checked against the digest GitHub publishes for each asset. Installed project-local in `tools/` (git-ignored, no PATH change); `report.core.which` looks there first.
+
+| Tool | Version | License | Use | Status |
+|---|---|---|---|---|
+| Python | 3.14.5 | PSF | framework | installed |
+| Pillow | 12.1.1 | MIT-CMU | sprite slicing | installed |
+| ffmpeg | 9.1 essentials | LGPL/GPL | audio (not wired yet) | installed |
+| Rojo | 7.8.0 (rojo-7.8.0-windows-x86_64.zip, sha256 e0030779…da5a) | MPL-2.0 | `.rbxl` build | `tools/bin/rojo.exe` |
+| Luau CLI + luau-analyze | 0.750 (luau-windows.zip, sha256 9b896137…dba4) | MIT | run + strict type-check generated code | `tools/bin/` |
+| llvm-mingw (clang 23.1.8) | 20261215 ucrt-x86_64 (sha256 3a8a99a5…2797) | Apache-2.0 WITH LLVM-exception / MinGW-w64 licenses | compile C reference implementations | `tools/llvm-mingw/` |
+| Blender | 5.2.6 LTS (blender-5.2.6-windows-x64.zip, sha256 005457c5…f033e from the official .sha256) | GPL-2.0-or-later | model conversion | `tools/blender/` |
+| luau-lsp | 1.71.0 (luau-lsp-win64.zip, sha256 161e7906…1693 = GitHub digest) | MIT | Roblox type check | `tools/bin/luau-lsp.exe` |
+| Roblox type definitions | globalTypes.None.d.luau @ luau-lsp commit af698a24 (sha256 cbc2c269…6984) | MIT repo (generated from Roblox API dump; dump terms not reviewed) | type check | `tools/bin/` |
+| Node.js (portable) | 24.24.0 (node-v24.24.0-win-x64.zip, sha256 97cde0e6…61fc from nodejs.org SHASUMS256) | MIT | runs REA | `tools/node/` |
+| REA (rea-agents) | 7.1.0 from npm, installed with --ignore-scripts --omit=optional | MIT | static analysis evidence | `tools/rea/` |
+| Ghidra / JDK 25 | — | Apache-2.0 / GPL+CE | REA decompilation | not installed (B-07) |

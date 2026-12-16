@@ -1,0 +1,33 @@
+# Progress log
+
+## 2026-12-16 — session 1
+Environment (`python -m report doctor`): Windows 10 IoT LTSC 21H2 (19044, not Windows 11), Python 3.14.5, Node 24.21, Git 2.56, ffmpeg 9.1, Pillow 12.1.1, Roblox Studio installed. Missing: rojo, luau, blender, gcc/clang, stylua, selene, lune.
+
+Built and verified (22 tests pass: `python -m unittest discover -s tests -v`):
+- Core, detector, C-subset compiler, assets, place builder, equivalence comparator, CLI.
+- Full pipeline on `examples/platformer` → `output/platformer/output/place/Game.rbxlx` + Rojo project.
+
+Generated but **not validated**:
+- All Luau (compiler output, runtime/, host script): never executed or type-checked — no luau CLI and Studio not run.
+- Equivalence verdict for Test A: `insufficient-evidence` (honest result, see BLOCKERS B-01/B-02).
+- Agents and skills: prompt files only.
+
+## 2026-12-16 — session 1, part 2
+User approved installing tools. Installed luau 0.750, Rojo 7.8.0, llvm-mingw 20261215 (clang 23.1.8) into `tools/`, SHA-256 verified.
+- Test A equivalence: **demonstrated**, 397 frames identical (x, y, score, frame), clang-compiled C vs generated Luau. Mutation check (gravity 6→7 in Luau) correctly reported `incompatible` at frame 0.
+- Test C: 20 edge cases (negative div/mod, negative float truncation, recursion, bool-as-int) identical.
+- Generated Luau passes `luau-analyze` in strict mode.
+- `Game.rbxl` now produced by Rojo.
+Still unverified: runtime/ GameLoop, Renderer2D and the host script have never run inside Roblox Studio.
+
+## 2026-12-16 — V2 session
+- Upstream research done (docs/UPSTREAM_RESEARCH.md). None of REA/ReversePort/REA-Games targets Roblox.
+- tools/ moved to D: after C: filled up. Installed (sha256-verified): Blender 5.2.6 LTS, luau-lsp 1.71.0 + Roblox defs, Node 24.24.0, REA 7.1.0.
+- Adapter registry, header sniffing (PE/ELF/NES/GB/GBA, CryEngine), runtime selection.
+- Blender automation: 6 original model cases converted to FBX + .blend, verified by re-import; bug found and fixed (helper mesh exported).
+- REA: 3 static evidence types on our own clang-built EXE, sha256 provenance, wired into `inspect`.
+- Runtime: 17 new modules by runtime-architect agent (55 Luau tests, Roblox type-clean); re-verified independently.
+- New games: Test B 3D (920 frames demonstrated), 2.5D lanes (346 frames demonstrated); all three have hosts and build into places with 0 Roblox type diagnostics.
+- CLI: capabilities, integrations (live official Studio MCP probe), agents, compatibility, diagnostics, verify, audit, pipeline.
+- Official Studio MCP reached over stdio; 0 tools until the Studio setting is on (B-04).
+Not verified: anything inside Roblox Studio; REA decompilation; ROM case; dashboard; performance.
