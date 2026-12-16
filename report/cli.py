@@ -163,6 +163,7 @@ def place_tree(p):
                                                     "game:GetService(\"Players\").CharacterAutoLoads = false\n"},
     }
     if cfg.get("host"):
+        if not (p.root / "input" / cfg["host"]).is_file(): raise core.ReportError(f"host script not found: {cfg['host']}")
         tree["StarterPlayer.StarterPlayerScripts"] = {"Host.client.luau": (p.root / "input" / cfg["host"]).read_text(encoding="utf-8")}
     return tree, kind
 

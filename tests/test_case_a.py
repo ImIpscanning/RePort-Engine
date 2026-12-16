@@ -59,7 +59,7 @@ class CaseAOracle(unittest.TestCase):
         (blocking: false) instead of stopping the local pipeline."""
         with tempfile.TemporaryDirectory() as t:
             src = Path(t) / "src"; (src / "reconstructed").mkdir(parents=True); (src / "build").mkdir()
-            for f in ("report.manifest.json", "report.game.json"):
+            for f in ("report.manifest.json", "report.game.json", "host.client.luau"):
                 (src / f).write_text((ROOT / "examples/exe_case" / f).read_text(encoding="utf-8").replace('"exe-oracle"', '"none"'), encoding="utf-8")
             (src / "reconstructed/game.c").write_text(RECON.read_text(encoding="utf-8"), encoding="utf-8")
             (src / "build/platformer.exe").write_bytes(self.exe.read_bytes())
