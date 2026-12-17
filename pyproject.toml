@@ -27,7 +27,7 @@ assets = ["Pillow>=10"]
 report = "report.cli:main"
 
 [project.urls]
-Documentation = "https://github.com/OWNER/RePort-Engine#readme"
+Documentation = "https://github.com/ImIpscanning/RePort-Engine#readme"
 
 [tool.setuptools]
 packages = ["report", "report.blender_scripts"]

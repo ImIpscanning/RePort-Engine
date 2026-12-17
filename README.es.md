@@ -68,7 +68,7 @@ Verificado significa que una prueba automática o un comando registrado se ejecu
 ## Instalación
 
 ```powershell
-git clone https://github.com/OWNER/RePort-Engine
+git clone https://github.com/ImIpscanning/RePort-Engine
 cd RePort-Engine
 scripts\setup.ps1              # herramientas obligatorias (luau, rojo, luau-lsp, tipos de Roblox)
 scripts\setup.ps1 -Optional    # + clang, Blender, Node, REA, JDK 25, Ghidra, referencias upstream
@@ -84,7 +84,7 @@ En Linux/macOS: `sh scripts/setup.sh [--optional]`.
 
 **Como plugin** (agentes, skills, hook y servidor MCP de Studio, sin copiar archivos a mano):
 ```
-/plugin marketplace add OWNER/RePort-Engine
+/plugin marketplace add ImIpscanning/RePort-Engine
 /plugin install report-engine@report-engine-marketplace
 ```
 Instalado como plugin, las herramientas van a `~/.report-engine/tools`. Para instalarlas, ejecuta `report setup` desde Claude.

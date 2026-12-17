@@ -68,7 +68,7 @@ Verified means an automated test or a recorded command ran and passed on **2026-
 ## Installation
 
 ```powershell
-git clone https://github.com/OWNER/RePort-Engine
+git clone https://github.com/ImIpscanning/RePort-Engine
 cd RePort-Engine
 scripts\setup.ps1              # required tools (luau, rojo, luau-lsp, Roblox types)
 scripts\setup.ps1 -Optional    # + clang, Blender, Node, REA, JDK 25, Ghidra, upstream references
@@ -84,7 +84,7 @@ Linux/macOS: `sh scripts/setup.sh [--optional]`.
 
 **As a plugin** (agents, skills, hook and the Studio MCP server, without copying files):
 ```
-/plugin marketplace add OWNER/RePort-Engine
+/plugin marketplace add ImIpscanning/RePort-Engine
 /plugin install report-engine@report-engine-marketplace
 ```
 When installed as a plugin, tools go to `~/.report-engine/tools`. Run `report setup` from Claude to install them.
