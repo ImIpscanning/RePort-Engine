@@ -10,7 +10,7 @@ Documento para retomar V5 tras una pausa o compactación. Léelo junto con `docs
 - Commits con `git -c user.name=ImIpscanning -c user.email=<email aprobado por el usuario>`, terminados en
   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - Preguntar antes de instalar herramientas. Registrar versión, licencia y hash en `tools.lock.json` y en
-  `docs/DEPENDENCIES.md`, e instalar en `tools/` (junction a `D:\RePort-Engine-tools`, porque C: tiene poco espacio).
+  `docs/DEPENDENCIES.md`, e instalar en `tools/` (junction al disco D: de esta máquina, porque C: tiene poco espacio; ver DECISIONS D-11).
 - Solo el MCP oficial de Roblox Studio (`mcp__Roblox_Studio__*`). Nunca el MCP `roblox-mcp` (executor de terceros).
   Nunca publicar ni subir a Roblox.
 - La place del usuario en Studio queda intacta: después de cada prueba se reabre por su placeId. El `studio_id` cambia
