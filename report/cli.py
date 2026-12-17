@@ -264,7 +264,10 @@ def verify():
     res = {}
     for name, cmd in suites.items():
         r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=1800)
-        res[name] = {"ok": r.returncode == 0, "tail": (r.stdout + r.stderr).strip().splitlines()[-4:]}
+        lines = (r.stdout + r.stderr).strip().splitlines()
+        # on failure keep unittest's ERROR/FAIL blocks (they start at the first "====" line), not just the summary
+        first = next((i for i, l in enumerate(lines) if l.startswith("=" * 20)), len(lines) - 4)
+        res[name] = {"ok": r.returncode == 0, "tail": lines[-4:] if r.returncode == 0 else lines[max(first, 0):][-120:]}
     res["ok"] = all(v["ok"] for v in res.values())
     return res
 
