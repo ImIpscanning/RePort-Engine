@@ -34,7 +34,7 @@ def coverage(case, cfg, inputs_all, work):
                     str(case / cfg["driver"])], check=True, capture_output=True)
     env = dict(os.environ, LLVM_PROFILE_FILE=str(work / "cov-%p.profraw"))
     for ins in inputs_all:
-        subprocess.run([str(exe)], input="".join(f"{l} {r} {j}\n" for l, r, j in ins), capture_output=True, text=True,
+        subprocess.run([str(exe)], input="".join(" ".join(map(str, i)) + "\n" for i in ins), capture_output=True, text=True,
                        env=env, check=True, timeout=600)
     subprocess.run([tools["llvm-profdata"], "merge", "-o", str(work / "cov.profdata"), *map(str, work.glob("cov-*.profraw"))], check=True)
     src = (case / cfg["source"]).resolve()

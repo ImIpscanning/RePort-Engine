@@ -148,8 +148,9 @@ def install_one(name, spec, root: Path, key, force=False):
         lockdir = core.REPO_ROOT / spec["lockfile_dir"]  # committed package-lock.json: every package pinned by sha512 integrity
         dest.mkdir(parents=True, exist_ok=True)
         for f in ("package.json", "package-lock.json"): shutil.copyfile(lockdir / f, dest / f)
-        cmd = [str(npm), "ci", "--prefix", str(dest), "--ignore-scripts", "--omit=optional", "--no-audit", "--no-fund"]
-        r = subprocess.run((["cmd.exe", "/c"] if os.name == "nt" else []) + cmd, capture_output=True, text=True, env=env, timeout=900)
+        # run inside dest: `npm ci --prefix` mis-reads some lockfiles ("Missing: <pkg>@ from lock file")
+        cmd = [str(npm), "ci", "--ignore-scripts", "--omit=optional", "--no-audit", "--no-fund"]
+        r = subprocess.run((["cmd.exe", "/c"] if os.name == "nt" else []) + cmd, capture_output=True, text=True, env=env, timeout=900, cwd=str(dest))
         if r.returncode:
             raise ToolError(f"npm install {spec['npm']} failed: {(r.stdout + r.stderr)[-600:]}")
         rec = {"version": spec["version"], "npm": spec["npm"]}

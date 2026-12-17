@@ -1,0 +1,8 @@
+{
+  "name": "report-typescript-pin",
+  "private": true,
+  "description": "Pins the TypeScript compiler used by the RePort JS/TS frontend (report setup typescript)",
+  "dependencies": {
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,117 @@
+{
+ "screen_every": 37,
+ "notes": [
+  "Reference = the ROM built from main.c + game.c with GBDK-2020 4.6.0, run headless in Mesen2 2.1.1. Column A builds game.c with clang (32-bit int): equal results show the game never relies on SDCC's 16-bit int.",
+  "Visual: Mesen's rendered 160x144 screen vs runtime/2d/TileScreen.luau fed with the tiles the GB adapter read from the ROM. Screens taken while the picture was changing are skipped (the ROM shows a step 0-2 frames late).",
+  "Mesen2 runs with --gameboy.model=Gameboy --gameboy.blendFrames=false: its defaults run DMG games in GBC mode (colourised) and blend frames; the first visual run failed for that reason, not because of the port.",
+  "Surviving mutant 'stomp window -48 -> -40': NOT proven equivalent. It only differs when a falling contact has py in [ey-48, ey-40); no suite produced one. Recorded, not hidden.",
+  "Uncovered branch outcomes (llvm-cov, desktop driver): game.c lines 50/51/56 are guards this level cannot trigger (walls stop x first, no jump reaches y < 0); 147/156 'cell >= 0 && cell < 360' is always true here; 153 contact always happened while falling; 190-195 (spr_*) are called by the host and the visual check, not by the coverage driver.",
+  "Visual 'insufficient-evidence' on random-mash and start-heavy: at the sampled frames the picture never stayed the same for 4 steps, so no screen could be judged; logic is still compared on every step."
+ ],
+ "suites": [
+  {
+   "name": "route",
+   "purpose": "title, 3 pit deaths, game over, restart, 4 coins, stomp, win, back to title",
+   "from_game_json": true
+  },
+  {
+   "name": "enemy-hit",
+   "purpose": "same route, drop lands beside the enemy: hurt and win in the same step",
+   "replace": [
+    "n:191 r:30",
+    "n:186 r:30"
+   ]
+  },
+  {
+   "name": "random-play",
+   "purpose": "held random buttons, rare START",
+   "random": {
+    "seed": 1,
+    "n": 4000,
+    "p": [
+     0.3,
+     0.45,
+     0.25,
+     0.01
+    ],
+    "hold": 12
+   }
+  },
+  {
+   "name": "random-mash",
+   "purpose": "every button changes every step",
+   "random": {
+    "seed": 2,
+    "n": 4000,
+    "p": [
+     0.5,
+     0.5,
+     0.5,
+     0.2
+    ],
+    "hold": 1
+   }
+  },
+  {
+   "name": "start-heavy",
+   "purpose": "START held for long stretches (edge detection, scene switches)",
+   "random": {
+    "seed": 3,
+    "n": 1500,
+    "p": [
+     0.2,
+     0.2,
+     0.2,
+     0.9
+    ],
+    "hold": 30
+   }
+  }
+ ],
+ "mutations": [
+  {
+   "name": "gravity 4 -> 3",
+   "find": "vy += 4;",
+   "replace": "vy += 3;"
+  },
+  {
+   "name": "coin worth 11",
+   "find": "coins_left -= 1; score += 10;",
+   "replace": "coins_left -= 1; score += 11;"
+  },
+  {
+   "name": "stomp window -48 -> -40",
+   "find": "py < ey - 48",
+   "replace": "py < ey - 40"
+  },
+  {
+   "name": "enemy speed 8 -> 7",
+   "find": "edir * 8",
+   "replace": "edir * 7"
+  },
+  {
+   "name": "START not edge-triggered",
+   "find": "int pressed = start && !start_held;",
+   "replace": "int pressed = start;"
+  },
+  {
+   "name": "pit limit 2304 -> 2400",
+   "find": "py > 2304",
+   "replace": "py > 2400"
+  },
+  {
+   "name": "HUD score 3 digits",
+   "find": "put_digits(1, score, 4);",
+   "replace": "put_digits(1, score, 3);"
+  },
+  {
+   "name": "title text one row lower",
+   "find": "bg[10 * 20 + 4 + i] = txt_press[i];",
+   "replace": "bg[11 * 20 + 4 + i] = txt_press[i];"
+  }
+ ],
+ "coverage": {
+  "driver": "desktop_driver.c",
+  "source": "game.c"
+ }
+}

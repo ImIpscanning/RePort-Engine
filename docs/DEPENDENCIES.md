@@ -18,6 +18,9 @@ All downloaded from the projects' official GitHub releases; SHA-256 checked agai
 | Ghidra | 12.2 (ghidra_12.2_PUBLIC_20261016.zip, sha256 2c2cd776…be67 from the release notes) | Apache-2.0 | REA decompilation | `tools/ghidra/` |
 | Eclipse Temurin JDK | 25.0.5+1 LTS (sha256 849d380a…eb5b from the Adoptium API) | GPL-2.0 WITH Classpath-exception | runs Ghidra | `tools/jdk/` |
 | Lua | 5.4.9 (lua-5.4.9.tar.gz, sha256 2335b6c5…fb8e6 from lua.org/ftp, publisher) built from source with llvm-mingw clang | MIT | reference interpreter for the Lua frontend (`lua`, `luac`) | `tools/lua/` (V5; installed after user approval 2026-12-16) |
+| GBDK-2020 | 4.6.0 (gbdk-win64.zip, sha256 be247b67…1383 = GitHub digest) | mixed, see LICENSES/ in the archive (ROMs built with it need no credit) | builds ORIGINAL Game Boy homebrew references | `tools/gbdk/` (V5; approved 2026-12-16) |
+| Mesen2 | 2.1.1 (Mesen_2.1.1_Windows.zip, sha256 23ccc2bc…cbe = GitHub digest) | GPL-3.0 | runs homebrew ROMs headless (`--testRunner`) as the comparison reference only; never shipped in a port | `tools/mesen/` (portable `settings.json`; V5; approved 2026-12-16) |
+| TypeScript | 5.9.3 (npm, sha512 integrity jl1vZzPD…TgSw== pinned in locks/typescript/package-lock.json) | Apache-2.0 | parser + type checker for the JS/TS frontends | `tools/typescript/` (V5; approved 2026-12-16) |
 | ReversePort / rea-games | pinned commits (reference checkouts, not executed) | MIT | design references | `tools/upstream/` |
 
 The authoritative list for installation is `tools.lock.json` (all platforms); this file records licence notes and verification history.

@@ -50,31 +50,28 @@ Documento para retomar V5 tras una pausa o compactación. Léelo junto con `docs
   bucle no se diagnosticaba (corregido); la cobertura de Lua no veía las corrutinas (corregido).
 - Verificado en local antes del push: 85 tests de Python y 55 de Luau OK; audit y prepublish OK.
 
-## 3. En curso (sin commit)
-- TypeScript 5.9.3 (Apache-2.0, integridad sha512 verificada en el registro npm):
-  - `locks/typescript/package.json` y `package-lock.json` ya creados.
-  - Entrada `typescript` añadida a `tools.lock.json` (npm, `lockfile_dir`).
-  - **Problema:** `npm ci --prefix <dest>` falla con "Missing: typescript@ from lock file" (EUSAGE). El mismo
-    `npm ci` ejecutado con cwd = `tools/typescript` funciona.
-  - **Arreglo pendiente:** en `report/tooling.py` (rama `"npm"` de `install_one`), ejecutar npm con `cwd=dest` y sin
-    `--prefix`. Después comprobar que `report setup rea --force` sigue funcionando y que
-    `report setup typescript` instala la versión 5.9.3.
-- CI del commit 958edbe (run 49953391661): estaba en cola, sin resultado confirmado. Revisarlo con
-  `gh run view 49953391661`. Los cancelados de macOS mientras esperan runner (0 pasos) no son fallos de código.
-- La run 49944224931 (b007be7) quedó como "failure" solo porque se canceló macOS 3.11 en cola (0 pasos).
+## 3. Hecho el 2026-12-17 (caso Game Boy)
+- CI del commit 958edbe (run 49953391661): 8/9 jobs OK; macOS 3.13 lo canceló GitHub en cola (0 pasos), sin fallo de código.
+- TypeScript 5.9.3 instalado (`report setup typescript`). Arreglo: `npm ci` se ejecuta dentro de la carpeta destino.
+- GBDK-2020 4.6.0 y Mesen2 2.1.1 instalados con sus digests. Mesen2 funciona en modo portable (`tools/mesen/settings.json`)
+  y se le fuerza `--gameboy.model=Gameboy --gameboy.blendFrames=false`.
+- `report/frontends.py` (API de frontends), `report/retro.py` (Retro Adapter SDK + adaptador GB),
+  `runtime/2d/TileScreen.luau` (compositor de tiles y sprites).
+- `examples/gb_homebrew` "Lantern Hop" (REQ-72): ROM real; la lógica de la ROM y la del port salen del mismo `game.c`.
+  Resultados frente a la ROM en Mesen2: 14 473 pasos idénticos, 225 pantallas idénticas píxel a píxel, 7/8 mutaciones
+  detectadas, Studio 989/989 y jugable. Evidencia: `scripts/gb_evidence.py`.
+- Corregido `report playtest`: con trazas largas perdía y desalineaba fotogramas.
+- Pendiente de limpiar: la carpeta `Documentos\Mesen2` que creó una prueba con `--help` (acceso denegado al moverla).
 
 ## 4. Pendiente de V5, en orden (§31)
-1. Herramientas autorizadas por el usuario (todas aprobadas). Los datos los investigó un agente; volver a comprobar
-   antes de descargar.
+1. Herramientas autorizadas que faltan (ya aprobadas). Los datos los investigó un agente; volver a comprobar antes de
+   descargar.
    - .NET SDK: 8.0.428 (sha512 en releases.json; el canal 8.0 está EOL, valorar la LTS actual).
-   - GBDK-2020 4.6.0.
    - cc65: solo hay un snapshot sin digest; el hash tendría que calcularlo yo y marcarlo como "computed".
    - PVSnesLib 4.8.0.
-   - Mesen2 2.1.1 (GPL-3): solo como referencia de comparación. Confirmar el modo `--testrunner` con `--help`.
    - Godot 4.8-stable (SHA512-SUMS.txt; `--headless --script`).
-2. Grupo A restante: API de frontends/adaptadores y el Universal Retro Adapter SDK (§12).
-3. Grupo B: adaptadores homebrew originales para Game Boy, NES y SNES v2 → Retro 2D runtime → Studio. El emulador
-   solo sirve para comparar.
+2. Grupo B: NES y SNES v2 con homebrew original, con el mismo patrón que `examples/gb_homebrew` (necesitan cc65 y
+   PVSnesLib; Mesen2 ya soporta NES y SNES).
 4. Grupo C: JS/TS (API del compilador TS; evaluar roblox-ts), C# (Roslyn) y C++ (Clang JSON AST, con llvm-mingw que
    ya está instalado).
 5. Grupo D: Godot (frontend GDScript), Unity y Unreal, con ejemplos originales.

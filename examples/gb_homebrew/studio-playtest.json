@@ -1,0 +1,31 @@
+{
+ "case": "gb_homebrew",
+ "date": "2026-12-17",
+ "trace": {
+  "verdict": "demonstrated",
+  "frames_compared": 989,
+  "mismatches": 0,
+  "executed_in": "Roblox Studio, Play mode (server), official MCP",
+  "run_id": "ac2eae24963f",
+  "studio_frames": 989,
+  "complete": true,
+  "console_errors": [],
+  "notes": [
+   "reference = homebrew ROM lantern.gb sha256 4efbadafc07f9530 run headless in Mesen2 (pinned in tools.lock.json; comparison only, the port does not use it)"
+  ]
+ },
+ "host_check": {
+  "how": "Generated Game.rbxlx (local copy in output/hostcheck/) opened in Studio via the official MCP, Play, user_keyboard_input, screen_capture of the Client view",
+  "at_start": "title screen 'LANTERN HOP' / 'PRESS START' with a brick floor, drawn at 160x144 x4 from the tiles read out of the ROM",
+  "after_input": "Enter, then D held 0.9 s: play scene, HUD 'S0010 L3 C3' (floor coin collected), player at the pit edge, enemy, door, 3 platforms and 3 coins drawn",
+  "console": "empty",
+  "visual": "VERIFIED in two Client screenshots (title and play); the pixel-level comparison with the ROM's screen is in evidence/latest.json"
+ },
+ "status": "PLAYABLE_WITH_LIMITATIONS",
+ "limitations": [
+  "no audio (the homebrew has none; Roblox audio would need an asset upload, which RePort never does without approval)",
+  "host is hand-written glue; game logic and graphics come from the homebrew",
+  "the run used Studio with no user place open, so there was nothing to restore",
+  "the chat window overlapped the screen in this run; the host now hides it (not re-checked in Studio)"
+ ]
+}

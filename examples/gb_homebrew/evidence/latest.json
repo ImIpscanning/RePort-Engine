@@ -1,0 +1,230 @@
+{
+ "case": "gb_homebrew",
+ "notes": [
+  "Reference = the ROM built from main.c + game.c with GBDK-2020 4.6.0, run headless in Mesen2 2.1.1. Column A builds game.c with clang (32-bit int): equal results show the game never relies on SDCC's 16-bit int.",
+  "Visual: Mesen's rendered 160x144 screen vs runtime/2d/TileScreen.luau fed with the tiles the GB adapter read from the ROM. Screens taken while the picture was changing are skipped (the ROM shows a step 0-2 frames late).",
+  "Mesen2 runs with --gameboy.model=Gameboy --gameboy.blendFrames=false: its defaults run DMG games in GBC mode (colourised) and blend frames; the first visual run failed for that reason, not because of the port.",
+  "Surviving mutant 'stomp window -48 -> -40': NOT proven equivalent. It only differs when a falling contact has py in [ey-48, ey-40); no suite produced one. Recorded, not hidden.",
+  "Uncovered branch outcomes (llvm-cov, desktop driver): game.c lines 50/51/56 are guards this level cannot trigger (walls stop x first, no jump reaches y < 0); 147/156 'cell >= 0 && cell < 360' is always true here; 153 contact always happened while falling; 190-195 (spr_*) are called by the host and the visual check, not by the coverage driver.",
+  "Visual 'insufficient-evidence' on random-mash and start-heavy: at the sampled frames the picture never stayed the same for 4 steps, so no screen could be judged; logic is still compared on every step."
+ ],
+ "reference": {
+  "rom": "build/lantern.gb",
+  "sha256": "4efbadafc07f95308b2f246fc8b5ef6b686ba1ee1aa8f95a364a9bae6560a383",
+  "runner": "Mesen2 2.1.1 --testRunner (tools.lock.json)"
+ },
+ "scope": "identical outputs on these executed inputs only; not a proof for all inputs",
+ "suites": [
+  {
+   "name": "route",
+   "purpose": "title, 3 pit deaths, game over, restart, 4 coins, stomp, win, back to title",
+   "steps": 989,
+   "A_clang_c_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "visual_luau_vs_rom_screen": {
+    "verdict": "demonstrated",
+    "screens_judged": 13,
+    "screens_skipped_unstable": 70,
+    "mismatching_screens": [],
+    "distinct_colours_seen": 4
+   }
+  },
+  {
+   "name": "enemy-hit",
+   "purpose": "same route, drop lands beside the enemy: hurt and win in the same step",
+   "steps": 984,
+   "A_clang_c_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "visual_luau_vs_rom_screen": {
+    "verdict": "demonstrated",
+    "screens_judged": 13,
+    "screens_skipped_unstable": 69,
+    "mismatching_screens": [],
+    "distinct_colours_seen": 4
+   }
+  },
+  {
+   "name": "random-play",
+   "purpose": "held random buttons, rare START",
+   "steps": 4000,
+   "A_clang_c_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "visual_luau_vs_rom_screen": {
+    "verdict": "demonstrated",
+    "screens_judged": 199,
+    "screens_skipped_unstable": 128,
+    "mismatching_screens": [],
+    "distinct_colours_seen": 4
+   }
+  },
+  {
+   "name": "random-mash",
+   "purpose": "every button changes every step",
+   "steps": 4000,
+   "A_clang_c_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "visual_luau_vs_rom_screen": {
+    "verdict": "insufficient-evidence",
+    "screens_judged": 0,
+    "screens_skipped_unstable": 326,
+    "mismatching_screens": [],
+    "distinct_colours_seen": 4
+   }
+  },
+  {
+   "name": "start-heavy",
+   "purpose": "START held for long stretches (edge detection, scene switches)",
+   "steps": 1500,
+   "A_clang_c_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "visual_luau_vs_rom_screen": {
+    "verdict": "insufficient-evidence",
+    "screens_judged": 0,
+    "screens_skipped_unstable": 124,
+    "mismatching_screens": [],
+    "distinct_colours_seen": 4
+   }
+  }
+ ],
+ "mutations": [
+  {
+   "name": "gravity 4 -> 3",
+   "detected": true,
+   "detected_by": "route",
+   "dimension": "logic"
+  },
+  {
+   "name": "coin worth 11",
+   "detected": true,
+   "detected_by": "route",
+   "dimension": "logic"
+  },
+  {
+   "name": "stomp window -48 -> -40",
+   "detected": false,
+   "detected_by": null,
+   "dimension": null
+  },
+  {
+   "name": "enemy speed 8 -> 7",
+   "detected": true,
+   "detected_by": "route",
+   "dimension": "logic"
+  },
+  {
+   "name": "START not edge-triggered",
+   "detected": true,
+   "detected_by": "route",
+   "dimension": "logic"
+  },
+  {
+   "name": "pit limit 2304 -> 2400",
+   "detected": true,
+   "detected_by": "route",
+   "dimension": "logic"
+  },
+  {
+   "name": "HUD score 3 digits",
+   "detected": true,
+   "detected_by": "route",
+   "dimension": "visual"
+  },
+  {
+   "name": "title text one row lower",
+   "detected": true,
+   "detected_by": "route",
+   "dimension": "visual"
+  }
+ ],
+ "original_source_coverage": {
+  "source": "game.c",
+  "lines_percent": 85.82,
+  "branches_percent": 86.44,
+  "functions_percent": 48.28,
+  "branch_outcomes_never_taken": [
+   {
+    "line": 50,
+    "outcome": "true"
+   },
+   {
+    "line": 51,
+    "outcome": "true"
+   },
+   {
+    "line": 56,
+    "outcome": "true"
+   },
+   {
+    "line": 147,
+    "outcome": "false"
+   },
+   {
+    "line": 153,
+    "outcome": "false"
+   },
+   {
+    "line": 156,
+    "outcome": "false"
+   },
+   {
+    "line": 190,
+    "outcome": "true"
+   },
+   {
+    "line": 191,
+    "outcome": "true"
+   },
+   {
+    "line": 194,
+    "outcome": "true"
+   },
+   {
+    "line": 195,
+    "outcome": "true"
+   }
+  ]
+ },
+ "recorded": "2026-12-17",
+ "built_from_commit": "9b680a6",
+ "uncommitted_changes_possible": true
+}

@@ -58,6 +58,7 @@ Verified means an automated test or a recorded command ran and passed on **2026-
 | Full chain on a stripped EXE with logic and graphics (`examples/exe_tiles`): pseudocode → clean reconstruction → validated vs the EXE → Luau → PNG assets → Studio | ✅ bounded to the executed inputs (`evidence/latest.json`) |
 | SNES: header detection; uncompressed 2/4/8bpp tiles + BGR555 palettes → PNG | ✅ (original fixtures) |
 | Python and Lua subsets → Luau: original games (`examples/python_game`, `examples/lua_game`) identical to CPython / Lua 5.4.9 on 35 760 / 41 132 frames, and 370 / 400 frames in Studio; playable hosts | ✅ bounded to the documented subsets and executed inputs |
+| Game Boy homebrew → native Roblox port: original game (`examples/gb_homebrew`) identical to its ROM (run in Mesen2 for comparison only) on 14 473 steps and 225 screens, 989 frames in Studio; playable host | ✅ this case; DMG, homebrew with C source, no audio |
 | C++, C#, JavaScript, TypeScript, Godot, Unity, Unreal, Game Boy, NES | ⛔ detected only; V5 work not started |
 | SNES: 65C816/SPC700 analysis, reconstruction, Luau, running a SNES game in Studio | ⛔ not implemented, so there is no SNES port |
 | Studio model import, comparison of the on-screen Roblox image with a reference | ⛔ not yet |

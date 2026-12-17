@@ -58,6 +58,7 @@ Verificado significa que una prueba automática o un comando registrado se ejecu
 | Cadena completa sobre un EXE sin símbolos con lógica y gráficos (`examples/exe_tiles`): pseudocódigo → reconstrucción limpia → validación contra el EXE → Luau → recursos PNG → Studio | ✅ limitado a las entradas ejecutadas (`evidence/latest.json`) |
 | SNES: detección de cabecera; tiles 2/4/8bpp sin comprimir + paletas BGR555 → PNG | ✅ (fixtures originales) |
 | Subconjuntos de Python y Lua → Luau: juegos originales (`examples/python_game`, `examples/lua_game`) idénticos a CPython / Lua 5.4.9 en 35 760 / 41 132 fotogramas, y 370 / 400 fotogramas en Studio; hosts jugables | ✅ limitado a los subconjuntos documentados y a las entradas ejecutadas |
+| Homebrew de Game Boy → port nativo en Roblox: juego original (`examples/gb_homebrew`) idéntico a su ROM (ejecutada en Mesen2 solo para comparar) en 14 473 pasos y 225 pantallas, 989 fotogramas en Studio; host jugable | ✅ este caso; DMG, homebrew con código C, sin audio |
 | C++, C#, JavaScript, TypeScript, Godot, Unity, Unreal, Game Boy, NES | ⛔ solo detección; trabajo V5 no iniciado |
 | SNES: análisis 65C816/SPC700, reconstrucción, Luau, ejecutar un juego de SNES en Studio | ⛔ no implementado, así que no hay port de SNES |
 | Importación de modelos en Studio, comparación de la imagen de Roblox en pantalla con una referencia | ⛔ todavía no |

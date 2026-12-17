@@ -40,10 +40,10 @@ V5 (docs/MASTER_IMPLEMENTATION_V5.md)
 - [x] V5-02 Universal IR v3 (`report/uir.py`): layers, schemas, validation, migration from C IR 0.2
 - [x] V5-03 Python frontend + original game, evidence, Studio
 - [x] V5-04 Lua frontend + original game, evidence, Studio; Lua 5.4.9 pinned (source build)
-- [ ] V5-05 Frontend/adapter API + Universal Retro Adapter SDK (§12)
-- [ ] V5-06 Install authorized toolchains: TypeScript (npm), .NET SDK (Roslyn), GBDK-2020, cc65, PVSnesLib, Mesen2 (comparison only), Godot 4
+- [x] V5-05 Frontend/adapter API (`report/frontends.py`) + Universal Retro Adapter SDK (`report/retro.py`, §12; GB adapter only so far)
+- [ ] V5-06 Install authorized toolchains: done TypeScript 5.9.3, GBDK-2020 4.6.0, Mesen2 2.1.1; pending .NET SDK (Roslyn), cc65, PVSnesLib, Godot 4
 - [ ] V5-07 JavaScript/TypeScript frontends (TypeScript compiler API), C# (Roslyn), C++ (Clang JSON AST)
-- [ ] V5-08 Game Boy, NES, SNES v2 homebrew adapters with original ROMs (§13–15)
+- [ ] V5-08 Game Boy, NES, SNES v2 homebrew adapters with original ROMs (§13–15): Game Boy done (`examples/gb_homebrew`, REQ-72); NES and SNES v2 pending
 - [ ] V5-09 Godot (GDScript frontend), Unity, Unreal adapters (§16–18)
 - [ ] V5-10 Asset Engine, Fidelity v3 dimensions, acceptance matrix, agents/skills, final table, independent audit
 

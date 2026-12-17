@@ -286,9 +286,14 @@ class StudioPlaytestParsing(unittest.TestCase):
     def test_console_chunks(self):
         from report import playtest
         text = ("noise\n12:00 RPT_BEGIN|abc|3\nRPT|old|0|9,9\n12:00 RPT|abc|0|1,2;3,4\nRPT|abc|2|5.5,6\nRPT_END|abc\n")
-        frames, done = playtest.parse_console(text, "abc", ["x", "y"])
+        acc, done = playtest.parse_console(text, "abc", ["x", "y"])
         self.assertTrue(done)
-        self.assertEqual(frames, [{"x": 1, "y": 2}, {"x": 3, "y": 4}, {"x": 5.5, "y": 6}])  # other runs ignored
+        self.assertEqual(playtest.contiguous(acc, 3), [{"x": 1, "y": 2}, {"x": 3, "y": 4}, {"x": 5.5, "y": 6}])  # other runs ignored
+        # a later poll after the first lines scrolled away: frames accumulate, and a gap is never compacted
+        acc2, _ = playtest.parse_console("RPT|abc|2|5.5,6\n", "abc", ["x", "y"])
+        self.assertIsNone(playtest.contiguous(acc2, 3))
+        acc2, _ = playtest.parse_console("RPT|abc|0|1,2;3,4\n", "abc", ["x", "y"], acc2)
+        self.assertEqual(len(playtest.contiguous(acc2, 3)), 3)
         self.assertIn("Game.game_step(", playtest.probe_script({"inputs": [[0, 1, 0]], "fields": {"x": "get_x"}, "step": "game_step"}, "r1"))
 
 

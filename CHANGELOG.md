@@ -10,6 +10,19 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - Python → Luau frontend (`report/pyfront.py`, CPython `ast`) and Lua → Luau frontend (`report/luafront.py`, own parser), sharing the dyn-1 emitter (`report/luau_dyn.py`); wired into `report pipeline` and `report playtest`.
 - Original example games `examples/python_game` and `examples/lua_game` with evidence suites, mutations and coverage (`scripts/dyn_evidence.py`), and Studio playtests.
 - `report setup lua`: Lua 5.4.9 built from the pinned lua.org source (installer support for pinned C source builds).
+- Frontend API (`report/frontends.py`): one registry for source-language frontends used by `report transform` and `report test`.
+- Universal Retro Adapter SDK and Game Boy adapter (`report/retro.py`): header + checksum, GBDK symbols, 2bpp tiles,
+  palette, tilemaps → Asset/Scene IR; the homebrew ROM run headless in Mesen2 as the comparison reference.
+- `runtime/2d/TileScreen.luau`: tile + sprite compositor (DMG rules) for retro 2D hosts.
+- `examples/gb_homebrew` "Lantern Hop": original Game Boy homebrew built with GBDK-2020, ported natively (logic, graphics,
+  host), with logic, visual, mutation and coverage evidence (`scripts/gb_evidence.py`) and a Studio playtest.
+- Pinned tools: TypeScript 5.9.3 (npm), GBDK-2020 4.6.0, Mesen2 2.1.1 (comparison only).
+### Fixed
+- `report playtest` lost frames on long traces: Studio's console keeps only recent lines, and missing chunks were packed
+  together so later frames were misaligned. Frames now accumulate across polls, the probe paces its output, and a gap
+  makes the run insufficient evidence instead of being compacted.
+- npm installs run `npm ci` inside the destination folder (`--prefix` mis-read some lockfiles).
+- Trace harnesses (C, Luau, Studio probe) accept any number of inputs per step (was fixed at 3).
 ### Changed
 - `.lua` files are now transformed by the Lua frontend instead of being copied with diagnostics.
 - V4 spec (`docs/MASTER_IMPLEMENTATION_V4.md`).

@@ -7,10 +7,11 @@ Live version: `python -m report compatibility` (from report/registry.py). Compat
 | C (subset) source | yes | yes → Luau | yes (3 games, 20 edge cases) | docs/LANGUAGE_SUBSETS.md |
 | Lua (5.1–5.4/LuaJIT subset) | yes | yes → UIR dyn-1 → Luau | yes: examples/lua_game vs Lua 5.4.9 (41 132 frames) and in Studio (400 frames) | V5 status VERIFIED for the documented subset only; docs/LANGUAGE_SUBSETS.md |
 | Python (subset) | yes | yes → UIR dyn-1 → Luau | yes: examples/python_game vs CPython (35 760 frames) and in Studio (370 frames) | V5 status VERIFIED for the documented subset only |
-| C++, C#, JS, TS, GDScript, Rust | yes | no | no | V5 status DETECTED (frontends not started; toolchains authorized, not installed) |
+| C++, C#, JS, TS, GDScript, Rust | yes | no | no | V5 status DETECTED (frontends not started; TypeScript 5.9.3 installed, the other toolchains authorized, not installed) |
 | Unity, Unreal, Godot, GameMaker, RPG Maker, Ren'Py, Source, CryEngine, LÖVE | yes (marker file) | no | no | no importer |
 | PE/ELF binaries (own) | yes (header: arch, bits, DLL) | REA static evidence + Ghidra decompilation | yes: Case A (examples/exe_case) vs the EXE | reconstruction to the C subset is a manual/agent step per game |
-| ROMs NES/GB/GBC/GBA | yes (header: platform, CPU, mapper/title) | no | no | an emulator would never be presented as a port |
+| Game Boy homebrew with C source (GBDK) | yes (header + checksum, symbols) | yes: C logic → Luau, tiles/palette/tilemap from the ROM → Asset/Scene IR | yes: examples/gb_homebrew vs the ROM in Mesen2 (14 473 steps, 225 screens) and in Studio (989 frames) | V5 status VERIFIED for this case; DMG, unbanked, no audio; Mesen2 is the reference only |
+| ROMs NES/GB/GBC/GBA without source | yes (header: platform, CPU, mapper/title) | no | no | no CPU translation; an emulator would never be presented as a port |
 | PNG sprite sheets | yes | slice, hash, dedupe | yes | Roblox image ids require upload (never automatic) |
 | glTF/GLB, OBJ, FBX, .blend | yes | FBX + .blend via Blender | yes (6 cases, round trip) | Studio import pending (B-04) |
 | Audio (wav/ogg/mp3) | yes | no | no | ffmpeg present, not wired |

@@ -12,6 +12,22 @@
         "macos-arm64": {"url": "https://www.lua.org/ftp/lua-5.4.9.tar.gz", "sha256": "2335b6c582a52654f94612bf10d2f4672805d05329aa6568b1d8cd9e5c6fb8e6", "sha256_source": "publisher"}
       }
     },
+    "gbdk": {
+      "version": "4.6.0", "license": "GBDK-2020 mixed (see LICENSES/ in the archive; compiled ROMs need no credit)", "home": "https://github.com/gbdk-2020/gbdk-2020", "dest": "gbdk", "strip": 1, "required": false,
+      "note": "Game Boy C toolchain (lcc/SDCC) to build ORIGINAL homebrew references only (V5 14). sha256 = GitHub asset digest.",
+      "platforms": {
+        "windows-x64": {"url": "https://github.com/gbdk-2020/gbdk-2020/releases/download/4.6.0/gbdk-win64.zip", "sha256": "be247b674b81d990fdf50d1017c86c691833d80f539493b44c6b61af1ad21383", "sha256_source": "github-asset-digest"},
+        "linux-x64": {"url": "https://github.com/gbdk-2020/gbdk-2020/releases/download/4.6.0/gbdk-linux64.tar.gz", "sha256": "c033dac026b99c080f07c2a659eb25976f65ca114cb15d1570bbb23c99c27e35", "sha256_source": "github-asset-digest"},
+        "macos-arm64": {"url": "https://github.com/gbdk-2020/gbdk-2020/releases/download/4.6.0/gbdk-macos-arm64.tar.gz", "sha256": "36bf2b005d5a87c7c343e0ddafb42f53578bf22e52a78f17c4aa74b80e71bc8a", "sha256_source": "github-asset-digest"}
+      }
+    },
+    "mesen": {
+      "version": "2.1.1", "license": "GPL-3.0", "home": "https://github.com/SourMesen/Mesen2", "dest": "mesen", "required": false,
+      "note": "Multi-system emulator used ONLY as the reference for comparing original homebrew ROMs with their native Luau ports (V5 12); a generated Roblox project never depends on it. sha256 = GitHub asset digest.",
+      "platforms": {
+        "windows-x64": {"url": "https://github.com/SourMesen/Mesen2/releases/download/2.1.1/Mesen_2.1.1_Windows.zip", "sha256": "23ccc2bc060b663c68dad3a8c5d6da7d23a50f872d04f135bafa2b04ff7d5cbe", "sha256_source": "github-asset-digest"}
+      }
+    },
     "luau": {
       "version": "0.750", "license": "MIT", "home": "https://github.com/luau-lang/luau", "dest": "bin", "provides": ["luau", "luau-analyze"], "required": true,
       "platforms": {
@@ -65,6 +81,11 @@
         "linux-x64": {"url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz", "sha256": "e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17", "sha256_source": "publisher"},
         "macos-arm64": {"url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-arm64.tar.gz", "sha256": "a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14", "sha256_source": "publisher"}
       }
+    },
+    "typescript": {
+      "version": "5.9.3", "license": "Apache-2.0", "home": "https://github.com/microsoft/TypeScript", "dest": "typescript", "required": false, "requires": ["node"],
+      "npm": "typescript@5.9.3", "lockfile_dir": "locks/typescript",
+      "note": "Official TypeScript compiler (parser + type checker API) for the JS/TS frontends (V5 10-11); npm ci from locks/typescript (sha512 integrity), --ignore-scripts. 5.x keeps the JS compiler API; 7.x is the native port."
     },
     "rea": {
       "version": "7.1.0", "license": "MIT", "home": "https://github.com/morluto/rea", "dest": "rea", "required": false, "requires": ["node"],

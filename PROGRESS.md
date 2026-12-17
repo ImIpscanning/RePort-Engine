@@ -84,3 +84,17 @@ Not verified: Studio, Linux/macOS, CI, Case B ROM.
 - Tools: Lua 5.4.9 (lua.org, publisher sha256) built from source by `report setup lua`; the user authorized the
   other toolchains (compilers, retro toolchains, Mesen2 for comparison only, Godot 4); not installed yet.
 
+## 2026-12-17 — V5 Game Boy (main)
+- Installed (pinned, digests checked): TypeScript 5.9.3 (npm lockfile), GBDK-2020 4.6.0, Mesen2 2.1.1. Mesen2 runs
+  portable from `tools/mesen` (a `settings.json` there; without it Mesen opens its first-run window instead of the
+  headless test runner).
+- Frontend API `report/frontends.py`; Retro Adapter SDK + GB adapter `report/retro.py`; compositor `runtime/2d/TileScreen.luau`.
+- `examples/gb_homebrew` (REQ-72): one C file is both the ROM's logic (GBDK) and the port's logic (C subset → Luau).
+  Reference = the ROM in Mesen2. Logic identical on 5 suites / 14 473 steps (Luau and a clang build); visual identical on
+  225 screens; 7/8 mutations detected; coverage 85.82 % lines; pipeline and Studio 989/989; host playable in Studio
+  (title and play screens captured).
+- Findings: Mesen2's defaults run DMG games as a GBC (colourised) with frame blending, which made the first visual
+  comparison fail; the runner now forces a DMG without blending. `report playtest` silently lost and misaligned frames
+  on long traces (first seen at 989 frames); fixed, with a test.
+- Not verified: the chat-hiding line added to the host after the Studio check; audio (none in the homebrew).
+

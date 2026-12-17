@@ -38,6 +38,12 @@ ADAPTERS = [
     {"name": "rom-header", "kind": "rom", "recognizes": [".nes", ".gb", ".gbc", ".gba", ".sfc"], "compatibility": "recognized",
      "capabilities": ["detect", "platform"], "dependencies": [], "tested": "Detector.test_binary_headers",
      "limitations": "no CPU-level translation; an emulator is never presented as a port"},
+    {"name": "gameboy-homebrew-adapter", "kind": "rom", "recognizes": [".gb"], "compatibility": "partial",
+     "capabilities": ["detect", "header-checksum", "symbols", "tiles", "palette", "tilemap", "uir-assets-scene", "reference-trace", "visual-compare"],
+     "dependencies": [], "optional": ["mesen", "gbdk", "luau"],
+     "tested": "tests/test_v5.py GameBoyAdapter; examples/gb_homebrew/evidence/latest.json",
+     "limitations": "homebrew with its C source + .noi symbols only: logic is the homebrew's C subset compiled to Luau, no SM83 "
+                    "code is translated; unbanked ROM data only; DMG only (no GBC); no audio; Mesen2 is the comparison reference, never part of the port"},
     # ---- assets ----
     {"name": "png-sprites", "kind": "asset", "recognizes": [".png"], "compatibility": "compatible",
      "capabilities": ["hash", "dedupe", "slice"], "dependencies": [], "optional": ["pillow"], "tested": "Assets.test_sheet_and_dedupe",

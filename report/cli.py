@@ -1,7 +1,7 @@
 """report — RePort Engine command line. Run `python -m report <command> -h` for help on each command."""
 import argparse, json, os, re, shutil, subprocess, sys
 from pathlib import Path
-from . import core, detect, compiler, assets, studio, equivalence, blender, registry, rea
+from . import core, detect, compiler, assets, studio, equivalence, blender, registry, rea, frontends, uir, retro, snes
 
 ROOT = Path(__file__).resolve().parent.parent
 RUNTIME = ROOT / "runtime"
@@ -89,22 +89,14 @@ def h_transform(p):
             (outd / (f.stem + ".luau")).write_text(code, encoding="utf-8")
             (outd / (f.stem + ".ir.json")).write_text(json.dumps(ir, indent=1), encoding="utf-8")
             report[f.name] = {"status": "transformed", "diagnostics": ir["diagnostics"]}
-        elif f.suffix == ".py":
-            from . import pyfront, uir
-            code, doc, d = pyfront.compile_python(f.read_text(encoding="utf-8"), f.stem)
+        elif frontends.for_path(f):
+            fe = frontends.for_path(f)
+            code, doc, d = fe["compile"](f.read_text(encoding="utf-8"), f.stem)
             if doc: (outd / (f.stem + ".uir.json")).write_text(uir.dumps(doc), encoding="utf-8")
             if code is None:
                 report[f.name] = {"status": "unsupported", "diagnostics": d}; continue
             (outd / (f.stem + ".luau")).write_text(code, encoding="utf-8")
-            report[f.name] = {"status": "transformed", "frontend": "python (ast) -> UIR dyn-1", "diagnostics": d}
-        elif f.suffix == ".lua":
-            from . import luafront, uir
-            code, doc, d = luafront.compile_lua(f.read_text(encoding="utf-8"), f.stem)
-            if doc: (outd / (f.stem + ".uir.json")).write_text(uir.dumps(doc), encoding="utf-8")
-            if code is None:
-                report[f.name] = {"status": "unsupported", "diagnostics": d}; continue
-            (outd / (f.stem + ".luau")).write_text(code, encoding="utf-8")
-            report[f.name] = {"status": "transformed", "frontend": "lua (own parser) -> UIR dyn-1", "diagnostics": d}
+            report[f.name] = {"status": "transformed", "frontend": fe["describe"], "diagnostics": d}
     (p.root / "output" / "transform_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     return {k: v["status"] for k, v in report.items()}
 
@@ -157,12 +149,45 @@ def lua_literal(v, ind=""):
     return "{\n" + "".join(f"{inner}{k} = {lua_literal(x, inner)},\n" for k, x in zip(keys, v.values())) + ind + "}"
 
 
+def retro_rom(p, spec):
+    """ROM + symbols of a retro homebrew case, both inside the imported input/ folder."""
+    inp = (p.root / "input").resolve()
+    rom, noi = (inp / spec["rom"]).resolve(), (inp / spec["symbols"]).resolve()
+    if not (rom.is_relative_to(inp) and noi.is_relative_to(inp)):
+        raise core.ReportError("retro rom/symbols must stay inside the authorized source folder")
+    if not rom.is_file() or not noi.is_file():
+        raise core.ReportError(f"retro case not built: {spec['rom']} / {spec['symbols']} missing (see the case README)")
+    return rom, noi
+
+
+def retro_assets(p, spec):
+    """Retro adapter: read tiles/palette/tilemaps out of the ROM (data only, nothing is executed); writes the Asset +
+    Scene IR and a tile sheet PNG to output/retro/. Returns the graphics embedded in GameConfig."""
+    adapter = retro.ADAPTERS.get(spec.get("platform"))
+    if not adapter: raise core.ReportError(f"no retro adapter for platform {spec.get('platform')!r} (have: {sorted(retro.ADAPTERS)})")
+    rom, noi = retro_rom(p, spec)
+    data = rom.read_bytes()
+    header = adapter["detect"](data)
+    if not header: raise core.ReportError(f"{spec['rom']} is not a {adapter['profile']['platform']} image")
+    gfx = adapter["extract"](data, retro.read_symbols(noi), spec["extract"])
+    out = p.root / "output" / "retro"; out.mkdir(parents=True, exist_ok=True)
+    doc = retro.gb_uir(header, gfx, spec["extract"], core.sha256_file(rom))
+    errs = uir.validate(doc)
+    if errs: raise core.ReportError(f"retro UIR invalid: {errs[:3]}")
+    (out / "scene.uir.json").write_text(uir.dumps(doc), encoding="utf-8")
+    try: snes.tiles_to_png(gfx["tiles"], [tuple(c) for c in gfx["palette"]], out / "tiles.png")
+    except ImportError: pass  # Pillow is optional: the sheet is a preview, the place uses gfx from GameConfig
+    return {"tiles": gfx["tiles"], "palette": gfx["palette"], "header": header}
+
+
 def place_tree(p):
     cfg, luau = game_cfg(p), p.root / "output" / "luau"
     if not cfg.get("entry"): raise core.ReportError("input/report.game.json with an 'entry' is required to build a place")
     entry = luau / (Path(cfg["entry"]).stem + ".luau")
     if not entry.exists(): raise core.ReportError(f"entry not transformed: {entry.name}")
-    cfg_lua = "return " + lua_literal({k: v for k, v in cfg.items() if k not in ("trace", "oracle_exe")}) + "\n"  # test-only keys stay out
+    cfg_out = {k: v for k, v in cfg.items() if k not in ("trace", "oracle_exe", "retro")}  # test-only keys stay out
+    if cfg.get("retro"): cfg_out["gfx"] = retro_assets(p, cfg["retro"])
+    cfg_lua = "return " + lua_literal(cfg_out) + "\n"
     kind = registry.select_runtime({"dimensionality": cfg.get("kind")})
     if not kind: raise core.ReportError(f"report.game.json 'kind' must be one of {sorted(registry.RUNTIMES)}")
     # runtime selection: common modules + only the selected dimensionality (2D is never upgraded to 3D)
@@ -191,20 +216,23 @@ def h_build(p):
 
 def c_trace_harness(src, trace):
     ins = trace["inputs"]
-    rows = ",".join("{%d,%d,%d}" % tuple(i) for i in ins)
+    w = len(ins[0])  # inputs per step (3 for left/right/jump games, 4 with start, ...)
+    call = ",".join(f"in[i][{k}]" for k in range(w))
+    rows = ",".join("{" + ",".join(str(int(v)) for v in i) + "}" for i in ins)
     fields = trace["fields"]
     fmt = ",".join(f'\\"{k}\\":%d' for k in fields)
     args = ",".join(f"{g}()" for g in fields.values())
-    return (src + f"\n#include <stdio.h>\nint main(void){{static int in[][3]={{{rows}}};int n={len(ins)};"
-            f'printf("{{\\"frames\\":[");for(int i=0;i<n;i++){{{trace.get("step", "step")}(in[i][0],in[i][1],in[i][2]);'
+    return (src + f"\n#include <stdio.h>\nint main(void){{static int in[][{w}]={{{rows}}};int n={len(ins)};"
+            f'printf("{{\\"frames\\":[");for(int i=0;i<n;i++){{{trace.get("step", "step")}({call});'
             f'printf("%s{{{fmt}}}",i?",":"",{args});}}printf("]}}");return 0;}}\n')
 
 
 def luau_trace_harness(trace):
-    rows = ",".join("{%d,%d,%d}" % tuple(i) for i in trace["inputs"])
+    rows = ",".join("{" + ",".join(str(int(v)) for v in i) + "}" for i in trace["inputs"])
     fmt = ",".join(f'"{k}":%.17g' for k in trace["fields"])
     args = ",".join(f"Game.{g}()" for g in trace["fields"].values())
-    return (f"local out = {{}}\nfor _, i in {{{rows}}} do\n\tGame.{trace.get('step', 'step')}(i[1], i[2], i[3])\n"
+    call = ", ".join(f"i[{k + 1}]" for k in range(len(trace["inputs"][0])))
+    return (f"local out = {{}}\nfor _, i in {{{rows}}} do\n\tGame.{trace.get('step', 'step')}({call})\n"
             f"\ttable.insert(out, string.format('{{{fmt}}}', {args}))\nend\n"
             f"print('{{\"frames\":[' .. table.concat(out, ',') .. ']}}')\n")
 
@@ -216,7 +244,19 @@ def reference_trace(p, cfg, trace):
     ref = None; notes = []
     cc = core.which("gcc") or core.which("clang")
     oracle = cfg.get("oracle_exe")
-    if oracle:  # Case A: the original EXE is the reference; the reconstructed C is only the port's source
+    if cfg.get("retro"):  # retro homebrew: the ROM, run headless in the pinned emulator, is the reference
+        spec = cfg["retro"]
+        if "reference-build" not in p.config["manifest"].get("authorized_integrations", []):
+            return None, ["reference not executed: running the homebrew ROM needs 'reference-build' in the manifest"]
+        if not core.which("Mesen"):
+            return None, ["reference not executed: Mesen2 not installed (report setup mesen)"]
+        rom, noi = retro_rom(p, spec)
+        ref = retro.mesen_trace(rom, retro.read_symbols(noi), {"inputs": trace["inputs"], "counter": spec["counter"]},
+                                spec["fields"], p.root / ".report" / "mesen")
+        ref.pop("screens", None)
+        notes.append(f"reference = homebrew ROM {rom.name} sha256 {core.sha256_file(rom)[:16]} run headless in Mesen2 "
+                     f"(pinned in tools.lock.json; comparison only, the port does not use it)")
+    elif oracle:  # Case A: the original EXE is the reference; the reconstructed C is only the port's source
         src_root = Path(p.config["source"]).resolve()
         exe = (src_root / oracle["path"]).resolve()
         if not exe.is_relative_to(src_root):  # security boundary: a hard error, not an evidence gap
@@ -227,16 +267,14 @@ def reference_trace(p, cfg, trace):
             return None, [f"reference not executed: oracle executable not found: {oracle['path']} (build it first, see the case README)"]
         ref = equivalence.run_exe_trace(exe, trace["inputs"], oracle["fields"])
         notes.append(f"reference = own executable {exe.name} sha256 {core.sha256_file(exe)[:16]}")
-    elif entry.suffix in (".c", ".py", ".lua") and "reference-build" not in p.config["manifest"].get("authorized_integrations", []):
+    elif (entry.suffix == ".c" or frontends.for_path(entry)) and "reference-build" not in p.config["manifest"].get("authorized_integrations", []):
         notes.append("reference not executed: compiling and running input/ code needs 'reference-build' in the manifest")
-    elif entry.suffix == ".lua":  # the Lua source under the pinned Lua 5.4 interpreter
-        if not core.which("lua"): notes.append("reference not executed: lua interpreter not installed (report setup lua)")
+    elif frontends.for_path(entry):  # the source itself, run by its own interpreter, is the reference
+        fe = frontends.for_path(entry)
+        if frontends.missing_tool(fe): notes.append(f"reference not executed: {fe['reference_tool']} not installed (report setup {fe['reference_tool']})")
         else:
-            ref = equivalence.run_lua_trace(entry, trace)
-            notes.append(f"reference = Lua 5.4 interpreter ({Path(core.which('lua')).name}, pinned in tools.lock.json) running {entry.name}")
-    elif entry.suffix == ".py":  # the Python source itself is the reference, run by this CPython in isolated mode
-        ref = equivalence.run_python_trace(entry, trace)
-        notes.append(f"reference = CPython {sys.version.split()[0]} running {entry.name}")
+            ref = fe["reference"](entry, trace)
+            notes.append(f"reference = {fe['reference_label']()} running {entry.name}")
     elif cc and entry.suffix == ".c":
         build = p.root / ".report" / "ref"; build.mkdir(parents=True, exist_ok=True)
         (build / "ref.c").write_text(c_trace_harness(entry.read_text(encoding="utf-8"), trace), encoding="utf-8")

@@ -14,7 +14,8 @@ PLAYTEST_PREFIX = "RePortPlaytest-"
 
 def probe_script(trace, run_id):
     fields = trace["fields"]
-    rows = ",".join("{%d,%d,%d}" % tuple(i) for i in trace["inputs"])
+    rows = ",".join("{" + ",".join(str(int(v)) for v in i) + "}" for i in trace["inputs"])
+    call = ", ".join(f"inp[{k + 1}]" for k in range(len(trace["inputs"][0])))
     fmt = ",".join("%.17g" for _ in fields)
     args = ", ".join(f"Game.{g}()" for g in fields.values())
     return f"""-- RePort trace probe: TEST-ONLY script, present only in the playtest place (never in the exported game).
@@ -25,11 +26,12 @@ print("RPT_BEGIN|" .. RUN .. "|" .. #inputs)
 local buf = {{}}
 local start = 0
 for i, inp in inputs do
-\tGame.{trace.get("step", "step")}(inp[1], inp[2], inp[3])
+\tGame.{trace.get("step", "step")}({call})
 \ttable.insert(buf, string.format("{fmt}", {args}))
 \tif #buf == {CHUNK} then
 \t\tprint("RPT|" .. RUN .. "|" .. start .. "|" .. table.concat(buf, ";"))
 \t\tstart = i; buf = {{}}
+\t\ttask.wait(0.2) -- pace: Studio's console keeps only recent lines between the host's 2 s polls
 \tend
 \tif i % 100 == 0 then task.wait() end -- yield so Studio stays responsive
 end
@@ -38,8 +40,10 @@ print("RPT_END|" .. RUN)
 """
 
 
-def parse_console(text, run_id, fields):
-    frames, done = {}, False
+def parse_console(text, run_id, fields, acc=None):
+    """Adds this run's frames found in the console text to acc {frame_index: row}. Studio's console keeps only the
+    latest lines, so callers poll and accumulate. Returns (acc, done)."""
+    acc, done = ({} if acc is None else acc), False
     for line in text.splitlines():
         i = line.find("RPT")
         if i < 0: continue
@@ -48,8 +52,13 @@ def parse_console(text, run_id, fields):
         if parts[0] == "RPT_END": done = True
         elif parts[0] == "RPT" and len(parts) == 4:
             for k, row in enumerate(parts[3].split(";")):
-                frames[int(parts[2]) + k] = dict(zip(fields, (float(v) if "." in v or "e" in v else int(v) for v in row.split(","))))
-    return [frames[i] for i in sorted(frames)], done
+                acc[int(parts[2]) + k] = dict(zip(fields, (float(v) if "." in v or "e" in v else int(v) for v in row.split(","))))
+    return acc, done
+
+
+def contiguous(acc, n):
+    """Frames 0..n-1 in order, or None if any is missing (a gap must never shift later frames)."""
+    return [acc[i] for i in range(n)] if all(i in acc for i in range(n)) else None
 
 
 def _studio(m):
@@ -101,11 +110,11 @@ def run_in_studio(place_file: Path, run_id, fields, allow_close=False, timeout=3
         _call(m, s, "open_place", file_path=str(Path(place_file).resolve()))
         s = _wait_studio(m, want_open=True)
         _call(m, s, "start_stop_play", is_start=True)
-        text, frames, done, end = "", [], False, time.time() + timeout
+        text, acc, done, end = "", {}, False, time.time() + timeout
         while not done and time.time() < end:
             time.sleep(2)
             text = _call(m, s, "get_console_output")
-            frames, done = parse_console(text, run_id, fields)
+            acc, done = parse_console(text, run_id, fields, acc)
         errors = [l for l in text.splitlines() if "error" in l.lower() and "RPT" not in l][:20]
         _call(m, s, "start_stop_play", is_start=False)
         _call(m, s, "save_place")  # our generated playtest file only: avoids Studio's save prompt
@@ -113,7 +122,7 @@ def run_in_studio(place_file: Path, run_id, fields, allow_close=False, timeout=3
         if restore:
             s = _wait_studio(m, want_open=False)
             _call(m, s, "open_place", **restore)
-        return {"frames": frames, "complete": done, "console_errors": errors, "restored_user_place": bool(restore),
+        return {"frames": acc, "complete": done, "console_errors": errors, "restored_user_place": bool(restore),
                 "not_reopened": unrestorable}
 
 
@@ -132,7 +141,8 @@ def playtest(p, place_tree, reference, allow_close=False):
     place.write_bytes(Path(built["rbxlx"]).read_bytes())
     observed = run_in_studio(place, run_id, list(trace["fields"]), allow_close)
     ref, notes = reference
-    port = {"frames": observed["frames"], "inputs": trace["inputs"]}
+    frames = contiguous(observed["frames"], len(trace["inputs"]))
+    port = {"frames": frames or [], "inputs": trace["inputs"]}
     if ref is not None: ref["inputs"] = trace["inputs"]
     res = equivalence.compare(ref, port, trace.get("tolerance"))
     res.update(executed_in="Roblox Studio, Play mode (server), official MCP", run_id=run_id,
@@ -141,5 +151,8 @@ def playtest(p, place_tree, reference, allow_close=False):
                not_reopened=observed["not_reopened"], notes=notes)
     if not observed["complete"]:
         res["verdict"] = "insufficient-evidence"; res["reason"] = "the Studio run did not finish within the timeout"
+    elif frames is None:
+        res["verdict"] = "insufficient-evidence"
+        res["reason"] = f"{len(trace['inputs']) - len(observed['frames'])} frames never seen in the Studio console"
     (p.root / "output" / "studio_equivalence.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
     return res
