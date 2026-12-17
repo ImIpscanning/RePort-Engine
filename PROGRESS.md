@@ -62,3 +62,6 @@ Not verified: Studio, Linux/macOS, CI, Case B ROM.
 - Visual check: the image the exe_tiles host draws in Studio (EditableImage RGB, hash 900618) equals the EXE framebuffer after 600 idle frames decoded through the recovered palette (900618). One settled frame only.
 - CI run 49929783191 (e6f543a): 8/9 jobs success; macOS/py3.13 cancelled after 15 min waiting for a runner (no step started), same pattern as before, not a test failure. The run for db46925 was cancelled as superseded by 3c4cc41 (which fixes a stale test fixture in db46925).
 - CI run 49932223090 (3c4cc41): all 9 jobs success (tests on windows/ubuntu/macos × py3.11/3.13, heavy-integrations, docs-and-schemas, security).
+
+## 2026-12-16 — single branch
+- `dev/v4` integrated into `main` by fast-forward (570650e..5aafaf6): every commit kept with its original hash, no merge conflicts possible (main had no commits of its own). Before: 72 Python + 55 Luau tests OK, dev/v4 CI run 49942081568 all 9 jobs success. After: same tests OK on main, main CI run 49943767886 all 9 jobs success. Then `dev/v4` deleted locally and on GitHub (0 commits outside main, identical tree). Development continues on `main`; CI triggers on push to main and on pull requests.

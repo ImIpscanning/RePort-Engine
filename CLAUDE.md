@@ -11,6 +11,7 @@ After a context reset, read `docs/MASTER_SPEC.md`, `TASKS.md`, `PROGRESS.md`, `B
 - Generated ≠ validated. Mark unverified Luau as such in PROGRESS.md.
 - Never publish a place or upload assets to Roblox without explicit user approval.
 - Ask before downloading/installing tools; record version + license in `docs/DEPENDENCIES.md`.
+- Git: single branch `main` (user decision 2026-12-16). Develop and push on `main`; no force push, no history rewrites.
 
 ## Commands
 - Tests: `python -m unittest discover -s tests -v`

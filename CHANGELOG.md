@@ -4,8 +4,6 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 [Semantic Versioning](https://semver.org/). Pre-1.0 releases may break anything.
 
 ## [Unreleased]
-
-## [Unreleased] (branch dev/v4)
 ### Added
 - V4 spec (`docs/MASTER_IMPLEMENTATION_V4.md`).
 - `report scan`, and export now writes inventory, coverage, unresolved components, dependency map, game profile, compatibility, fidelity, divergence and playability reports.

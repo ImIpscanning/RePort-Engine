@@ -3,7 +3,7 @@ name: CI
 # signed-in Studio with the official MCP server and are run locally only (see docs/ACCEPTANCE_TESTS.md).
 on:
   push:
-    branches: [main, "dev/**"]
+    branches: [main]
   pull_request:
 permissions:
   contents: read
