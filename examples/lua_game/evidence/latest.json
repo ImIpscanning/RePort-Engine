@@ -1,0 +1,113 @@
+{
+ "case": "lua_game",
+ "lang": "lua",
+ "date": "2026-12-16",
+ "reference": "lua interpreter running game.lua",
+ "port": "generated Luau under luau CLI",
+ "fields": [
+  "x",
+  "y",
+  "vx",
+  "vy",
+  "dir",
+  "score",
+  "lives",
+  "state",
+  "orbs",
+  "drones",
+  "frame",
+  "combo",
+  "hud_len",
+  "wall"
+ ],
+ "suites": [
+  {
+   "name": "menu-idle",
+   "purpose": "menu state, no start without thrust",
+   "frames": 200,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "start-and-drift",
+   "purpose": "start, thrust, drag, wall clamp",
+   "frames": 320,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "spin",
+   "purpose": "rotation cooldown both ways, wraparound of the direction",
+   "frames": 612,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "random-a",
+   "purpose": "orb pickups, combos, drone spawns",
+   "frames": 5000,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "random-b",
+   "purpose": "different steering mix",
+   "frames": 5000,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "long-random",
+   "purpose": "long sequence through several game overs",
+   "frames": 30000,
+   "verdict": "demonstrated"
+  }
+ ],
+ "frames_total": 41132,
+ "all_demonstrated": true,
+ "mutations": [
+  {
+   "name": "drag rounding toward -inf instead of zero",
+   "detected": true,
+   "detected_by": "spin (incompatible)"
+  },
+  {
+   "name": "rotation cooldown",
+   "detected": true,
+   "detected_by": "spin (incompatible)"
+  },
+  {
+   "name": "combo cap",
+   "detected": true,
+   "detected_by": "spin (incompatible)"
+  },
+  {
+   "name": "LCG multiplier",
+   "detected": true,
+   "detected_by": "start-and-drift (incompatible)"
+  },
+  {
+   "name": "iterator skips dead entities",
+   "detected": false,
+   "detected_by": null
+  },
+  {
+   "name": "game over threshold",
+   "detected": true,
+   "detected_by": "random-a (incompatible)"
+  }
+ ],
+ "mutations_detected": "5/6",
+ "coverage": {
+  "tool": "luac -l (executable lines) + debug.sethook",
+  "lines_executable": 146,
+  "lines_hit": 144,
+  "percent": 98.63,
+  "missed_lines": [
+   1,
+   24
+  ]
+ },
+ "diagnostics": [
+  {
+   "level": "info",
+   "line": 0,
+   "msg": "numbers are doubles in Luau: no integer subtype (exact below 2^53, integral floats print without '.0', no 64-bit wraparound)"
+  }
+ ]
+}

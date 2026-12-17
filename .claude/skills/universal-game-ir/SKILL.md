@@ -1,5 +1,5 @@
 ---
 name: universal-game-ir
-description: RePort Engine — IR schema = report/compiler.py IR_STMT/IR_EXPR, versioned by IR_VERSION; validate_ir must pass.
+description: RePort Engine — Universal IR v3 = report/uir.py (layers code/gameplay/scene/assets/behavior; code dialects c-ir-0.2 = report/compiler.py IR, dyn-1 = Python/Lua frontends). uir.validate must return []; uir.migrate upgrades bare C IR; export_json_schemas writes the JSON Schemas.
 ---
-IR schema = report/compiler.py IR_STMT/IR_EXPR, versioned by IR_VERSION; validate_ir must pass.
+Universal IR v3 = report/uir.py (layers code/gameplay/scene/assets/behavior; code dialects c-ir-0.2 = report/compiler.py IR, dyn-1 = Python/Lua frontends). uir.validate must return []; uir.migrate upgrades bare C IR; export_json_schemas writes the JSON Schemas.

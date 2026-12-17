@@ -24,7 +24,7 @@ ASSET_EXT = {".png": "sprite/texture", ".bmp": "sprite/texture", ".jpg": "textur
 ROM_EXT = {".nes": "NES ROM", ".gb": "Game Boy ROM", ".gbc": "GBC ROM", ".sfc": "SNES ROM", ".smc": "SNES ROM", ".gba": "GBA ROM"}
 BINARY_EXT = {".exe": "PE executable", ".dll": "PE library", ".so": "ELF library", ".elf": "ELF"}
 # Languages with a real transformer in this repo (see docs/LANGUAGE_SUBSETS.md)
-TRANSFORMABLE = {"C": "c-subset", "Lua": "lua-passthrough", "Luau": "luau-passthrough"}
+TRANSFORMABLE = {"C": "c-subset", "Python": "python-frontend", "Lua": "lua-frontend", "Luau": "luau-passthrough"}
 MAX_FILES = 50_000  # resource budget for huge trees
 PE_MACHINE = {0x14C: "x86", 0x8664: "x86_64", 0xAA64: "arm64", 0x1C4: "arm"}
 ELF_MACHINE = {3: "x86", 0x3E: "x86_64", 0x28: "arm", 0xB7: "arm64", 0xF3: "riscv"}

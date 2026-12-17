@@ -17,6 +17,7 @@ All downloaded from the projects' official GitHub releases; SHA-256 checked agai
 | REA (rea-agents) | 7.1.0 from npm, installed with --ignore-scripts --omit=optional | MIT | static analysis evidence | `tools/rea/` |
 | Ghidra | 12.2 (ghidra_12.2_PUBLIC_20261016.zip, sha256 2c2cd776…be67 from the release notes) | Apache-2.0 | REA decompilation | `tools/ghidra/` |
 | Eclipse Temurin JDK | 25.0.5+1 LTS (sha256 849d380a…eb5b from the Adoptium API) | GPL-2.0 WITH Classpath-exception | runs Ghidra | `tools/jdk/` |
+| Lua | 5.4.9 (lua-5.4.9.tar.gz, sha256 2335b6c5…fb8e6 from lua.org/ftp, publisher) built from source with llvm-mingw clang | MIT | reference interpreter for the Lua frontend (`lua`, `luac`) | `tools/lua/` (V5; installed after user approval 2026-12-16) |
 | ReversePort / rea-games | pinned commits (reference checkouts, not executed) | MIT | design references | `tools/upstream/` |
 
 The authoritative list for installation is `tools.lock.json` (all platforms); this file records licence notes and verification history.

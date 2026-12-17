@@ -11,3 +11,8 @@ Resolved: B-01 luau, B-02 C compiler, B-03 Rojo, B-05 Blender (5.2.6 LTS), B-06 
 | B-10 | Linux/macOS support claims | No Linux/macOS machine here | First CI run on GitHub |
 | B-11 | 65C816/SPC700 analysis for SNES inputs | No disassembler/decompiler adapter; Ghidra 12.2 has no built-in 65816 processor | Evaluate a reviewed Ghidra 65816 extension or another documented tool; ask before installing |
 | ~~B-12~~ | Automated `report playtest` | Resolved 2026-12-16: a test-only server script in a separate playtest place prints the traced fields to the Output console; the client reads it with allowlisted tools (no execute_luau) | — |
+
+## B-13 — V5 §1 lists docs that were never provided (open, informational)
+`docs/MASTER_IMPLEMENTATION_V3.md` and `docs/MASTER_IMPLEMENTATION_V3_1.md` do not exist in the repository or in any
+earlier message of this project. Nothing was reconstructed from guesses. If they exist elsewhere, add them to docs/.
+

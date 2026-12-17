@@ -34,3 +34,16 @@ V4 (docs/MASTER_IMPLEMENTATION_V4.md)
 - [x] V4-14 SNES tile/palette conversion (uncompressed 2/4/8bpp, BGR555) with original fixtures
 - [x] V4-15 Mutation-guided suites: pit edge and coin probe corner now detected; gem box stays undetected (possible equivalent mutant, not proven)
 - [ ] V4-16 SNES: locate/decompress graphics, tilemaps; any 65C816 analysis (B-11)
+
+V5 (docs/MASTER_IMPLEMENTATION_V5.md)
+- [x] V5-01 Save spec; V4 regression (72 Python + 55 Luau OK before V5 changes)
+- [x] V5-02 Universal IR v3 (`report/uir.py`): layers, schemas, validation, migration from C IR 0.2
+- [x] V5-03 Python frontend + original game, evidence, Studio
+- [x] V5-04 Lua frontend + original game, evidence, Studio; Lua 5.4.9 pinned (source build)
+- [ ] V5-05 Frontend/adapter API + Universal Retro Adapter SDK (§12)
+- [ ] V5-06 Install authorized toolchains: TypeScript (npm), .NET SDK (Roslyn), GBDK-2020, cc65, PVSnesLib, Mesen2 (comparison only), Godot 4
+- [ ] V5-07 JavaScript/TypeScript frontends (TypeScript compiler API), C# (Roslyn), C++ (Clang JSON AST)
+- [ ] V5-08 Game Boy, NES, SNES v2 homebrew adapters with original ROMs (§13–15)
+- [ ] V5-09 Godot (GDScript frontend), Unity, Unreal adapters (§16–18)
+- [ ] V5-10 Asset Engine, Fidelity v3 dimensions, acceptance matrix, agents/skills, final table, independent audit
+

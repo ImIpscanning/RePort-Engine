@@ -1,0 +1,120 @@
+{
+ "case": "python_game",
+ "lang": "python",
+ "date": "2026-12-16",
+ "reference": "python interpreter running game.py",
+ "port": "generated Luau under luau CLI",
+ "fields": [
+  "x",
+  "y",
+  "vy",
+  "score",
+  "lives",
+  "hud_len",
+  "frame",
+  "coins",
+  "enemies",
+  "ground",
+  "jumps",
+  "dist"
+ ],
+ "suites": [
+  {
+   "name": "idle",
+   "purpose": "gravity, landing, resting on ground",
+   "frames": 300,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "walk-right",
+   "purpose": "walking off ledges onto lower floors, wall stop",
+   "frames": 400,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "pit-loop",
+   "purpose": "pit deaths, respawn, game over and full reset (World.__init__)",
+   "frames": 560,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "jump-spam",
+   "purpose": "jumps into ceilings and platforms",
+   "frames": 500,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "random-a",
+   "purpose": "enemy stomp, coin pickup with LCG bonus",
+   "frames": 4000,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "random-b",
+   "purpose": "enemy hits (lives 3->1)",
+   "frames": 4000,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "enemy-hits",
+   "purpose": "side and underside contact with the enemy (lives lost without falling)",
+   "frames": 3000,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "random-c",
+   "purpose": "broad random play",
+   "frames": 3000,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "long-random",
+   "purpose": "long sequence",
+   "frames": 20000,
+   "verdict": "demonstrated"
+  }
+ ],
+ "frames_total": 35760,
+ "all_demonstrated": true,
+ "mutations": [
+  {
+   "name": "gravity off by one",
+   "detected": true,
+   "detected_by": "idle (incompatible)"
+  },
+  {
+   "name": "floor division -> true division in tile lookup",
+   "detected": true,
+   "detected_by": "pit-loop (incompatible)"
+  },
+  {
+   "name": "stomp window",
+   "detected": false,
+   "detected_by": null
+  },
+  {
+   "name": "LCG bonus modulus",
+   "detected": true,
+   "detected_by": "idle (incompatible)"
+  },
+  {
+   "name": "LCG past 2^53 (Python big ints vs Luau doubles)",
+   "detected": true,
+   "detected_by": "idle (incompatible)"
+  },
+  {
+   "name": "negative-index semantics",
+   "detected": true,
+   "detected_by": "pit-loop (incompatible)"
+  }
+ ],
+ "mutations_detected": "5/6",
+ "coverage": {
+  "tool": "python sys.settrace",
+  "lines_executable": 140,
+  "lines_hit": 140,
+  "percent": 100.0,
+  "missed_lines": []
+ },
+ "diagnostics": []
+}

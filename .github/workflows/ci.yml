@@ -32,6 +32,7 @@ jobs:
         run: |
           python -m report setup                      # required tools
           if [ "$RUNNER_OS" = "Windows" ]; then python -m report setup llvm-mingw; fi  # naming a tool installs only that tool
+          python -m report setup lua                  # Lua 5.4 reference for the Lua frontend (built from the pinned source)
       - name: Doctor
         run: python scripts/doctor.py
       - name: Python + Luau suites (compiler, IR, equivalence, runtimes, installer)

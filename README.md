@@ -32,7 +32,7 @@ Every phase is checkpointed (`<project>/.report/state.json`), so `report resume`
 
 | Area | What exists |
 |---|---|
-| Compiler | C subset → versioned IR → Luau with explicit C semantics (truncating division, int conditions, globals). [Subset](docs/LANGUAGE_SUBSETS.md) |
+| Compiler | C subset → versioned IR → Luau with explicit C semantics (truncating division, int conditions, globals). Python (CPython `ast`) and Lua 5.1–5.4 (own parser) subsets → Universal IR v3 → Luau, with each language difference rewritten or reported. [Subsets](docs/LANGUAGE_SUBSETS.md) |
 | Runtimes | Luau `common` (GameLoop, Events, State, Entities, Timers, Animation, Camera, Save, Input, Scene, Resources, Diagnostics, Audio, UI) plus `2d`, `2.5d` and `3d` modules, chosen automatically. A 2D game is never turned into 3D. |
 | Equivalence | Reference vs port on identical input traces. Verdicts: demonstrated / approximate / known-differences / incompatible / insufficient-evidence. Mutation tests show the checks can fail. |
 | Own EXE (Case A) | REA + Ghidra decompile your binary → clean-room reconstruction in the C subset → Luau, verified against the **EXE itself** as the oracle. |
@@ -57,6 +57,8 @@ Verified means an automated test or a recorded command ran and passed on **2026-
 | `report playtest`: the trace runs inside Studio (Play mode) and is compared with the reference; platformer, exe_case, exe_tiles identical | ✅ 2026-12-16 |
 | Full chain on a stripped EXE with logic and graphics (`examples/exe_tiles`): pseudocode → clean reconstruction → validated vs the EXE → Luau → PNG assets → Studio | ✅ bounded to the executed inputs (`evidence/latest.json`) |
 | SNES: header detection; uncompressed 2/4/8bpp tiles + BGR555 palettes → PNG | ✅ (original fixtures) |
+| Python and Lua subsets → Luau: original games (`examples/python_game`, `examples/lua_game`) identical to CPython / Lua 5.4.9 on 35 760 / 41 132 frames, and 370 / 400 frames in Studio; playable hosts | ✅ bounded to the documented subsets and executed inputs |
+| C++, C#, JavaScript, TypeScript, Godot, Unity, Unreal, Game Boy, NES | ⛔ detected only; V5 work not started |
 | SNES: 65C816/SPC700 analysis, reconstruction, Luau, running a SNES game in Studio | ⛔ not implemented, so there is no SNES port |
 | Studio model import, comparison of the on-screen Roblox image with a reference | ⛔ not yet |
 | Inventory, profile, compatibility, fidelity and playability reports (`report scan`, written on export) | ✅ logic fidelity from traces; other dimensions reported as NOT_TESTED |

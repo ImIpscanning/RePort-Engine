@@ -139,7 +139,7 @@ def tools_root():
 
 TOOLS_ROOT = tools_root()
 # per-OS layouts produced by scripts/setup (tools.lock.json); missing dirs are harmless
-_TOOL_DIRS = [TOOLS_ROOT / d for d in ("bin", "llvm-mingw/bin", "blender", "blender/Blender.app/Contents/MacOS", "node", "node/bin")]
+_TOOL_DIRS = [TOOLS_ROOT / d for d in ("bin", "llvm-mingw/bin", "blender", "blender/Blender.app/Contents/MacOS", "node", "node/bin", "lua")]
 
 
 def which(name):

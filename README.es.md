@@ -32,7 +32,7 @@ Cada fase guarda un checkpoint (`<proyecto>/.report/state.json`), así que `repo
 
 | Área | Qué existe |
 |---|---|
-| Compilador | Subconjunto C → IR versionada → Luau con semántica C explícita (división truncada, condiciones enteras, globales). [Subconjunto](docs/LANGUAGE_SUBSETS.md) |
+| Compilador | Subconjunto C → IR versionada → Luau con semántica C explícita (división truncada, condiciones enteras, globales). Subconjuntos de Python (`ast` de CPython) y Lua 5.1–5.4 (parser propio) → Universal IR v3 → Luau, con cada diferencia del lenguaje reescrita o informada. [Subconjuntos](docs/LANGUAGE_SUBSETS.md) |
 | Runtimes | Luau `common` (GameLoop, Events, State, Entities, Timers, Animation, Camera, Save, Input, Scene, Resources, Diagnostics, Audio, UI) más módulos `2d`, `2.5d` y `3d`, elegidos automáticamente. Un juego 2D nunca se convierte en 3D. |
 | Equivalencia | Referencia y port con trazas de entrada idénticas. Veredictos: demonstrated / approximate / known-differences / incompatible / insufficient-evidence. Las mutaciones demuestran que las comprobaciones pueden fallar. |
 | EXE propio (caso A) | REA + Ghidra descompilan tu binario → reconstrucción clean-room en el subconjunto C → Luau, verificada contra **el propio EXE** como oráculo. |
@@ -57,6 +57,8 @@ Verificado significa que una prueba automática o un comando registrado se ejecu
 | `report playtest`: la traza se ejecuta dentro de Studio (modo Play) y se compara con la referencia; platformer, exe_case y exe_tiles idénticos | ✅ 2026-12-16 |
 | Cadena completa sobre un EXE sin símbolos con lógica y gráficos (`examples/exe_tiles`): pseudocódigo → reconstrucción limpia → validación contra el EXE → Luau → recursos PNG → Studio | ✅ limitado a las entradas ejecutadas (`evidence/latest.json`) |
 | SNES: detección de cabecera; tiles 2/4/8bpp sin comprimir + paletas BGR555 → PNG | ✅ (fixtures originales) |
+| Subconjuntos de Python y Lua → Luau: juegos originales (`examples/python_game`, `examples/lua_game`) idénticos a CPython / Lua 5.4.9 en 35 760 / 41 132 fotogramas, y 370 / 400 fotogramas en Studio; hosts jugables | ✅ limitado a los subconjuntos documentados y a las entradas ejecutadas |
+| C++, C#, JavaScript, TypeScript, Godot, Unity, Unreal, Game Boy, NES | ⛔ solo detección; trabajo V5 no iniciado |
 | SNES: análisis 65C816/SPC700, reconstrucción, Luau, ejecutar un juego de SNES en Studio | ⛔ no implementado, así que no hay port de SNES |
 | Importación de modelos en Studio, comparación de la imagen de Roblox en pantalla con una referencia | ⛔ todavía no |
 | Informes de inventario, perfil, compatibilidad, fidelidad y jugabilidad (`report scan`, y al exportar) | ✅ fidelidad lógica a partir de trazas; el resto de dimensiones figura como NOT_TESTED |

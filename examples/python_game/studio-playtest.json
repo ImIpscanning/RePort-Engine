@@ -1,0 +1,31 @@
+{
+ "case": "python_game",
+ "date": "2026-12-16",
+ "trace": {
+  "verdict": "demonstrated",
+  "frames_compared": 370,
+  "mismatches": 0,
+  "executed_in": "Roblox Studio, Play mode (server), official MCP",
+  "run_id": "9e48871ff335",
+  "studio_frames": 370,
+  "complete": true,
+  "console_errors": [],
+  "restored_user_place": true,
+  "notes": [
+   "reference = CPython 3.14.5 running game.py"
+  ]
+ },
+ "host_check": {
+  "how": "Generated Game.rbxlx opened in Studio via the official MCP, Play, client-side read-only probes (execute_luau) and user_keyboard_input",
+  "at_start": "player (7.00, -20.50) studs; 5 visible markers (4 coins + 1 enemy); HUD 'SCORE    14  LIVES 3  COINS 4' (one coin under the spawn is collected while landing, same as the idle suite)",
+  "after_input": "D held 1.2 s + Space: player (77.00, -40.50) studs; HUD 'SCORE    26  LIVES 3  COINS 3'",
+  "console": "empty",
+  "camera": "Scriptable, CFrame at the player + (0,0,90); RePort2D folder holds 60 parts",
+  "visual": "NOT VERIFIED: screen_capture during Play returned only the HUD (dark viewport); the 3D scene was not captured"
+ },
+ "status": "PLAYABLE_WITH_LIMITATIONS",
+ "limitations": [
+  "scene rendering not visually verified in a screenshot",
+  "host is hand-written glue (generated game logic only)"
+ ]
+}

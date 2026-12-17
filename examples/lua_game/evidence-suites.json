@@ -1,0 +1,158 @@
+{
+ "lang": "lua",
+ "source": "game.lua",
+ "step": "step",
+ "accessors": {
+  "x": "get_x",
+  "y": "get_y",
+  "vx": "get_vx",
+  "vy": "get_vy",
+  "dir": "get_dir",
+  "score": "get_score",
+  "lives": "get_lives",
+  "state": "get_state",
+  "orbs": "get_orbs",
+  "drones": "get_drones",
+  "frame": "get_frame",
+  "combo": "get_combo",
+  "hud_len": "get_hud_len",
+  "wall": "get_wall"
+ },
+ "suites": [
+  {
+   "name": "menu-idle",
+   "purpose": "menu state, no start without thrust",
+   "pattern": [
+    [
+     0,
+     0,
+     0,
+     200
+    ]
+   ]
+  },
+  {
+   "name": "start-and-drift",
+   "purpose": "start, thrust, drag, wall clamp",
+   "pattern": [
+    [
+     0,
+     0,
+     1,
+     120
+    ],
+    [
+     0,
+     0,
+     0,
+     200
+    ]
+   ]
+  },
+  {
+   "name": "spin",
+   "purpose": "rotation cooldown both ways, wraparound of the direction",
+   "pattern": [
+    [
+     0,
+     0,
+     1,
+     12
+    ],
+    [
+     1,
+     0,
+     0,
+     200
+    ],
+    [
+     0,
+     1,
+     0,
+     200
+    ],
+    [
+     0,
+     1,
+     1,
+     200
+    ]
+   ]
+  },
+  {
+   "name": "random-a",
+   "purpose": "orb pickups, combos, drone spawns",
+   "random": {
+    "seed": 3,
+    "n": 5000,
+    "p": [
+     0.2,
+     0.25,
+     0.5
+    ]
+   }
+  },
+  {
+   "name": "random-b",
+   "purpose": "different steering mix",
+   "random": {
+    "seed": 11,
+    "n": 5000,
+    "p": [
+     0.35,
+     0.1,
+     0.7
+    ]
+   }
+  },
+  {
+   "name": "long-random",
+   "purpose": "long sequence through several game overs",
+   "random": {
+    "seed": 20261216,
+    "n": 30000,
+    "p": [
+     0.25,
+     0.25,
+     0.55
+    ]
+   }
+  }
+ ],
+ "mutations": [
+  {
+   "name": "drag rounding toward -inf instead of zero",
+   "find": "self.vx = self.vx - (self.vx >= 0 and self.vx // 16 or -((-self.vx) // 16))",
+   "replace": "self.vx = self.vx - self.vx // 16"
+  },
+  {
+   "name": "rotation cooldown",
+   "find": "self.dir = (self.dir + 1) % DIRS; self.cool = 3",
+   "replace": "self.dir = (self.dir + 1) % DIRS; self.cool = 2"
+  },
+  {
+   "name": "combo cap",
+   "find": "math.min(W.combo + 1, 9)",
+   "replace": "math.min(W.combo + 1, 8)"
+  },
+  {
+   "name": "LCG multiplier",
+   "find": "s = (s * 75 + 74) % 65537",
+   "replace": "s = (s * 75 + 75) % 65537"
+  },
+  {
+   "name": "iterator skips dead entities",
+   "find": "until list[i] == nil or list[i].alive",
+   "replace": "until true"
+  },
+  {
+   "name": "game over threshold",
+   "find": "if W.lives <= 0 then",
+   "replace": "if W.lives < 0 then"
+  }
+ ],
+ "notes": [
+  "'iterator skips dead entities' is an equivalent mutant: entities are only marked dead at the iterator's current position and compact() runs before the next pass, so the skip never changes behaviour. It is kept to record that the suites cannot (and need not) detect it.",
+  "Lines 1 and 24 are reported unexecuted by the line hook although they run at load time (main-chunk VARARGPREP and a CLOSURE emitted without a line event): a tracer artefact, not untested code."
+ ]
+}

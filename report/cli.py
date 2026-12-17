@@ -89,10 +89,22 @@ def h_transform(p):
             (outd / (f.stem + ".luau")).write_text(code, encoding="utf-8")
             (outd / (f.stem + ".ir.json")).write_text(json.dumps(ir, indent=1), encoding="utf-8")
             report[f.name] = {"status": "transformed", "diagnostics": ir["diagnostics"]}
+        elif f.suffix == ".py":
+            from . import pyfront, uir
+            code, doc, d = pyfront.compile_python(f.read_text(encoding="utf-8"), f.stem)
+            if doc: (outd / (f.stem + ".uir.json")).write_text(uir.dumps(doc), encoding="utf-8")
+            if code is None:
+                report[f.name] = {"status": "unsupported", "diagnostics": d}; continue
+            (outd / (f.stem + ".luau")).write_text(code, encoding="utf-8")
+            report[f.name] = {"status": "transformed", "frontend": "python (ast) -> UIR dyn-1", "diagnostics": d}
         elif f.suffix == ".lua":
-            d = compiler.lua_diagnostics(f.read_text(encoding="utf-8"))
-            (outd / (f.stem + ".luau")).write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
-            report[f.name] = {"status": "passthrough" if not any(x["level"] == "error" for x in d) else "needs-manual-fixes", "diagnostics": d}
+            from . import luafront, uir
+            code, doc, d = luafront.compile_lua(f.read_text(encoding="utf-8"), f.stem)
+            if doc: (outd / (f.stem + ".uir.json")).write_text(uir.dumps(doc), encoding="utf-8")
+            if code is None:
+                report[f.name] = {"status": "unsupported", "diagnostics": d}; continue
+            (outd / (f.stem + ".luau")).write_text(code, encoding="utf-8")
+            report[f.name] = {"status": "transformed", "frontend": "lua (own parser) -> UIR dyn-1", "diagnostics": d}
     (p.root / "output" / "transform_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     return {k: v["status"] for k, v in report.items()}
 
@@ -215,8 +227,16 @@ def reference_trace(p, cfg, trace):
             return None, [f"reference not executed: oracle executable not found: {oracle['path']} (build it first, see the case README)"]
         ref = equivalence.run_exe_trace(exe, trace["inputs"], oracle["fields"])
         notes.append(f"reference = own executable {exe.name} sha256 {core.sha256_file(exe)[:16]}")
-    elif entry.suffix == ".c" and "reference-build" not in p.config["manifest"].get("authorized_integrations", []):
+    elif entry.suffix in (".c", ".py", ".lua") and "reference-build" not in p.config["manifest"].get("authorized_integrations", []):
         notes.append("reference not executed: compiling and running input/ code needs 'reference-build' in the manifest")
+    elif entry.suffix == ".lua":  # the Lua source under the pinned Lua 5.4 interpreter
+        if not core.which("lua"): notes.append("reference not executed: lua interpreter not installed (report setup lua)")
+        else:
+            ref = equivalence.run_lua_trace(entry, trace)
+            notes.append(f"reference = Lua 5.4 interpreter ({Path(core.which('lua')).name}, pinned in tools.lock.json) running {entry.name}")
+    elif entry.suffix == ".py":  # the Python source itself is the reference, run by this CPython in isolated mode
+        ref = equivalence.run_python_trace(entry, trace)
+        notes.append(f"reference = CPython {sys.version.split()[0]} running {entry.name}")
     elif cc and entry.suffix == ".c":
         build = p.root / ".report" / "ref"; build.mkdir(parents=True, exist_ok=True)
         (build / "ref.c").write_text(c_trace_harness(entry.read_text(encoding="utf-8"), trace), encoding="utf-8")

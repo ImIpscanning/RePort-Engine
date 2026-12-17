@@ -1,0 +1,224 @@
+{
+ "lang": "python",
+ "source": "game.py",
+ "step": "step",
+ "accessors": {
+  "x": "get_x",
+  "y": "get_y",
+  "vy": "get_vy",
+  "score": "get_score",
+  "lives": "get_lives",
+  "hud_len": "get_hud_len",
+  "frame": "get_frame",
+  "coins": "get_coins",
+  "enemies": "get_enemies",
+  "ground": "get_ground",
+  "jumps": "get_jumps",
+  "dist": "get_dist"
+ },
+ "suites": [
+  {
+   "name": "idle",
+   "purpose": "gravity, landing, resting on ground",
+   "pattern": [
+    [
+     0,
+     0,
+     0,
+     300
+    ]
+   ]
+  },
+  {
+   "name": "walk-right",
+   "purpose": "walking off ledges onto lower floors, wall stop",
+   "pattern": [
+    [
+     0,
+     1,
+     0,
+     400
+    ]
+   ]
+  },
+  {
+   "name": "pit-loop",
+   "purpose": "pit deaths, respawn, game over and full reset (World.__init__)",
+   "pattern": [
+    [
+     0,
+     1,
+     0,
+     110
+    ],
+    [
+     1,
+     0,
+     1,
+     30
+    ],
+    [
+     0,
+     1,
+     0,
+     110
+    ],
+    [
+     1,
+     0,
+     1,
+     30
+    ],
+    [
+     0,
+     1,
+     0,
+     110
+    ],
+    [
+     1,
+     0,
+     1,
+     30
+    ],
+    [
+     0,
+     1,
+     0,
+     110
+    ],
+    [
+     1,
+     0,
+     1,
+     30
+    ]
+   ]
+  },
+  {
+   "name": "jump-spam",
+   "purpose": "jumps into ceilings and platforms",
+   "pattern": [
+    [
+     0,
+     1,
+     1,
+     200
+    ],
+    [
+     1,
+     0,
+     1,
+     200
+    ],
+    [
+     0,
+     0,
+     1,
+     100
+    ]
+   ]
+  },
+  {
+   "name": "random-a",
+   "purpose": "enemy stomp, coin pickup with LCG bonus",
+   "random": {
+    "seed": 358,
+    "n": 4000,
+    "p": [
+     0.39,
+     0.44,
+     0.27
+    ]
+   }
+  },
+  {
+   "name": "random-b",
+   "purpose": "enemy hits (lives 3->1)",
+   "random": {
+    "seed": 228,
+    "n": 4000,
+    "p": [
+     0.46,
+     0.72,
+     0.17
+    ]
+   }
+  },
+  {
+   "name": "enemy-hits",
+   "purpose": "side and underside contact with the enemy (lives lost without falling)",
+   "random": {
+    "seed": 1296,
+    "n": 3000,
+    "p": [
+     0.31,
+     0.45,
+     0.07
+    ]
+   }
+  },
+  {
+   "name": "random-c",
+   "purpose": "broad random play",
+   "random": {
+    "seed": 7,
+    "n": 3000,
+    "p": [
+     0.3,
+     0.55,
+     0.25
+    ]
+   }
+  },
+  {
+   "name": "long-random",
+   "purpose": "long sequence",
+   "random": {
+    "seed": 20261216,
+    "n": 20000,
+    "p": [
+     0.35,
+     0.6,
+     0.3
+    ]
+   }
+  }
+ ],
+ "mutations": [
+  {
+   "name": "gravity off by one",
+   "find": "GRAVITY = 6",
+   "replace": "GRAVITY = 7"
+  },
+  {
+   "name": "floor division -> true division in tile lookup",
+   "find": "tx = edge // TILE",
+   "replace": "tx = int(edge / TILE)"
+  },
+  {
+   "name": "stomp window",
+   "find": "p.y + p.h - e.y < 48",
+   "replace": "p.y + p.h - e.y < 40"
+  },
+  {
+   "name": "LCG bonus modulus",
+   "find": "self.rand() % 5",
+   "replace": "self.rand() % 4"
+  },
+  {
+   "name": "LCG past 2^53 (Python big ints vs Luau doubles)",
+   "find": "(self.seed * 75 + 74) % 65537",
+   "replace": "(self.seed * 1103515245 + 12345) % 2147483648"
+  },
+  {
+   "name": "negative-index semantics",
+   "find": "if tx < 0 or tx >= W:",
+   "replace": "if tx >= W:"
+  }
+ ],
+ "notes": [
+  "'stomp window' (48 -> 40) survives: the first overlap frame's penetration rarely falls between 40 and 48 units; not proven equivalent.",
+  "One-line render accessors (def f(): return ...) count as executed when defined: line coverage cannot see their bodies; they are exercised by the Studio host check, not by the traces."
+ ]
+}

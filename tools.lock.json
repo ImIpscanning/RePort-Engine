@@ -2,6 +2,16 @@
   "_comment": "Pinned external tools. scripts/setup.* -> report/tooling.py downloads ONLY these URLs, checks sha256, extracts into the tools dir (REPORT_TOOLS_DIR / report.local.json / ./tools). Platforms: windows-x64, linux-x64, macos-arm64. A missing platform = not provided by the installer (use your system package manager). sha256 sources: 'publisher' = digest published by the project; 'computed' = hashed by us from the official URL on 2026-12-16.",
   "schema": 1,
   "tools": {
+    "lua": {
+      "version": "5.4.9", "license": "MIT", "home": "https://www.lua.org", "dest": "lua", "provides": ["lua", "luac"], "required": false,
+      "note": "Reference interpreter for the Lua->Luau frontend (V5 \u00a76). Source tarball built with the C compiler in the tools dir (llvm-mingw clang) or the system cc; never added to PATH.",
+      "build": {"sources": "lua-5.4.9/src/*.c", "flags": ["-O2", "-std=gnu99"], "libs": ["-lm"], "outputs": [{"out": "lua", "exclude": ["luac.c"]}, {"out": "luac", "exclude": ["lua.c"]}]},
+      "platforms": {
+        "windows-x64": {"url": "https://www.lua.org/ftp/lua-5.4.9.tar.gz", "sha256": "2335b6c582a52654f94612bf10d2f4672805d05329aa6568b1d8cd9e5c6fb8e6", "sha256_source": "publisher"},
+        "linux-x64": {"url": "https://www.lua.org/ftp/lua-5.4.9.tar.gz", "sha256": "2335b6c582a52654f94612bf10d2f4672805d05329aa6568b1d8cd9e5c6fb8e6", "sha256_source": "publisher"},
+        "macos-arm64": {"url": "https://www.lua.org/ftp/lua-5.4.9.tar.gz", "sha256": "2335b6c582a52654f94612bf10d2f4672805d05329aa6568b1d8cd9e5c6fb8e6", "sha256_source": "publisher"}
+      }
+    },
     "luau": {
       "version": "0.750", "license": "MIT", "home": "https://github.com/luau-lang/luau", "dest": "bin", "provides": ["luau", "luau-analyze"], "required": true,
       "platforms": {

@@ -65,3 +65,22 @@ Not verified: Studio, Linux/macOS, CI, Case B ROM.
 
 ## 2026-12-16 — single branch
 - `dev/v4` integrated into `main` by fast-forward (570650e..5aafaf6): every commit kept with its original hash, no merge conflicts possible (main had no commits of its own). Before: 72 Python + 55 Luau tests OK, dev/v4 CI run 49942081568 all 9 jobs success. After: same tests OK on main, main CI run 49943767886 all 9 jobs success. Then `dev/v4` deleted locally and on GitHub (0 commits outside main, identical tree). Development continues on `main`; CI triggers on push to main and on pull requests.
+
+## 2026-12-16 — V5 (main)
+- Spec saved as docs/MASTER_IMPLEMENTATION_V5.md (ROM path redacted). MASTER_IMPLEMENTATION_V3.md and V3_1.md, listed in
+  V5 §1, do not exist in the repository (never provided) — recorded in BLOCKERS B-13.
+- V4 regression before changes: `report verify` ok (72 Python + 55 Luau).
+- Universal IR v3 (`report/uir.py`): layers code/gameplay/scene/assets/behavior, JSON Schema export, `migrate` wraps C IR
+  0.2 unchanged (the C compiler is untouched).
+- Python frontend (`report/pyfront.py`) and Lua frontend (`report/luafront.py`) share the dyn-1 emitter
+  (`report/luau_dyn.py`). Both run in `report pipeline` (transform, reference trace with `reference-build`), build,
+  type-check 0 errors, and `report playtest`.
+- Findings while testing (real, fixed or recorded): the first Python game LCG multiplied past 2^53 and diverged on
+  the second coin (Python big ints vs doubles) — the comparison caught it; the frontend now warns and the mutation is
+  kept in the suite. A `goto` outside loops was not diagnosed (test caught it, fixed). Lua line coverage missed
+  coroutine bodies (hooks are per thread; fixed).
+- Results: see REQ-70 and REQ-71. Generated Luau for these two examples is validated (traces), the frontends in
+  general are not: only the documented subsets, on the executed inputs.
+- Tools: Lua 5.4.9 (lua.org, publisher sha256) built from source by `report setup lua`; the user authorized the
+  other toolchains (compilers, retro toolchains, Mesen2 for comparison only, Godot 4); not installed yet.
+

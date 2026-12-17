@@ -5,6 +5,13 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 ### Added
+- V5 spec (`docs/MASTER_IMPLEMENTATION_V5.md`).
+- Universal IR v3 (`report/uir.py`): code/gameplay/scene/assets/behavior layers, JSON Schemas, validation, migration from C IR 0.2.
+- Python → Luau frontend (`report/pyfront.py`, CPython `ast`) and Lua → Luau frontend (`report/luafront.py`, own parser), sharing the dyn-1 emitter (`report/luau_dyn.py`); wired into `report pipeline` and `report playtest`.
+- Original example games `examples/python_game` and `examples/lua_game` with evidence suites, mutations and coverage (`scripts/dyn_evidence.py`), and Studio playtests.
+- `report setup lua`: Lua 5.4.9 built from the pinned lua.org source (installer support for pinned C source builds).
+### Changed
+- `.lua` files are now transformed by the Lua frontend instead of being copied with diagnostics.
 - V4 spec (`docs/MASTER_IMPLEMENTATION_V4.md`).
 - `report scan`, and export now writes inventory, coverage, unresolved components, dependency map, game profile, compatibility, fidelity, divergence and playability reports.
 - SNES header and checksum detection (`.sfc`/`.smc`), tested with an original fixture.

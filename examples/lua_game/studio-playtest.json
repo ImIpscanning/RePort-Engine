@@ -1,0 +1,31 @@
+{
+ "case": "lua_game",
+ "date": "2026-12-16",
+ "trace": {
+  "verdict": "demonstrated",
+  "frames_compared": 400,
+  "mismatches": 0,
+  "executed_in": "Roblox Studio, Play mode (server), official MCP",
+  "run_id": "2e67251a0a73",
+  "studio_frames": 400,
+  "complete": true,
+  "console_errors": [],
+  "restored_user_place": true,
+  "notes": [
+   "reference = Lua 5.4 interpreter (lua.EXE, pinned in tools.lock.json) running game.lua"
+  ]
+ },
+ "host_check": {
+  "how": "Generated Game.rbxlx opened in Studio via the official MCP, Play, client-side read-only probes (execute_luau) and user_keyboard_input",
+  "at_start": "ship (40.00, -30.00) studs; HUD 'SCORE     0  LIVES 3  x0  PRESS SPACE' (menu state); RePort2D holds 83 parts",
+  "after_input": "Space held 1.8 s with D for 0.3 s: menu -> play, ship (73.50, -46.38) studs, 8 visible orb/drone markers, HUD 'SCORE     0  LIVES 3  x0  '",
+  "console": "empty",
+  "visual": "NOT VERIFIED by screenshot (screen_capture during Play shows only the HUD)"
+ },
+ "status": "PLAYABLE_WITH_LIMITATIONS",
+ "limitations": [
+  "scene rendering not visually verified in a screenshot",
+  "marker pool shows at most 12 orbs and 4 drones",
+  "the ship is drawn as a box (no rotation shown); the direction is only in the game state"
+ ]
+}

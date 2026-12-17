@@ -107,10 +107,30 @@ def _npm(root: Path):
 
 def _present(spec, root: Path):
     dest = root / spec["dest"]
-    if "provides" in spec:  # several tools share bin/: look for this tool's own executables
+    if "provides" in spec:  # several tools share a dir: look for this tool's own executables: look for this tool's own executables
         ext = ".exe" if os.name == "nt" else ""
         return all((dest / (p + ext)).exists() for p in spec["provides"])
     return dest.exists()
+
+
+def _build_c(spec, archive: Path, root: Path):
+    b = spec["build"]
+    cc = core.which("clang") or core.which("gcc") or shutil.which("cc")
+    if not cc:
+        raise ToolError("building from source needs clang/gcc (install llvm-mingw first)")
+    work = root / "_build" / spec["dest"]
+    if work.exists(): shutil.rmtree(work)
+    extract(archive, work)
+    dest = root / spec["dest"]; dest.mkdir(parents=True, exist_ok=True)
+    built = []
+    for o in b["outputs"]:
+        srcs = sorted(p for p in work.glob(b["sources"]) if p.name not in o.get("exclude", []))
+        out = dest / (o["out"] + (".exe" if os.name == "nt" else ""))
+        r = subprocess.run([cc, *b.get("flags", []), "-o", str(out), *map(str, srcs), *b.get("libs", [])], capture_output=True, text=True, timeout=900)
+        if r.returncode:
+            raise ToolError(f"build of {o['out']} failed: {r.stderr[-600:]}")
+        built.append(out.name)
+    return {"built_with": Path(cc).name, "binaries": built}
 
 
 def install_one(name, spec, root: Path, key, force=False):
@@ -148,6 +168,11 @@ def install_one(name, spec, root: Path, key, force=False):
         if not art:
             return {"tool": name, "status": "not-provided", "note": spec.get("note", f"no pinned build for {key}")}
         archive = _download(art["url"], root / "_downloads" / art["url"].rsplit("/", 1)[-1].replace("%2B", "+"), art["sha256"])
+        if spec.get("build"):  # pinned C source tarball compiled locally (e.g. the Lua reference interpreter)
+            rec = {"version": spec["version"], "sha256": art["sha256"], "url": art["url"], **_build_c(spec, archive, root)}
+            state = installed(root); state[name] = rec
+            _state_path(root).write_text(json.dumps(state, indent=1), encoding="utf-8")
+            return {"tool": name, "status": "installed", **rec}
         if spec.get("file"):
             dest.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(archive, dest)
         else:
