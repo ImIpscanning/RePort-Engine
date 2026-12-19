@@ -1,0 +1,22 @@
+{
+ "case": "godot_2d",
+ "date": "2026-12-19",
+ "trace": {
+  "verdict": "demonstrated",
+  "frames_compared": 330,
+  "mismatches": 0,
+  "executed_in": "Roblox Studio, Play mode (server), official MCP",
+  "run_id": "8e9e43f751a0",
+  "studio_frames": 330,
+  "complete": true,
+  "console_errors": [],
+  "notes": [
+   "reference = the original project run in Godot 4.8-stable headless (tools/godot), fixed 60 fps"
+  ]
+ },
+ "host_check": "NOT_RUN: host.client.luau exists but was not played in Studio (generated, not validated)",
+ "status": "NOT_TESTED",
+ "limitations": [
+  "only the game module ran in Studio against the reference trace; the host (rendering/input) was not played"
+ ]
+}

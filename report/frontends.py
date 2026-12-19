@@ -44,6 +44,11 @@ def _cs_label():
     return f".NET {v['runtime']} (csc from SDK {v['sdk']})" if v else ".NET (not installed)"
 
 
+def _gd(src, name):
+    from . import gdfront
+    return gdfront.compile_gd(src, name)
+
+
 FRONTENDS = {
     ".py": {"name": "python", "compile": _python, "reference": equivalence.run_python_trace, "reference_tool": None,
             "describe": "python (ast) -> UIR dyn-1", "reference_label": lambda: f"CPython {sys.version.split()[0]}"},
@@ -57,6 +62,9 @@ FRONTENDS = {
     ".ts": {"name": "typescript", "compile": _ts, "reference": equivalence.run_ts_trace, "reference_tool": "node",
             "describe": "typescript (TypeScript compiler API, checker types) -> UIR dyn-1",
             "reference_label": lambda: "TypeScript 5.9.3 transpileModule + node (pinned in tools.lock.json)"},
+    ".gd": {"name": "gdscript", "compile": _gd, "reference": equivalence.run_gd_trace,
+            "reference_tool": "Godot_v4.8-stable_win64_console", "describe": "gdscript (own parser) -> UIR dyn-1",
+            "reference_label": lambda: "Godot 4.8-stable headless (tools/godot), original source"},
     ".cs": {"name": "csharp", "compile": _cs, "reference": equivalence.run_cs_trace, "reference_tool": "dotnet",
             "describe": "c# (Roslyn syntax + semantic model) -> UIR dyn-1", "reference_label": _cs_label},
 }

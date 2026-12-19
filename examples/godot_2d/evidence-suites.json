@@ -1,0 +1,211 @@
+{
+ "lang": "gdscript",
+ "source": "project.godot",
+ "step": "step",
+ "actions": [
+  "ui_left",
+  "ui_right",
+  "ui_accept"
+ ],
+ "accessors": {
+  "x": "get_x",
+  "y": "get_y",
+  "vy": "get_vy",
+  "score": "get_score",
+  "coins_left": "get_coins_left",
+  "frame": "get_frame",
+  "jumps": "get_jumps",
+  "phase": "get_phase",
+  "hud_len": "get_hud_len"
+ },
+ "suites": [
+  {
+   "name": "idle",
+   "purpose": "floor contact, process counter, no input",
+   "pattern": [
+    [
+     0,
+     0,
+     0,
+     300
+    ]
+   ]
+  },
+  {
+   "name": "walk-right",
+   "purpose": "coin 1 and 3 pickup, queue_free, right edge clamp",
+   "pattern": [
+    [
+     0,
+     1,
+     0,
+     400
+    ]
+   ]
+  },
+  {
+   "name": "walk-jump",
+   "purpose": "jump arc over coin 2, landing, signal order",
+   "pattern": [
+    [
+     0,
+     1,
+     0,
+     25
+    ],
+    [
+     0,
+     1,
+     1,
+     30
+    ],
+    [
+     0,
+     1,
+     0,
+     60
+    ],
+    [
+     1,
+     0,
+     0,
+     20
+    ],
+    [
+     0,
+     1,
+     0,
+     40
+    ],
+    [
+     0,
+     1,
+     1,
+     35
+    ],
+    [
+     0,
+     1,
+     0,
+     90
+    ],
+    [
+     0,
+     0,
+     0,
+     30
+    ]
+   ]
+  },
+  {
+   "name": "jump-spam",
+   "purpose": "repeated jumps (single jump on floor), left edge clamp",
+   "pattern": [
+    [
+     1,
+     0,
+     1,
+     200
+    ],
+    [
+     0,
+     0,
+     1,
+     100
+    ],
+    [
+     0,
+     1,
+     1,
+     300
+    ]
+   ]
+  },
+  {
+   "name": "random-a",
+   "purpose": "broad random play",
+   "random": {
+    "seed": 11,
+    "n": 3000,
+    "p": [
+     0.3,
+     0.55,
+     0.25
+    ]
+   }
+  },
+  {
+   "name": "random-b",
+   "purpose": "left-heavy random play",
+   "random": {
+    "seed": 2026,
+    "n": 3000,
+    "p": [
+     0.5,
+     0.45,
+     0.15
+    ]
+   }
+  },
+  {
+   "name": "long-random",
+   "purpose": "long sequence",
+   "random": {
+    "seed": 20261219,
+    "n": 12000,
+    "p": [
+     0.35,
+     0.6,
+     0.3
+    ]
+   }
+  }
+ ],
+ "mutations": [
+  {
+   "name": "gravity",
+   "file": "player.gd",
+   "find": "const GRAVITY := 600.0",
+   "replace": "const GRAVITY := 610.0"
+  },
+  {
+   "name": "jump strength",
+   "file": "player.gd",
+   "find": "const JUMP := -260.0",
+   "replace": "const JUMP := -250.0"
+  },
+  {
+   "name": "pickup radius",
+   "file": "coin.gd",
+   "find": "const RADIUS := 12.0",
+   "replace": "const RADIUS := 13.0"
+  },
+  {
+   "name": "score formula",
+   "file": "main.gd",
+   "find": "score += value * picked",
+   "replace": "score += value + picked"
+  },
+  {
+   "name": "signal value override (tscn)",
+   "file": "main.tscn",
+   "find": "value = 25",
+   "replace": "value = 26"
+  },
+  {
+   "name": "spawn position (tscn)",
+   "file": "main.tscn",
+   "find": "position = Vector2(20, 160)",
+   "replace": "position = Vector2(21, 160)"
+  },
+  {
+   "name": "int division in HUD path",
+   "file": "main.gd",
+   "find": "return hud.text.length()",
+   "replace": "return hud.text.length() / 2"
+  }
+ ],
+ "notes": [
+  "The scripts read the Godot built-in actions ui_left/ui_right/ui_accept; the trace columns press them in that order before each frame."
+ ]
+}

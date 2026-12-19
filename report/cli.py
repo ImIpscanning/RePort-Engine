@@ -279,7 +279,8 @@ def reference_trace(p, cfg, trace):
         if "reference-build" not in p.config["manifest"].get("authorized_integrations", []):
             return None, ["reference not executed: compiling and running the project's scripts needs 'reference-build' in the manifest"]
         ref = mod.reference_trace(p.root / "input", cfg, trace["inputs"])
-        notes.append(f"reference = the project's own scripts built natively against RePort's {cfg['engine']} stand-in "
+        notes.append(getattr(mod, "REFERENCE_LABEL", None) or
+                     f"reference = the project's own scripts built natively against RePort's {cfg['engine']} stand-in "
                      f"(report/{ENGINES[cfg['engine']]}.py); checks the transformation, not the real engine's behaviour")
         return ref, notes
     entry = p.root / "input" / cfg["entry"]

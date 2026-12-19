@@ -1,0 +1,211 @@
+{
+ "lang": "gdscript",
+ "source": "project.godot",
+ "step": "step",
+ "actions": [
+  "ui_left",
+  "ui_right",
+  "ui_accept"
+ ],
+ "accessors": {
+  "bx": "get_bx",
+  "by": "get_by",
+  "bz": "get_bz",
+  "px": "get_px",
+  "py": "get_py",
+  "dist": "get_dist",
+  "arrivals": "get_arrivals",
+  "ride_frames": "get_ride_frames",
+  "boosts": "get_boosts",
+  "t": "get_t"
+ },
+ "suites": [
+  {
+   "name": "idle",
+   "purpose": "platform ping-pong, arrivals signal (connected in code), damping",
+   "pattern": [
+    [
+     0,
+     0,
+     0,
+     900
+    ]
+   ]
+  },
+  {
+   "name": "steer",
+   "purpose": "acceleration, speed cap, normalized diagonal input",
+   "pattern": [
+    [
+     0,
+     1,
+     0,
+     60
+    ],
+    [
+     0,
+     0,
+     1,
+     40
+    ],
+    [
+     1,
+     0,
+     0,
+     90
+    ],
+    [
+     0,
+     0,
+     0,
+     100
+    ],
+    [
+     1,
+     0,
+     1,
+     30
+    ],
+    [
+     0,
+     1,
+     0,
+     80
+    ],
+    [
+     0,
+     0,
+     0,
+     100
+    ]
+   ]
+  },
+  {
+   "name": "ride",
+   "purpose": "ball meets the platform and rides it",
+   "pattern": [
+    [
+     1,
+     0,
+     0,
+     40
+    ],
+    [
+     0,
+     0,
+     1,
+     55
+    ],
+    [
+     0,
+     0,
+     0,
+     300
+    ],
+    [
+     0,
+     1,
+     0,
+     25
+    ],
+    [
+     0,
+     0,
+     0,
+     300
+    ]
+   ]
+  },
+  {
+   "name": "walls",
+   "purpose": "clamps at the arena edges",
+   "pattern": [
+    [
+     0,
+     1,
+     0,
+     400
+    ],
+    [
+     0,
+     0,
+     1,
+     400
+    ],
+    [
+     1,
+     0,
+     0,
+     500
+    ]
+   ]
+  },
+  {
+   "name": "random-a",
+   "purpose": "broad random steering",
+   "random": {
+    "seed": 5,
+    "n": 3000,
+    "p": [
+     0.4,
+     0.4,
+     0.2
+    ]
+   }
+  },
+  {
+   "name": "long-random",
+   "purpose": "long sequence",
+   "random": {
+    "seed": 20261219,
+    "n": 12000,
+    "p": [
+     0.3,
+     0.3,
+     0.15
+    ]
+   }
+  }
+ ],
+ "mutations": [
+  {
+   "name": "platform speed (tscn override)",
+   "file": "world.tscn",
+   "find": "speed = 2.0",
+   "replace": "speed = 2.1"
+  },
+  {
+   "name": "damping",
+   "file": "ball.gd",
+   "find": "const DAMP := 0.12",
+   "replace": "const DAMP := 0.13"
+  },
+  {
+   "name": "speed cap",
+   "file": "ball.gd",
+   "find": "const MAX_SPEED := 5.0",
+   "replace": "const MAX_SPEED := 4.9"
+  },
+  {
+   "name": "pad radius",
+   "file": "ball.gd",
+   "find": "const PAD_RADIUS := 1.5",
+   "replace": "const PAD_RADIUS := 1.4"
+  },
+  {
+   "name": "arrival test",
+   "file": "mover.gd",
+   "find": "if position.is_equal_approx(target):",
+   "replace": "if position == target:"
+  },
+  {
+   "name": "lerp instead of move_toward",
+   "file": "ball.gd",
+   "find": "position.y = move_toward(position.y, 0.5, 4.0 * delta)",
+   "replace": "position.y = lerp(position.y, 0.5, 4.0 * delta)"
+  }
+ ],
+ "notes": [
+  "'arrival test' (is_equal_approx -> ==) survives: Vector3.move_toward returns the target itself once within reach, so both tests agree on every reachable state; not proven equivalent in general."
+ ]
+}

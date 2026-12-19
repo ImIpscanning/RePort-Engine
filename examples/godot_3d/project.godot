@@ -1,0 +1,8 @@
+; Godot 4 project: original RePort Engine example (CC0-1.0)
+config_version=5
+
+[application]
+
+config/name="RePort Godot 3D Platform"
+run/main_scene="res://world.tscn"
+config/features=PackedStringArray("4.8")

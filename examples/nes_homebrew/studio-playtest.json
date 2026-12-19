@@ -19,5 +19,10 @@
   "observed": "title screen (EMBER RUN / PRESS START), then room 0 with HUD 'S0000 L3 C00', clouds, brick platforms, coins, enemy; the player walked right; console empty",
   "bug_found": "the 256x240 picture at scale 3 (720 px) was taller than the 596 px Studio viewport and the HUD was cut off; hosts now fit the viewport with UIAspectRatioConstraint (gb/nes/snes hosts), rechecked: HUD visible",
   "not_checked": "pixel comparison in Studio (done on the luau CLI with the same TileScreen module); a full play-through by keyboard"
- }
+ },
+ "status": "PLAYABLE_WITH_LIMITATIONS",
+ "limitations": [
+  "short keyboard run and two screenshots only; no full play-through in Studio",
+  "no audio"
+ ]
 }

@@ -110,3 +110,8 @@ python scripts/gen_claude_config.py && git diff --exit-code -- .claude
 - Done and verified (not committed when written): NES + SNES cases complete (evidence recorded, Studio trace + host played, READMEs, tests NesAdapter/SnesAdapter), C++/C#/JS/TS Studio traces (examples/*/studio-playtest.json), registry rows, skills regenerated, DEPENDENCIES rows, CHANGELOG, COMPATIBILITY_MATRIX, PROGRESS checklist.
 - Agents resumed 2026-12-19 after usage limit: Godot (gdfront.py/godot.py/examples/godot_2d|3d/tests/test_godot.py) and Unity/Unreal (unity.py/unreal.py/examples/unity_2d|3d, unreal_project/tests/test_engines.py). Their files are NOT in the first commit; integrate (FRONTENDS '.gd', registry, cli wiring, docs) when they report.
 - Remaining after that: Group 4 (Asset Engine/audio/Fidelity v3 checks), docs/ACCEPTANCE_TESTS.md 14 cases, independent audit, CI run.
+
+## Checkpoint 2026-12-19 b
+- Pushed 9f1a3d5 (NES/SNES, C++/C#/JS/TS) and 1463090 (Unity/Unreal adapters, pipeline "engine" routing, scripts/acceptance.py).
+- Acceptance matrix: 9/14 PASS 12/12; unity_2d, unity_3d, unreal_project 11/12 (missing only the Studio run: Studio was closed; run `python -m report playtest output/<case>` with Studio open, then `python scripts/acceptance.py --write`). Godot 2D/3D: agent still running (files untracked: report/gdfront.py, godot.py, examples/godot_*, tests/test_godot.py, scripts/gd_evidence.py, docs).
+- To wire Godot: cli.ENGINES already maps "godot" -> report/godot.py; it must provide build(project, cfg), trace_spec(cfg, inputs), reference_trace(project, cfg, inputs). Add registry row, FRONTENDS '.gd' if a per-file frontend exists, docs, then commit.

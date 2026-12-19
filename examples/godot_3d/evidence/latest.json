@@ -1,0 +1,189 @@
+{
+ "case": "godot_3d",
+ "lang": "gdscript",
+ "date": "2026-12-19",
+ "reference": "Godot Godot_v4.8-stable_win64_console headless, --fixed-fps 60, real main loop, original project (scratch copy)",
+ "port": "generated Luau game module under luau CLI",
+ "dimensionality": "3d",
+ "fields": [
+  "bx",
+  "by",
+  "bz",
+  "px",
+  "py",
+  "dist",
+  "arrivals",
+  "ride_frames",
+  "boosts",
+  "t"
+ ],
+ "suites": [
+  {
+   "name": "idle",
+   "purpose": "platform ping-pong, arrivals signal (connected in code), damping",
+   "frames": 900,
+   "verdict": "demonstrated",
+   "final_reference_state": {
+    "bx": 0.0,
+    "by": 0.5,
+    "bz": 2.0,
+    "px": 2.5238099098205566,
+    "py": 1.1706346273422241,
+    "dist": 4.7769622802734375,
+    "arrivals": 4,
+    "ride_frames": 0,
+    "boosts": 0,
+    "t": 15.000000000000325
+   }
+  },
+  {
+   "name": "steer",
+   "purpose": "acceleration, speed cap, normalized diagonal input",
+   "frames": 500,
+   "verdict": "demonstrated",
+   "final_reference_state": {
+    "bx": 3.4682960510253906,
+    "by": 0.5,
+    "bz": -7.663702964782715,
+    "px": 1.4058958292007446,
+    "py": 0.9843162298202515,
+    "dist": 6.046948432922363,
+    "arrivals": 2,
+    "ride_frames": 46,
+    "boosts": 70,
+    "t": 8.333333333333327
+   }
+  },
+  {
+   "name": "ride",
+   "purpose": "ball meets the platform and rides it",
+   "frames": 720,
+   "verdict": "demonstrated",
+   "final_reference_state": {
+    "bx": -3.25515079498291,
+    "by": 1.0629253387451172,
+    "bz": -1.9888298511505127,
+    "px": -2.622448444366455,
+    "py": 0.3129253685474396,
+    "dist": 0.9812935590744019,
+    "arrivals": 3,
+    "ride_frames": 27,
+    "boosts": 55,
+    "t": 12.000000000000176
+   }
+  },
+  {
+   "name": "walls",
+   "purpose": "clamps at the arena edges",
+   "frames": 1300,
+   "verdict": "demonstrated",
+   "final_reference_state": {
+    "bx": -8.0,
+    "by": 0.5,
+    "bz": -8.0,
+    "px": 2.3752832412719727,
+    "py": 1.1458812952041626,
+    "dist": 12.002652168273926,
+    "arrivals": 7,
+    "ride_frames": 0,
+    "boosts": 400,
+    "t": 21.666666666666718
+   }
+  },
+  {
+   "name": "random-a",
+   "purpose": "broad random steering",
+   "frames": 3000,
+   "verdict": "demonstrated",
+   "final_reference_state": {
+    "bx": 0.9288988709449768,
+    "by": 0.5,
+    "bz": -8.0,
+    "px": -0.6326525211334229,
+    "py": 0.6445580124855042,
+    "dist": 6.201559543609619,
+    "arrivals": 16,
+    "ride_frames": 65,
+    "boosts": 601,
+    "t": 49.999999999998444
+   }
+  },
+  {
+   "name": "long-random",
+   "purpose": "long sequence",
+   "frames": 12000,
+   "verdict": "demonstrated",
+   "final_reference_state": {
+    "bx": -0.33752912282943726,
+    "by": 0.5,
+    "bz": -8.0,
+    "px": -0.45238035917282104,
+    "py": 0.6746035814285278,
+    "dist": 6.003638744354248,
+    "arrivals": 65,
+    "ride_frames": 147,
+    "boosts": 1831,
+    "t": 200.0000000000513
+   }
+  }
+ ],
+ "frames_total": 18420,
+ "all_demonstrated": true,
+ "mutations": [
+  {
+   "name": "platform speed (tscn override)",
+   "file": "world.tscn",
+   "detected": true,
+   "detected_by": "idle (incompatible)"
+  },
+  {
+   "name": "damping",
+   "file": "ball.gd",
+   "detected": true,
+   "detected_by": "steer (incompatible)"
+  },
+  {
+   "name": "speed cap",
+   "file": "ball.gd",
+   "detected": true,
+   "detected_by": "steer (incompatible)"
+  },
+  {
+   "name": "pad radius",
+   "file": "ball.gd",
+   "detected": true,
+   "detected_by": "steer (incompatible)"
+  },
+  {
+   "name": "arrival test",
+   "file": "mover.gd",
+   "detected": false,
+   "detected_by": null
+  },
+  {
+   "name": "lerp instead of move_toward",
+   "file": "ball.gd",
+   "detected": true,
+   "detected_by": "steer (incompatible)"
+  }
+ ],
+ "mutations_detected": "5/6",
+ "coverage": {
+  "status": "NOT_MEASURED",
+  "reason": "Godot ships no GDScript line-coverage tool"
+ },
+ "diagnostics": [
+  {
+   "level": "warning",
+   "line": 46,
+   "file": "res://world.tscn",
+   "msg": "node Sun: rotated/scaled transform kept for rendering only; script-visible rotation/scale start at identity"
+  },
+  {
+   "level": "warning",
+   "line": 49,
+   "file": "res://world.tscn",
+   "msg": "node Camera: rotated/scaled transform kept for rendering only; script-visible rotation/scale start at identity"
+  }
+ ]
+}

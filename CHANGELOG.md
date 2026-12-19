@@ -33,6 +33,8 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
   C# frontend) and Unreal project adapter (`report/unreal.py`: .uproject, ini input, UCLASS stripping, C++ gameplay via the
   C++ frontend; .uasset/.umap reported not-converted). `report pipeline` routes a report.game.json with `"engine"` through
   them. Hand-written examples `examples/unity_2d`, `unity_3d`, `unreal_project`; `scripts/engine_evidence.py`.
+- GDScript frontend (`report/gdfront.py`, own parser) and Godot project adapter (`report/godot.py`: .tscn/.tres, 2D/3D);
+  reference = the original project in Godot 4.8 headless. Original examples `examples/godot_2d`, `godot_3d`; `scripts/gd_evidence.py`.
 - `scripts/acceptance.py`: the V5 §26 acceptance matrix built from artifacts on disk.
 ### Fixed
 - SNES header titles kept their NUL padding.

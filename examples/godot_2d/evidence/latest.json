@@ -1,0 +1,192 @@
+{
+ "case": "godot_2d",
+ "lang": "gdscript",
+ "date": "2026-12-19",
+ "reference": "Godot Godot_v4.8-stable_win64_console headless, --fixed-fps 60, real main loop, original project (scratch copy)",
+ "port": "generated Luau game module under luau CLI",
+ "dimensionality": "2d",
+ "fields": [
+  "x",
+  "y",
+  "vy",
+  "score",
+  "coins_left",
+  "frame",
+  "jumps",
+  "phase",
+  "hud_len"
+ ],
+ "suites": [
+  {
+   "name": "idle",
+   "purpose": "floor contact, process counter, no input",
+   "frames": 300,
+   "verdict": "demonstrated",
+   "final_reference_state": {
+    "x": 20.0,
+    "y": 160.0,
+    "vy": 0.0,
+    "score": 0,
+    "coins_left": 3,
+    "frame": 300,
+    "jumps": 0,
+    "phase": 0,
+    "hud_len": 8
+   }
+  },
+  {
+   "name": "walk-right",
+   "purpose": "coin 1 and 3 pickup, queue_free, right edge clamp",
+   "frames": 400,
+   "verdict": "demonstrated",
+   "final_reference_state": {
+    "x": 320.0,
+    "y": 160.0,
+    "vy": 0.0,
+    "score": 30,
+    "coins_left": 1,
+    "frame": 400,
+    "jumps": 0,
+    "phase": 0,
+    "hud_len": 9
+   }
+  },
+  {
+   "name": "walk-jump",
+   "purpose": "jump arc over coin 2, landing, signal order",
+   "frames": 330,
+   "verdict": "demonstrated",
+   "final_reference_state": {
+    "x": 320.0,
+    "y": 160.0,
+    "vy": 0.0,
+    "score": 10,
+    "coins_left": 2,
+    "frame": 330,
+    "jumps": 2,
+    "phase": 0,
+    "hud_len": 9
+   }
+  },
+  {
+   "name": "jump-spam",
+   "purpose": "repeated jumps (single jump on floor), left edge clamp",
+   "frames": 600,
+   "verdict": "demonstrated",
+   "final_reference_state": {
+    "x": 320.0,
+    "y": 121.0,
+    "vy": 130.0,
+    "score": 25,
+    "coins_left": 2,
+    "frame": 600,
+    "jumps": 12,
+    "phase": 0,
+    "hud_len": 9
+   }
+  },
+  {
+   "name": "random-a",
+   "purpose": "broad random play",
+   "frames": 3000,
+   "verdict": "demonstrated",
+   "final_reference_state": {
+    "x": 320.0,
+    "y": 160.0,
+    "vy": 0.0,
+    "score": 90,
+    "coins_left": 0,
+    "frame": 3000,
+    "jumps": 55,
+    "phase": 1,
+    "hud_len": 18
+   }
+  },
+  {
+   "name": "random-b",
+   "purpose": "left-heavy random play",
+   "frames": 3000,
+   "verdict": "demonstrated",
+   "final_reference_state": {
+    "x": 9.000000953674316,
+    "y": 109.33333587646484,
+    "vy": 60.0,
+    "score": 0,
+    "coins_left": 3,
+    "frame": 3000,
+    "jumps": 53,
+    "phase": 0,
+    "hud_len": 8
+   }
+  },
+  {
+   "name": "long-random",
+   "purpose": "long sequence",
+   "frames": 12000,
+   "verdict": "demonstrated",
+   "final_reference_state": {
+    "x": 320.0,
+    "y": 107.5,
+    "vy": -50.0,
+    "score": 60,
+    "coins_left": 1,
+    "frame": 12000,
+    "jumps": 224,
+    "phase": 0,
+    "hud_len": 9
+   }
+  }
+ ],
+ "frames_total": 19630,
+ "all_demonstrated": true,
+ "mutations": [
+  {
+   "name": "gravity",
+   "file": "player.gd",
+   "detected": true,
+   "detected_by": "walk-jump (incompatible)"
+  },
+  {
+   "name": "jump strength",
+   "file": "player.gd",
+   "detected": true,
+   "detected_by": "walk-jump (incompatible)"
+  },
+  {
+   "name": "pickup radius",
+   "file": "coin.gd",
+   "detected": true,
+   "detected_by": "walk-right (incompatible)"
+  },
+  {
+   "name": "score formula",
+   "file": "main.gd",
+   "detected": true,
+   "detected_by": "walk-right (incompatible)"
+  },
+  {
+   "name": "signal value override (tscn)",
+   "file": "main.tscn",
+   "detected": true,
+   "detected_by": "jump-spam (incompatible)"
+  },
+  {
+   "name": "spawn position (tscn)",
+   "file": "main.tscn",
+   "detected": true,
+   "detected_by": "idle (incompatible)"
+  },
+  {
+   "name": "int division in HUD path",
+   "file": "main.gd",
+   "detected": true,
+   "detected_by": "idle (incompatible)"
+  }
+ ],
+ "mutations_detected": "7/7",
+ "coverage": {
+  "status": "NOT_MEASURED",
+  "reason": "Godot ships no GDScript line-coverage tool"
+ },
+ "diagnostics": []
+}

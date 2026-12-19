@@ -113,12 +113,14 @@ V5 technology checklist (status = what was executed, not what was generated):
 | C# | VERIFIED (subset), host UNVERIFIED | cs_game 30 920 frames vs .NET, Studio 400 frames |
 | JavaScript | VERIFIED (subset), host UNVERIFIED | js_game 34 244 frames vs node, Studio 442 frames |
 | TypeScript | VERIFIED (subset), host UNVERIFIED | ts_game 33 256 frames, Studio 752 frames; roblox-ts evaluated (docs/subsets/typescript.md) |
-| Godot (GDScript, 2D/3D) | IN PROGRESS | agent building report/gdfront.py, report/godot.py |
-| Unity (2D/3D) | PARTIAL: transformation VERIFIED on hand-written projects; engine behaviour BLOCKED | report/unity.py; unity_2d 2 905 frames 8/8 mutants, unity_3d 3 200 frames 7/7; reference = scripts on .NET against RePort's UnityEngine stand-in; pipeline demonstrated; Studio run pending (Studio closed); no host; Unity Editor not installed |
-| Unreal | PARTIAL: C++ gameplay VERIFIED on a hand-written project; assets BLOCKED | report/unreal.py; unreal_project 2 601 frames 8/8 mutants vs clang++ with RePort's stub; .uasset/.umap/Blueprints not converted (need the editor); Studio run pending; no host |
+| Godot (GDScript, 2D/3D) | VERIFIED (subset, on original examples), host UNVERIFIED | godot_2d 19 630 frames 7/7, godot_3d 18 420 frames 5/6 vs real Godot 4.8 headless; Studio 330/500 frames |
+| Unity (2D/3D) | PARTIAL: transformation VERIFIED on hand-written projects; engine behaviour BLOCKED | report/unity.py; unity_2d 2 905 frames 8/8 mutants, unity_3d 3 200 frames 7/7; reference = scripts on .NET against RePort's UnityEngine stand-in; pipeline demonstrated; Studio 407/500 frames; no host; Unity Editor not installed |
+| Unreal | PARTIAL: C++ gameplay VERIFIED on a hand-written project; assets BLOCKED | report/unreal.py; unreal_project 2 601 frames 8/8 mutants vs clang++ with RePort's stub; .uasset/.umap/Blueprints not converted (need the editor); Studio 341 frames; no host |
 
 "host UNVERIFIED": host.client.luau (rendering + input) of those examples is generated and type-checked but was not played in Studio.
 
 Fixes this run: SNES header title kept NUL padding; Studio playtest lost frames when the console dropped lines (probe now
 repeats its recorded chunks until the host has every frame); retro hosts overflowed the Studio viewport (now fit with an
 aspect constraint); Blender decoder crash on non-UTF output; WLA .obj build leftovers were scanned as models.
+
+Acceptance matrix (scripts/acceptance.py): 14/14 cases have all 12 artifacts on 2026-12-19. Hosts of the language/engine examples (except GB/NES/SNES and Python/Lua) were not played in Studio.

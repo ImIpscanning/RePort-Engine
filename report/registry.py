@@ -34,13 +34,17 @@ ADAPTERS = [
      "capabilities": ["parse", "type-erasure", "uir-dyn-1", "luau", "diagnostics", "equivalence"], "dependencies": ["node"], "optional": ["luau"],
      "tested": "tests/test_js.py; examples/ts_game/evidence/latest.json",
      "limitations": "the JavaScript subset plus erased types (docs/subsets/typescript.md); no Luau type annotations emitted; roblox-ts evaluated, not used"},
+    {"name": "gdscript-frontend", "kind": "language", "recognizes": [".gd"], "compatibility": "partial",
+     "capabilities": ["parse", "ast", "uir-dyn-1", "luau", "diagnostics", "equivalence"], "dependencies": [], "optional": ["godot", "luau"],
+     "tested": "tests/test_godot.py; fixtures/lang/gd_semantics.gd",
+     "limitations": "GDScript 2.0 subset with own parser (docs/subsets/gdscript.md): no await/lambdas/super/inheritance/singletons; ints exact below 2^53"},
     {"name": "rust-frontend", "kind": "language", "recognizes": [".rs"], "compatibility": "unsupported",
      "capabilities": [], "dependencies": [], "tested": None, "limitations": "no parser/transformer yet (not in V5 scope)"},
     # ---- engines (recognition only until a real importer exists) ----
     *[{"name": f"engine-{e}", "kind": "engine", "recognizes": [m], "compatibility": "recognized", "capabilities": ["detect"],
        "dependencies": [], "tested": "Detector.test_engines_and_limits" if e == "godot" else None,
        "limitations": "scene/asset import not implemented"}
-      for e, m in [("godot", "project.godot"),
+      for e, m in [
                    ("gamemaker", "*.yyp"), ("rpgmaker", "js/rmmz_core.js|js/rpg_core.js"), ("renpy", "game/*.rpy"),
                    ("source", "gameinfo.txt"), ("cryengine", "*.cryproject"), ("love2d", "main.lua")]],
     {"name": "engine-unity", "kind": "engine", "recognizes": ["ProjectSettings/ProjectVersion.txt"], "compatibility": "partial",
@@ -49,6 +53,12 @@ ADAPTERS = [
      "tested": "tests/test_engines.py; examples/unity_2d/evidence/latest.json; examples/unity_3d/evidence/latest.json",
      "limitations": "text scenes/prefabs + C# MonoBehaviour subset (docs/adapters/unity.md); the reference uses RePort's UnityEngine "
                     "stand-in, not Unity; no coroutines/physics/GetComponent/Instantiate; binary assets not converted; Unity Editor not used (BLOCKED)"},
+    {"name": "engine-godot", "kind": "engine", "recognizes": ["project.godot"], "compatibility": "partial",
+     "capabilities": ["detect", "tscn-tres", "uir-scene", "2d-3d-decision", "gdscript", "equivalence"],
+     "dependencies": [], "optional": ["godot", "luau"],
+     "tested": "tests/test_godot.py; examples/godot_2d/evidence/latest.json; examples/godot_3d/evidence/latest.json",
+     "limitations": "text scenes + GDScript subset (docs/adapters/godot.md, docs/subsets/gdscript.md); reference = the original project in "
+                    "Godot 4.8 headless; physics/areas/timers/animation/audio/tilemaps/UI diagnosed, not emulated; textures/audio not converted"},
     {"name": "engine-unreal", "kind": "engine", "recognizes": ["*.uproject"], "compatibility": "partial",
      "capabilities": ["detect", "uproject", "ini-input", "uclass-strip", "cpp-gameplay", "uasset-detect", "equivalence"],
      "dependencies": ["clang"], "optional": ["luau"],
