@@ -340,6 +340,10 @@ class Adapter:
             if head not in names: self.err("report.game.json", 0, f"probe {k}: no actor named {head}"); rest = None
             expr = "0.0" if rest is None else f"actor{names[head]}." + re.sub(r"^location\.([xyz])$", lambda m: f"GetActorLocation().{m[1].upper()}", rest)
             L.append(f"double Probe_{k}() {{ if (!booted) Boot(); return (double)({expr}); }}")
+        # read-only actor locations for the Roblox host (index = order in report.game.json actors); not used by traces
+        L.append(f"int ActorCount() {{ return {len(actors)}; }}")
+        for ax in "XYZ":
+            L.append(f"double Actor{ax}(int i) {{ if (!booted) Boot(); " + "".join(f"if (i == {i}) return (double)(actor{i}.GetActorLocation().{ax}); " for i in range(len(actors))) + "return 0.0; }")
         return "\n".join(L) + "\n"
 
     def build(self):

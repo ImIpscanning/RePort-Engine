@@ -1,6 +1,6 @@
 {
  "case": "cs_game",
- "date": "2026-12-17",
+ "date": "2026-12-19",
  "trace": {
   "verdict": "demonstrated",
   "frames_compared": 400,
@@ -14,9 +14,17 @@
    "reference = .NET 10.0.16 (csc from SDK 10.0.405) running Game.cs"
   ]
  },
- "host_check": "NOT_RUN: only the generated Game module was exercised in Studio (trace probe). The host script (host.client.luau: rendering and keyboard input) has not been played in Studio; it is generated, not validated.",
- "status": "NOT_TESTED",
+ "host_check": {
+  "executed_in": "Roblox Studio Play mode, client view, official MCP (user_keyboard_input + screen_capture)",
+  "observed": "first run showed every tile solid (Renderer2D treated boolean SolidAt false as solid); fixed in runtime/2d/Renderer2D.luau, rebuilt, re-played: platforms, gems and patrol render, Space starts (Ready->Playing), D moves/jumps, a patrol hit LIVES 3->2",
+  "console_errors": [],
+  "screenshots": [
+   "evidence/studio/host_before.jpg",
+   "evidence/studio/host_after.jpg"
+  ]
+ },
+ "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [
-  "only the game module ran in Studio against the reference trace; the host (rendering/input) was not played"
+  "no restart key exercised"
  ]
 }

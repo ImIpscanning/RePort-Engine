@@ -1,6 +1,6 @@
 {
  "case": "ts_game",
- "date": "2026-12-17",
+ "date": "2026-12-19",
  "trace": {
   "verdict": "demonstrated",
   "frames_compared": 752,
@@ -14,9 +14,17 @@
    "reference = TypeScript 5.9.3 transpileModule + node (pinned in tools.lock.json) running game.ts"
   ]
  },
- "host_check": "NOT_RUN: only the generated Game module was exercised in Studio (trace probe). The host script (host.client.luau: rendering and keyboard input) has not been played in Studio; it is generated, not validated.",
- "status": "NOT_TESTED",
+ "host_check": {
+  "executed_in": "Roblox Studio Play mode, client view, official MCP (user_keyboard_input + screen_capture)",
+  "observed": "maze renders; Space starts (TITLE->PLAY); D moves, walls block; gem pickup SCORE 25, FUEL 455, GEMS 4",
+  "console_errors": [],
+  "screenshots": [
+   "evidence/studio/host_before.jpg",
+   "evidence/studio/host_after.jpg"
+  ]
+ },
+ "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [
-  "only the game module ran in Studio against the reference trace; the host (rendering/input) was not played"
+  "Game Over/restart not reached in this session"
  ]
 }

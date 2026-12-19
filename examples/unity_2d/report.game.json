@@ -2060,5 +2060,6 @@
    "gemC": "GemC.activeSelf",
    "gemB_y": "GemB.transform.position.y"
   }
- }
+ },
+ "host": "host.client.luau"
 }

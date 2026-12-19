@@ -15,10 +15,13 @@ def scan(root: Path, manifest: dict) -> dict:
             entries.append({"path": rel, "status": "excluded-not-authorized"}); continue
         h = sha256_file(f)
         e = {"id": "asset_" + h[:16], "path": rel, "sha256": h, "category": ASSET_EXT[f.suffix.lower()],
-             "license": manifest.get("license"), "bytes": f.stat().st_size,
+             "kind": ASSET_EXT[f.suffix.lower()].split("/")[0], "license": manifest.get("license"),
+             "provenance": {k: manifest.get(k) for k in ("owner", "authorization", "source")},
+             "conversion": {"status": "not-converted", "reason": "no converter run for this kind"}, "output": None, "bytes": f.stat().st_size,
              "roblox": "needs_upload" if f.suffix.lower() in (".png", ".jpg", ".bmp", ".wav", ".ogg", ".mp3", ".fbx", ".obj") else "local"}
         if h in by_hash:
             e["duplicate_of"] = by_hash[h]
+            e["conversion"] = {"status": "not-converted", "reason": "duplicate of " + by_hash[h]}
         else:
             by_hash[h] = e["id"]
         entries.append(e)

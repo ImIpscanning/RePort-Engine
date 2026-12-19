@@ -14,9 +14,19 @@
    "reference = the project's own scripts built natively against RePort's unreal stand-in (report/unreal.py); checks the transformation, not the real engine's behaviour"
   ]
  },
- "host_check": "NOT_RUN: no host generated for this case: only the game module was exercised",
- "status": "NOT_TESTED",
+ "host_check": {
+  "executed_in": "Roblox Studio Play mode, client view, official MCP (user_keyboard_input + screen_capture)",
+  "observed": "lane floor, runner and marker render; HUD score/coins/combo; D strafes to the lane clamp (|Y|=300 cm, floor edge); camera behind runner",
+  "console_errors": [],
+  "screenshots": [
+   "evidence/studio/host_before.jpg",
+   "evidence/studio/host_after.jpg"
+  ]
+ },
+ "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [
-  "only the game module ran in Studio against the reference trace; the host (rendering/input) was not played"
+  "coins are not drawn (pawn arrays, no getters); placeholder parts; no restart entry point; Space action effect not visible in screenshots",
+  "Studio trace (trace block) predates the read-only getters added to the generated module; local evidence after the change is demonstrated",
+  "Unity/Unreal official editors not run: references are RePort stand-ins"
  ]
 }

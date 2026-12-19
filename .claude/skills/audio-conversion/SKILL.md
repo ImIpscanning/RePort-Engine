@@ -1,5 +1,5 @@
 ---
 name: audio-conversion
-description: RePort Engine — Not wired yet: audio files are hashed/inventoried by report assets only. Roblox audio needs upload, which RePort never does without approval.
+description: RePort Engine — report assets converts authorized wav/ogg/mp3/flac in input/ to OGG Vorbis (44.1 kHz, q5, mono kept mono) in output/audio/ via report/audio.py (ffmpeg/ffprobe), re-probes the output, reports peak/mean dBFS and Roblox limits (7 min, 20 MB), and records status in output/asset_manifest.json. Best status is converted-locally: upload needs explicit user approval. See docs/AUDIO.md.
 ---
-Not wired yet: audio files are hashed/inventoried by report assets only. Roblox audio needs upload, which RePort never does without approval.
+report assets converts authorized wav/ogg/mp3/flac in input/ to OGG Vorbis (44.1 kHz, q5, mono kept mono) in output/audio/ via report/audio.py (ffmpeg/ffprobe), re-probes the output, reports peak/mean dBFS and Roblox limits (7 min, 20 MB), and records status in output/asset_manifest.json. Best status is converted-locally: upload needs explicit user approval. See docs/AUDIO.md.

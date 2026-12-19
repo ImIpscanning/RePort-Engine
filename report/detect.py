@@ -20,7 +20,7 @@ LANG_EXT = {".c": "C", ".h": "C", ".cpp": "C++", ".hpp": "C++", ".cc": "C++", ".
             ".luau": "Luau", ".js": "JavaScript", ".ts": "TypeScript", ".py": "Python", ".rs": "Rust", ".gd": "GDScript"}
 ASSET_EXT = {".png": "sprite/texture", ".bmp": "sprite/texture", ".jpg": "texture", ".gif": "sprite",
              ".obj": "model", ".fbx": "model", ".gltf": "model", ".glb": "model", ".blend": "model",
-             ".wav": "audio", ".ogg": "audio", ".mp3": "audio", ".tmx": "tilemap", ".json": "data", ".ttf": "font"}
+             ".wav": "audio", ".ogg": "audio", ".mp3": "audio", ".flac": "audio", ".tmx": "tilemap", ".json": "data", ".ttf": "font"}
 ROM_EXT = {".nes": "NES ROM", ".gb": "Game Boy ROM", ".gbc": "GBC ROM", ".sfc": "SNES ROM", ".smc": "SNES ROM", ".gba": "GBA ROM"}
 BINARY_EXT = {".exe": "PE executable", ".dll": "PE library", ".so": "ELF library", ".elf": "ELF"}
 # Languages with a real transformer in this repo (see docs/LANGUAGE_SUBSETS.md)

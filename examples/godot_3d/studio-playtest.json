@@ -14,9 +14,17 @@
    "reference = the original project run in Godot 4.8-stable headless (tools/godot), fixed 60 fps"
   ]
  },
- "host_check": "NOT_RUN: host.client.luau exists but was not played in Studio (generated, not validated)",
- "status": "NOT_TESTED",
+ "host_check": {
+  "executed_in": "Roblox Studio Play mode, client view, official MCP (user_keyboard_input + screen_capture)",
+  "observed": "first run showed only sky (host transposed the row-major Godot basis, camera looked up); fixed in host, rebuilt, re-played: ground, player and rotating platform render; D moves player; no HUD in this example",
+  "console_errors": [],
+  "screenshots": [
+   "evidence/studio/host_before.jpg",
+   "evidence/studio/host_after.jpg"
+  ]
+ },
+ "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [
-  "only the game module ran in Studio against the reference trace; the host (rendering/input) was not played"
+  "no HUD; no restart; jump not observed on screen"
  ]
 }

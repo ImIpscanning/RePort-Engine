@@ -1750,5 +1750,6 @@
    "grounded": "Runner.bGrounded",
    "marker_z": "Marker.location.z"
   }
- }
+ },
+ "host": "host.client.luau"
 }

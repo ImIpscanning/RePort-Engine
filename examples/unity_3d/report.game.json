@@ -2525,5 +2525,6 @@
    "plat_y": "Platform.transform.position.y",
    "crate_y": "Crate.transform.position.y"
   }
- }
+ },
+ "host": "host.client.luau"
 }

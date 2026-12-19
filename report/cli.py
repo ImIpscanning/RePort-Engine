@@ -1,7 +1,7 @@
 """report — RePort Engine command line. Run `python -m report <command> -h` for help on each command."""
 import argparse, json, os, re, shutil, subprocess, sys
 from pathlib import Path
-from . import core, detect, compiler, assets, studio, equivalence, blender, registry, rea, frontends, uir, retro, snes
+from . import core, detect, compiler, assets, studio, equivalence, blender, audio, registry, rea, frontends, uir, retro, snes
 
 ROOT = Path(__file__).resolve().parent.parent
 RUNTIME = ROOT / "runtime"
@@ -116,17 +116,28 @@ def h_assets(p):
     models = [a for a in res["assets"] if a.get("category") == "model" and "duplicate_of" not in a]
     converted = failed = 0
     if models and not core.which("blender"):
-        for a in models: a["conversion"] = "skipped: Blender not installed"
+        for a in models: a["conversion"] = {"status": "not-converted", "reason": "Blender not installed"}
     for a in models if core.which("blender") else []:
         try:  # each model in its own Blender process: one bad file cannot take down the batch
             rep = blender.convert(p.root / "input" / a["path"], p.root / "output" / "models", scale=blender.STUDS_PER_METRE)
-            a["conversion"] = {"fbx": rep["outputs"]["fbx"], "blend": rep["outputs"]["blend"],
+            a["conversion"] = {"status": "converted-locally", "fbx": rep["outputs"]["fbx"], "blend": rep["outputs"]["blend"],
                                "verified": rep["verification"]["ok"], "incompatible": rep["incompatible"]}
-            converted += 1
+            a["output"] = str(rep["outputs"]["fbx"]); converted += 1
         except blender.BlenderError as e:
-            a["conversion"] = {"error": str(e)[-500:]}; failed += 1
+            a["conversion"] = {"status": "not-converted", "reason": str(e)[-500:]}; failed += 1
+    sounds = [a for a in res["assets"] if a.get("kind") == "audio" and "duplicate_of" not in a]
+    audio_ok = 0
+    for a in sounds:  # never uploaded: best status is converted-locally
+        try:
+            rep = audio.convert(p.root / "input" / a["path"], p.root / "output" / "audio")
+            a["output"] = (rep.pop("output")).relative_to(p.root).as_posix()
+            a["conversion"] = {**rep, "reason": "; ".join(rep["roblox_limits"]) or None}
+            audio_ok += rep["status"] == "converted-locally"
+        except audio.AudioError as e:
+            a["conversion"] = {"status": "not-converted", "reason": str(e)}
     assets.write_manifest(res, p.root / "output" / "asset_manifest.json")
-    out = {"unique": res["unique"], "total": len(res["assets"]), "models_converted": converted, "models_failed": failed}
+    out = {"unique": res["unique"], "total": len(res["assets"]), "models_converted": converted, "models_failed": failed,
+           "audio_converted": audio_ok, "audio_total": len(sounds)}
     entry = game_cfg(p).get("entry")
     iface = (p.root / "input" / entry).parent / "interface.json" if entry else None
     if iface and iface.exists() and json.loads(iface.read_text(encoding="utf-8")).get("graphics_tables"):
@@ -234,7 +245,10 @@ def place_tree(p):
     }
     if cfg.get("host"):
         if not (p.root / "input" / cfg["host"]).is_file(): raise core.ReportError(f"host script not found: {cfg['host']}")
-        tree["StarterPlayer.StarterPlayerScripts"] = {"Host.client.luau": (p.root / "input" / cfg["host"]).read_text(encoding="utf-8")}
+        tree["StarterPlayer.StarterPlayerScripts"] = {
+            "Host.client.luau": (p.root / "input" / cfg["host"]).read_text(encoding="utf-8"),
+            # the default chat window sits over the top-left HUD of ported games (seen in Studio playtests)
+            "RePortCoreGui.client.luau": "pcall(function() game:GetService(\"StarterGui\"):SetCoreGuiEnabled(Enum.CoreGuiType.Chat, false) end)\n"}
     return tree, kind
 
 

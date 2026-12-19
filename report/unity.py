@@ -849,6 +849,10 @@ class Adapter:
         L.append("    }")
         for k, path in self.cfg["trace"]["probes"].items():
             L.append(f"    public static double Probe_{k}() {{ if (!booted) Boot(); return {self.probe(k, path, mode)}; }}")
+        # read-only scene access for the Roblox host (draws every GameObject); not used by traces
+        gvs = [self.go_var[g["fid"]] for g in self.scene.gos]
+        L.append(f"    public static int ObjCount() {{ return {len(gvs)}; }}")
+        L.append("    public static GameObject Obj(int i) { if (!booted) Boot(); " + "".join(f"if (i == {k}) return {gv}; " for k, gv in enumerate(gvs)) + "return null; }")
         L.append("}")
         return "\n".join(x for x in L if x) + "\n" + (REF_HELPER if mode == "ref" else "")
 

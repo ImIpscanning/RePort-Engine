@@ -15,8 +15,8 @@ local Game = require(ReplicatedStorage:WaitForChild("Game")) :: any
 local s = Coords.metresToStuds(1)
 local function basisCFrame(p: Vector3, b: { number }?): CFrame
 	if not b then return CFrame.new(p) end
-	-- Godot Transform3D text lists basis columns; CFrame.new takes rows
-	return CFrame.new(p.X, p.Y, p.Z, b[1], b[4], b[7], b[2], b[5], b[8], b[3], b[6], b[9])
+	-- Godot writes Transform3D basis row-major (basis.rows), the same order CFrame.new takes
+	return CFrame.new(p.X, p.Y, p.Z, b[1], b[2], b[3], b[4], b[5], b[6], b[7], b[8], b[9])
 end
 
 local renderer = Renderer3D.new()

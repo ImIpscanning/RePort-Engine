@@ -6,7 +6,7 @@ local Renderer2D = {}
 
 export type Config = { studsPerTile: number, unitsPerTile: number, levelTiles: { number }, boxUnits: { number } }
 
-function Renderer2D.new(cfg: Config, isSolid: (number, number) -> number)
+function Renderer2D.new(cfg: Config, isSolid: (number, number) -> number | boolean)
 	local S = cfg.studsPerTile
 	local scale = S / cfg.unitsPerTile
 	local folder = Instance.new("Folder")
@@ -28,7 +28,8 @@ function Renderer2D.new(cfg: Config, isSolid: (number, number) -> number)
 
 	for ty = 0, cfg.levelTiles[2] - 1 do
 		for tx = 0, cfg.levelTiles[1] - 1 do
-			if isSolid(tx, ty) ~= 0 then
+			local v = isSolid(tx, ty)
+			if v == true or (type(v) == "number" and v ~= 0) then -- C-subset ports return 0/1, typed languages booleans
 				local p = makePart(`Tile_{tx}_{ty}`, Vector3.new(S, S, S), Color3.fromRGB(92, 64, 51))
 				p.Position = Vector3.new((tx + 0.5) * S, -(ty + 0.5) * S, 0)
 			end
