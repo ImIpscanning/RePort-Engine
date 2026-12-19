@@ -1,0 +1,115 @@
+{
+ "engine": "unreal",
+ "suites": [
+  {
+   "name": "scripted",
+   "purpose": "report.game.json trace: three coins with combo",
+   "from_game_json": true
+  },
+  {
+   "name": "idle",
+   "purpose": "run forward only, marker float",
+   "pattern": [
+    [
+     0,
+     0,
+     0,
+     400
+    ]
+   ]
+  },
+  {
+   "name": "zigzag-jumps",
+   "purpose": "lane clamp, repeated jumps, landing",
+   "pattern": [
+    [
+     1,
+     0,
+     1,
+     60
+    ],
+    [
+     0,
+     1,
+     0,
+     90
+    ],
+    [
+     0,
+     1,
+     1,
+     90
+    ],
+    [
+     1,
+     0,
+     0,
+     120
+    ]
+   ]
+  },
+  {
+   "name": "random",
+   "purpose": "seeded random input",
+   "random": {
+    "seed": 5,
+    "n": 1500,
+    "p": [
+     0.3,
+     0.3,
+     0.1
+    ]
+   }
+  }
+ ],
+ "mutations": [
+  {
+   "name": "gravity",
+   "file": "Source/RunnerDemo/RunnerPawn.cpp",
+   "find": "Gravity = -1960.0f;",
+   "replace": "Gravity = -1900.0f;"
+  },
+  {
+   "name": "lane clamp removed",
+   "file": "Source/RunnerDemo/RunnerPawn.cpp",
+   "find": "Location.Y = FMath::Clamp(Location.Y, (double)-LaneHalfWidth, (double)LaneHalfWidth);",
+   "replace": ""
+  },
+  {
+   "name": "combo not multiplied",
+   "file": "Source/RunnerDemo/RunnerPawn.cpp",
+   "find": "Score += 100 * Combo;",
+   "replace": "Score += 100;"
+  },
+  {
+   "name": "jump while airborne",
+   "file": "Source/RunnerDemo/RunnerPawn.cpp",
+   "find": "\tif (bGrounded)\n\t{\n\t\tVelocity.Z = JumpVelocity;",
+   "replace": "\tif (true)\n\t{\n\t\tVelocity.Z = JumpVelocity;"
+  },
+  {
+   "name": "coin radius",
+   "file": "Source/RunnerDemo/RunnerPawn.cpp",
+   "find": "< 60.0)",
+   "replace": "< 80.0)"
+  },
+  {
+   "name": "combo window",
+   "file": "Source/RunnerDemo/RunnerPawn.cpp",
+   "find": "ComboTimer = 1.5f;",
+   "replace": "ComboTimer = 0.5f;"
+  },
+  {
+   "name": "marker frequency",
+   "file": "Source/RunnerDemo/FloatingMarker.cpp",
+   "find": "Frequency = 0.5f;",
+   "replace": "Frequency = 0.6f;"
+  },
+  {
+   "name": "Super::BeginPlay skipped in marker origin",
+   "file": "Source/RunnerDemo/FloatingMarker.cpp",
+   "find": "Origin = GetActorLocation();",
+   "replace": "Origin = FVector(2500.0, 0.0, 100.0);"
+  }
+ ]
+}

@@ -1,0 +1,105 @@
+{
+ "case": "unity_3d",
+ "engine": "unity",
+ "date": "2026-12-19",
+ "reference": ".NET 10.0.16 (SDK 10.0.405): original scripts + RePort UnityEngine shim + reflection driver",
+ "reference_scope": "RePort's shim/stub semantics, not the real engine (verifies the transformation only)",
+ "port": "generated Luau under luau CLI",
+ "fields": [
+  "px",
+  "pz",
+  "dist",
+  "touches",
+  "boosts",
+  "vx",
+  "vz",
+  "boost",
+  "plat_x",
+  "plat_y",
+  "crate_y"
+ ],
+ "suites": [
+  {
+   "name": "scripted",
+   "purpose": "report.game.json trace",
+   "frames": 500,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "idle",
+   "purpose": "platform sine + ping-pong lift, crate follows its parent",
+   "frames": 400,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "circle-arena",
+   "purpose": "arena radius clamp and velocity reset",
+   "frames": 800,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "random",
+   "purpose": "seeded random input",
+   "frames": 1500,
+   "verdict": "demonstrated"
+  }
+ ],
+ "frames_total": 3200,
+ "all_demonstrated": true,
+ "mutations": [
+  {
+   "name": "acceleration scaled in MoveTowards",
+   "file": "Assets/Scripts/Mover.cs",
+   "detected": true,
+   "detected_by": "scripted (incompatible)"
+  },
+  {
+   "name": "boost multiplier",
+   "file": "Assets/Scripts/Mover.cs",
+   "detected": true,
+   "detected_by": "scripted (incompatible)"
+  },
+  {
+   "name": "no velocity reset at the arena edge",
+   "file": "Assets/Scripts/Mover.cs",
+   "detected": true,
+   "detected_by": "scripted (incompatible)"
+  },
+  {
+   "name": "touch counted every frame",
+   "file": "Assets/Scripts/Mover.cs",
+   "detected": true,
+   "detected_by": "scripted (incompatible)"
+  },
+  {
+   "name": "distance uses the old position twice",
+   "file": "Assets/Scripts/Mover.cs",
+   "detected": true,
+   "detected_by": "scripted (incompatible)"
+  },
+  {
+   "name": "oscillator phase",
+   "file": "Assets/Scripts/Oscillator.cs",
+   "detected": true,
+   "detected_by": "scripted (incompatible)"
+  },
+  {
+   "name": "ping-pong lift length",
+   "file": "Assets/Scripts/Oscillator.cs",
+   "detected": true,
+   "detected_by": "scripted (incompatible)"
+  }
+ ],
+ "mutations_detected": "7/7",
+ "coverage": {
+  "status": "NOT_MEASURED"
+ },
+ "diagnostics": [
+  {
+   "level": "warning",
+   "line": 74,
+   "msg": "Math.Sin/Cos/Exp/... call the C runtime on both sides; results can differ in the last bit across platforms",
+   "file": "<UnityEngine shim>"
+  }
+ ]
+}

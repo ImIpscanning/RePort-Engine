@@ -114,8 +114,8 @@ V5 technology checklist (status = what was executed, not what was generated):
 | JavaScript | VERIFIED (subset), host UNVERIFIED | js_game 34 244 frames vs node, Studio 442 frames |
 | TypeScript | VERIFIED (subset), host UNVERIFIED | ts_game 33 256 frames, Studio 752 frames; roblox-ts evaluated (docs/subsets/typescript.md) |
 | Godot (GDScript, 2D/3D) | IN PROGRESS | agent building report/gdfront.py, report/godot.py |
-| Unity (2D/3D) | IN PROGRESS | agent building report/unity.py (C# path + UnityEngine stub shim); Unity Editor not installed: editor-dependent parts BLOCKED |
-| Unreal | IN PROGRESS | agent building report/unreal.py; .uasset/.umap need the editor: BLOCKED/not-converted |
+| Unity (2D/3D) | PARTIAL: transformation VERIFIED on hand-written projects; engine behaviour BLOCKED | report/unity.py; unity_2d 2 905 frames 8/8 mutants, unity_3d 3 200 frames 7/7; reference = scripts on .NET against RePort's UnityEngine stand-in; pipeline demonstrated; Studio run pending (Studio closed); no host; Unity Editor not installed |
+| Unreal | PARTIAL: C++ gameplay VERIFIED on a hand-written project; assets BLOCKED | report/unreal.py; unreal_project 2 601 frames 8/8 mutants vs clang++ with RePort's stub; .uasset/.umap/Blueprints not converted (need the editor); Studio run pending; no host |
 
 "host UNVERIFIED": host.client.luau (rendering + input) of those examples is generated and type-checked but was not played in Studio.
 

@@ -1,0 +1,122 @@
+{
+ "case": "unreal_project",
+ "engine": "unreal",
+ "date": "2026-12-19",
+ "reference": "clang version 23.1.8 (https://github.com/llvm/llvm-project.git 8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3): RePort Unreal stub + pre-passed sources + driver, flags -std=c++17 -O0 -static -ffp-contract=off -fsanitize=signed-integer-overflow,integer-divide-by-zero,float-cast-overflow -fsanitize-trap=all -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST",
+ "reference_scope": "RePort's shim/stub semantics, not the real engine (verifies the transformation only)",
+ "port": "generated Luau under luau CLI",
+ "fields": [
+  "x",
+  "y",
+  "z",
+  "vz",
+  "coins",
+  "jumps",
+  "score",
+  "combo",
+  "grounded",
+  "marker_z"
+ ],
+ "suites": [
+  {
+   "name": "scripted",
+   "purpose": "report.game.json trace: three coins with combo",
+   "frames": 341,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "idle",
+   "purpose": "run forward only, marker float",
+   "frames": 400,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "zigzag-jumps",
+   "purpose": "lane clamp, repeated jumps, landing",
+   "frames": 360,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "random",
+   "purpose": "seeded random input",
+   "frames": 1500,
+   "verdict": "demonstrated"
+  }
+ ],
+ "frames_total": 2601,
+ "all_demonstrated": true,
+ "mutations": [
+  {
+   "name": "gravity",
+   "file": "Source/RunnerDemo/RunnerPawn.cpp",
+   "detected": true,
+   "detected_by": "scripted (incompatible)"
+  },
+  {
+   "name": "lane clamp removed",
+   "file": "Source/RunnerDemo/RunnerPawn.cpp",
+   "detected": true,
+   "detected_by": "zigzag-jumps (incompatible)"
+  },
+  {
+   "name": "combo not multiplied",
+   "file": "Source/RunnerDemo/RunnerPawn.cpp",
+   "detected": true,
+   "detected_by": "scripted (incompatible)"
+  },
+  {
+   "name": "jump while airborne",
+   "file": "Source/RunnerDemo/RunnerPawn.cpp",
+   "detected": true,
+   "detected_by": "random (incompatible)"
+  },
+  {
+   "name": "coin radius",
+   "file": "Source/RunnerDemo/RunnerPawn.cpp",
+   "detected": true,
+   "detected_by": "scripted (incompatible)"
+  },
+  {
+   "name": "combo window",
+   "file": "Source/RunnerDemo/RunnerPawn.cpp",
+   "detected": true,
+   "detected_by": "scripted (incompatible)"
+  },
+  {
+   "name": "marker frequency",
+   "file": "Source/RunnerDemo/FloatingMarker.cpp",
+   "detected": true,
+   "detected_by": "scripted (incompatible)"
+  },
+  {
+   "name": "Super::BeginPlay skipped in marker origin",
+   "file": "Source/RunnerDemo/FloatingMarker.cpp",
+   "detected": true,
+   "detected_by": "scripted (incompatible)"
+  }
+ ],
+ "mutations_detected": "8/8",
+ "coverage": {
+  "status": "NOT_MEASURED"
+ },
+ "diagnostics": [
+  {
+   "level": "warning",
+   "file": "Content/Maps/Main.umap",
+   "line": 0,
+   "msg": "not converted: no Unreal package tag (0x9E2A83C1): not a valid .uasset/.umap; not parsed"
+  },
+  {
+   "level": "warning",
+   "line": 39,
+   "msg": "sin: the C library and Luau may differ in the last bit (not correctly rounded)",
+   "file": "<Unreal stub>"
+  },
+  {
+   "level": "warning",
+   "line": 41,
+   "msg": "cos: the C library and Luau may differ in the last bit (not correctly rounded)",
+   "file": "<Unreal stub>"
+  }
+ ]
+}

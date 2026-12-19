@@ -137,7 +137,8 @@ def run_in_studio(place_file: Path, run_id, fields, n_frames, allow_close=False,
 
 def playtest(p, place_tree, reference, allow_close=False):
     """place_tree: the game's place tree; reference: (ref_trace_or_None, notes)."""
-    cfg = json.loads((p.root / "input" / "report.game.json").read_text(encoding="utf-8"))
+    from .cli import game_cfg  # engine projects map their probes to the generated module's getters there
+    cfg = game_cfg(p)
     trace = cfg.get("trace")
     if not trace: return {"verdict": "insufficient-evidence", "blocking": False, "reason": "no trace spec in report.game.json"}
     run_id = uuid.uuid4().hex[:12]

@@ -1,0 +1,117 @@
+{
+ "case": "unity_2d",
+ "engine": "unity",
+ "date": "2026-12-19",
+ "reference": ".NET 10.0.16 (SDK 10.0.405): original scripts + RePort UnityEngine shim + reflection driver",
+ "reference_scope": "RePort's shim/stub semantics, not the real engine (verifies the transformation only)",
+ "port": "generated Luau under luau CLI",
+ "fields": [
+  "px",
+  "py",
+  "score",
+  "jumps",
+  "pickups",
+  "vy",
+  "grounded",
+  "gemA",
+  "gemB",
+  "gemC",
+  "gemB_y"
+ ],
+ "suites": [
+  {
+   "name": "scripted",
+   "purpose": "report.game.json trace: walk, two jumps, all three gems, walk back",
+   "frames": 407,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "idle",
+   "purpose": "fall to groundY, gems bobbing, no input",
+   "frames": 300,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "run-right",
+   "purpose": "clamp at halfWidth, GemA and GemC pickups on the ground",
+   "frames": 400,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "jump-spam",
+   "purpose": "jump edge detection (GetButtonDown) while held and repeated",
+   "frames": 298,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "random",
+   "purpose": "seeded random left/right/action",
+   "frames": 1500,
+   "verdict": "demonstrated"
+  }
+ ],
+ "frames_total": 2905,
+ "all_demonstrated": true,
+ "mutations": [
+  {
+   "name": "gravity scaled in the integration step",
+   "file": "Assets/Scripts/PlayerController.cs",
+   "detected": true,
+   "detected_by": "scripted (incompatible)"
+  },
+  {
+   "name": "Start assumes grounded",
+   "file": "Assets/Scripts/PlayerController.cs",
+   "detected": true,
+   "detected_by": "scripted (incompatible)"
+  },
+  {
+   "name": "jump on held button (GetButton)",
+   "file": "Assets/Scripts/PlayerController.cs",
+   "detected": true,
+   "detected_by": "jump-spam (incompatible)"
+  },
+  {
+   "name": "no horizontal clamp",
+   "file": "Assets/Scripts/PlayerController.cs",
+   "detected": true,
+   "detected_by": "scripted (incompatible)"
+  },
+  {
+   "name": "pickup counter not incremented",
+   "file": "Assets/Scripts/PlayerController.cs",
+   "detected": true,
+   "detected_by": "scripted (incompatible)"
+  },
+  {
+   "name": "gem stays active after pickup",
+   "file": "Assets/Scripts/Collectible.cs",
+   "detected": true,
+   "detected_by": "scripted (incompatible)"
+  },
+  {
+   "name": "bob frequency",
+   "file": "Assets/Scripts/Collectible.cs",
+   "detected": true,
+   "detected_by": "scripted (incompatible)"
+  },
+  {
+   "name": "pickup radius compare <=",
+   "file": "Assets/Scripts/Collectible.cs",
+   "detected": true,
+   "detected_by": "scripted (incompatible)"
+  }
+ ],
+ "mutations_detected": "8/8",
+ "coverage": {
+  "status": "NOT_MEASURED"
+ },
+ "diagnostics": [
+  {
+   "level": "warning",
+   "line": 74,
+   "msg": "Math.Sin/Cos/Exp/... call the C runtime on both sides; results can differ in the last bit across platforms",
+   "file": "<UnityEngine shim>"
+  }
+ ]
+}

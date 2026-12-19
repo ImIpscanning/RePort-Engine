@@ -80,6 +80,15 @@ def h_transform(p):
     inp, outd = p.root / "input", p.root / "output" / "luau"
     outd.mkdir(parents=True, exist_ok=True)
     report = {}
+    cfg = game_cfg(p); mod = engine(cfg)
+    if mod:  # engine project: the adapter reads scenes + scripts and emits one Game module (scripts are not compiled one by one)
+        b = mod.build(inp, cfg)
+        if b.get("doc"): (outd / "Game.uir.json").write_text(uir.dumps(b["doc"]), encoding="utf-8")
+        st = "transformed" if b.get("code") else "unsupported"
+        if b.get("code"): (outd / "Game.luau").write_text(b["code"], encoding="utf-8")
+        report[cfg["engine"]] = {"status": st, "adapter": f"report/{ENGINES[cfg['engine']]}.py", "diagnostics": b.get("diagnostics", [])}
+        (p.root / "output" / "transform_report.json").write_text(json.dumps(report, indent=2, default=str), encoding="utf-8")
+        return {k: v["status"] for k, v in report.items()}
     for f in sorted(inp.rglob("*")):
         if f.suffix == ".c":
             try:
@@ -131,9 +140,31 @@ def h_assets(p):
     return out
 
 
+def engine(cfg):
+    """The engine project adapter named by report.game.json 'engine' (unity/unreal/godot), or None."""
+    name = cfg.get("engine")
+    if not name: return None
+    import importlib
+    if name not in ENGINES: raise core.ReportError(f"no engine adapter {name!r} (have: {sorted(ENGINES)})")
+    return importlib.import_module(f".{ENGINES[name]}", __package__)
+
+
+ENGINES = {"unity": "unity", "unreal": "unreal", "godot": "godot"}
+
+
 def game_cfg(p):
     f = p.root / "input" / "report.game.json"
-    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    cfg = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    mod = engine(cfg)
+    if mod and cfg.get("trace"):  # engine probes -> the generated module's Step + Probe_* getters
+        cfg["trace"] = {**cfg["trace"], **mod.trace_spec(cfg)}
+    return cfg
+
+
+def entry_luau(p, cfg):
+    """The transformed entry module: output/luau/Game.luau for engine projects, else the entry file's stem."""
+    stem = "Game" if engine(cfg) else Path(cfg["entry"]).stem
+    return p.root / "output" / "luau" / (stem + ".luau")
 
 
 def lua_literal(v, ind=""):
@@ -182,9 +213,10 @@ def retro_assets(p, spec):
 
 
 def place_tree(p):
-    cfg, luau = game_cfg(p), p.root / "output" / "luau"
-    if not cfg.get("entry"): raise core.ReportError("input/report.game.json with an 'entry' is required to build a place")
-    entry = luau / (Path(cfg["entry"]).stem + ".luau")
+    cfg = game_cfg(p)
+    if not cfg.get("entry") and not engine(cfg):
+        raise core.ReportError("input/report.game.json with an 'entry' (or an 'engine') is required to build a place")
+    entry = entry_luau(p, cfg)
     if not entry.exists(): raise core.ReportError(f"entry not transformed: {entry.name}")
     cfg_out = {k: v for k, v in cfg.items() if k not in ("trace", "oracle_exe", "retro")}  # test-only keys stay out
     if cfg.get("retro"): cfg_out["gfx"] = retro_assets(p, cfg["retro"])
@@ -241,8 +273,16 @@ def luau_trace_harness(trace):
 def reference_trace(p, cfg, trace):
     """The reference side of a comparison: the own EXE (exe-oracle) or the C reference (reference-build).
     Returns (trace_or_None, notes); None means no reference could be executed, never a pipeline failure."""
-    entry = p.root / "input" / cfg["entry"]
     ref = None; notes = []
+    mod = engine(cfg)
+    if mod:  # engine project: its scripts, compiled by the native toolchain against RePort's engine stand-in
+        if "reference-build" not in p.config["manifest"].get("authorized_integrations", []):
+            return None, ["reference not executed: compiling and running the project's scripts needs 'reference-build' in the manifest"]
+        ref = mod.reference_trace(p.root / "input", cfg, trace["inputs"])
+        notes.append(f"reference = the project's own scripts built natively against RePort's {cfg['engine']} stand-in "
+                     f"(report/{ENGINES[cfg['engine']]}.py); checks the transformation, not the real engine's behaviour")
+        return ref, notes
+    entry = p.root / "input" / cfg["entry"]
     cc = core.which("gcc") or core.which("clang")
     oracle = cfg.get("oracle_exe")
     if cfg.get("retro"):  # retro homebrew: the ROM, run headless in the pinned emulator, is the reference
@@ -291,9 +331,8 @@ def reference_trace(p, cfg, trace):
 def h_test(p):
     cfg = game_cfg(p); trace = cfg.get("trace")
     if not trace: return {"verdict": "insufficient-evidence", "blocking": False, "reason": "no trace spec in report.game.json"}
-    entry = p.root / "input" / cfg["entry"]
     ref, notes = reference_trace(p, cfg, trace)
-    port = equivalence.run_luau_trace(p.root / "output" / "luau" / (entry.stem + ".luau"), luau_trace_harness(trace))
+    port = equivalence.run_luau_trace(entry_luau(p, cfg), luau_trace_harness(trace))
     if port is None: notes.append("port not executed: `luau` CLI not on PATH")
     for t in (ref, port):
         if t is not None: t["inputs"] = trace["inputs"]

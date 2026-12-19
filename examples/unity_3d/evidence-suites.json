@@ -1,0 +1,103 @@
+{
+ "engine": "unity",
+ "suites": [
+  {
+   "name": "scripted",
+   "purpose": "report.game.json trace",
+   "from_game_json": true
+  },
+  {
+   "name": "idle",
+   "purpose": "platform sine + ping-pong lift, crate follows its parent",
+   "pattern": [
+    [
+     0,
+     0,
+     0,
+     400
+    ]
+   ]
+  },
+  {
+   "name": "circle-arena",
+   "purpose": "arena radius clamp and velocity reset",
+   "pattern": [
+    [
+     0,
+     1,
+     1,
+     300
+    ],
+    [
+     1,
+     0,
+     1,
+     300
+    ],
+    [
+     1,
+     0,
+     0,
+     200
+    ]
+   ]
+  },
+  {
+   "name": "random",
+   "purpose": "seeded random input",
+   "random": {
+    "seed": 11,
+    "n": 1500,
+    "p": [
+     0.35,
+     0.35,
+     0.4
+    ]
+   }
+  }
+ ],
+ "mutations": [
+  {
+   "name": "acceleration scaled in MoveTowards",
+   "file": "Assets/Scripts/Mover.cs",
+   "find": "accel * Time.deltaTime",
+   "replace": "accel * 1.1f * Time.deltaTime"
+  },
+  {
+   "name": "boost multiplier",
+   "file": "Assets/Scripts/Mover.cs",
+   "find": "speed * 2f",
+   "replace": "speed * 1.5f"
+  },
+  {
+   "name": "no velocity reset at the arena edge",
+   "file": "Assets/Scripts/Mover.cs",
+   "find": "velocity = Vector3.zero;",
+   "replace": ""
+  },
+  {
+   "name": "touch counted every frame",
+   "file": "Assets/Scripts/Mover.cs",
+   "find": "if (isNear && !near)",
+   "replace": "if (isNear)"
+  },
+  {
+   "name": "distance uses the old position twice",
+   "file": "Assets/Scripts/Mover.cs",
+   "find": "distance += Vector3.Distance(p, transform.position);",
+   "replace": "distance += Vector3.Distance(p, p);"
+  },
+  {
+   "name": "oscillator phase",
+   "file": "Assets/Scripts/Oscillator.cs",
+   "find": "t * 2f * Mathf.PI / period",
+   "replace": "t * Mathf.PI / period"
+  },
+  {
+   "name": "ping-pong lift length",
+   "file": "Assets/Scripts/Oscillator.cs",
+   "find": "Mathf.PingPong(t, lift)",
+   "replace": "Mathf.PingPong(t, lift * 2f)"
+  }
+ ]
+}

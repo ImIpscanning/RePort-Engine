@@ -1,0 +1,5 @@
+---
+name: unity-unreal-adapters
+description: RePort Engine — report/unity.py (Unity YAML scenes/prefabs, .meta GUIDs, MonoBehaviour subset through the C# frontend + a UnityEngine stand-in) and report/unreal.py (.uproject/ini, UCLASS macros stripped, C++ gameplay through cppfront, .uasset/.umap not converted). report.game.json `engine` routes `report pipeline` through them. References run against RePort's stand-ins, not the real engines: say so. Docs: docs/adapters/unity.md, unreal.md; prove with scripts/engine_evidence.py and tests/test_engines.py.
+---
+report/unity.py (Unity YAML scenes/prefabs, .meta GUIDs, MonoBehaviour subset through the C# frontend + a UnityEngine stand-in) and report/unreal.py (.uproject/ini, UCLASS macros stripped, C++ gameplay through cppfront, .uasset/.umap not converted). report.game.json `engine` routes `report pipeline` through them. References run against RePort's stand-ins, not the real engines: say so. Docs: docs/adapters/unity.md, unreal.md; prove with scripts/engine_evidence.py and tests/test_engines.py.

@@ -40,9 +40,21 @@ ADAPTERS = [
     *[{"name": f"engine-{e}", "kind": "engine", "recognizes": [m], "compatibility": "recognized", "capabilities": ["detect"],
        "dependencies": [], "tested": "Detector.test_engines_and_limits" if e == "godot" else None,
        "limitations": "scene/asset import not implemented"}
-      for e, m in [("unity", "ProjectSettings/ProjectVersion.txt"), ("unreal", "*.uproject"), ("godot", "project.godot"),
+      for e, m in [("godot", "project.godot"),
                    ("gamemaker", "*.yyp"), ("rpgmaker", "js/rmmz_core.js|js/rpg_core.js"), ("renpy", "game/*.rpy"),
                    ("source", "gameinfo.txt"), ("cryengine", "*.cryproject"), ("love2d", "main.lua")]],
+    {"name": "engine-unity", "kind": "engine", "recognizes": ["ProjectSettings/ProjectVersion.txt"], "compatibility": "partial",
+     "capabilities": ["detect", "unity-yaml", "meta-guids", "prefabs", "uir-scene", "2d-3d-decision", "monobehaviour-subset", "equivalence"],
+     "dependencies": ["dotnet"], "optional": ["luau"],
+     "tested": "tests/test_engines.py; examples/unity_2d/evidence/latest.json; examples/unity_3d/evidence/latest.json",
+     "limitations": "text scenes/prefabs + C# MonoBehaviour subset (docs/adapters/unity.md); the reference uses RePort's UnityEngine "
+                    "stand-in, not Unity; no coroutines/physics/GetComponent/Instantiate; binary assets not converted; Unity Editor not used (BLOCKED)"},
+    {"name": "engine-unreal", "kind": "engine", "recognizes": ["*.uproject"], "compatibility": "partial",
+     "capabilities": ["detect", "uproject", "ini-input", "uclass-strip", "cpp-gameplay", "uasset-detect", "equivalence"],
+     "dependencies": ["clang"], "optional": ["luau"],
+     "tested": "tests/test_engines.py; examples/unreal_project/evidence/latest.json",
+     "limitations": "C++ gameplay classes only via a stub header (docs/adapters/unreal.md); .uasset/.umap and Blueprints are reported "
+                    "not-converted (need the Unreal Editor: BLOCKED); the reference is clang++ against RePort's stub, not Unreal"},
     # ---- binaries / ROMs ----
     {"name": "pe-header", "kind": "binary", "recognizes": [".exe", ".dll"], "compatibility": "recognized",
      "capabilities": ["detect", "architecture"], "dependencies": [], "tested": "Detector.test_binary_headers",

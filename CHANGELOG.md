@@ -29,6 +29,11 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
   make-free `build.py`): original homebrew ported natively and compared with the ROMs in Mesen2 (logic, visual, mutations,
   coverage) by `scripts/gb_evidence.py`, which now handles gb/nes/snes.
 - Pinned tools: .NET SDK 10.0.405, PVSnesLib 4.8.0, Godot 4.8-stable.
+- Unity project adapter (`report/unity.py`: Unity YAML, .meta GUIDs, prefabs, 2D/3D decision, MonoBehaviour subset via the
+  C# frontend) and Unreal project adapter (`report/unreal.py`: .uproject, ini input, UCLASS stripping, C++ gameplay via the
+  C++ frontend; .uasset/.umap reported not-converted). `report pipeline` routes a report.game.json with `"engine"` through
+  them. Hand-written examples `examples/unity_2d`, `unity_3d`, `unreal_project`; `scripts/engine_evidence.py`.
+- `scripts/acceptance.py`: the V5 §26 acceptance matrix built from artifacts on disk.
 ### Fixed
 - SNES header titles kept their NUL padding.
 - `report playtest` lost frames on long traces: Studio's console keeps only recent lines, and missing chunks were packed

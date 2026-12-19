@@ -1,0 +1,133 @@
+{
+ "engine": "unity",
+ "suites": [
+  {
+   "name": "scripted",
+   "purpose": "report.game.json trace: walk, two jumps, all three gems, walk back",
+   "from_game_json": true
+  },
+  {
+   "name": "idle",
+   "purpose": "fall to groundY, gems bobbing, no input",
+   "pattern": [
+    [
+     0,
+     0,
+     0,
+     300
+    ]
+   ]
+  },
+  {
+   "name": "run-right",
+   "purpose": "clamp at halfWidth, GemA and GemC pickups on the ground",
+   "pattern": [
+    [
+     0,
+     1,
+     0,
+     400
+    ]
+   ]
+  },
+  {
+   "name": "jump-spam",
+   "purpose": "jump edge detection (GetButtonDown) while held and repeated",
+   "pattern": [
+    [
+     0,
+     1,
+     1,
+     30
+    ],
+    [
+     0,
+     1,
+     0,
+     3
+    ],
+    [
+     0,
+     1,
+     1,
+     60
+    ],
+    [
+     1,
+     0,
+     0,
+     5
+    ],
+    [
+     1,
+     0,
+     1,
+     200
+    ]
+   ]
+  },
+  {
+   "name": "random",
+   "purpose": "seeded random left/right/action",
+   "random": {
+    "seed": 7,
+    "n": 1500,
+    "p": [
+     0.3,
+     0.45,
+     0.08
+    ]
+   }
+  }
+ ],
+ "mutations": [
+  {
+   "name": "gravity scaled in the integration step",
+   "file": "Assets/Scripts/PlayerController.cs",
+   "find": "velocity.y += gravity * Time.deltaTime;",
+   "replace": "velocity.y += gravity * 0.98f * Time.deltaTime;"
+  },
+  {
+   "name": "Start assumes grounded",
+   "file": "Assets/Scripts/PlayerController.cs",
+   "find": "grounded = transform.position.y <= groundY;",
+   "replace": "grounded = true;"
+  },
+  {
+   "name": "jump on held button (GetButton)",
+   "file": "Assets/Scripts/PlayerController.cs",
+   "find": "Input.GetButtonDown(\"Jump\")",
+   "replace": "Input.GetButton(\"Jump\")"
+  },
+  {
+   "name": "no horizontal clamp",
+   "file": "Assets/Scripts/PlayerController.cs",
+   "find": "p.x = Mathf.Clamp(p.x, -halfWidth, halfWidth);",
+   "replace": ""
+  },
+  {
+   "name": "pickup counter not incremented",
+   "file": "Assets/Scripts/PlayerController.cs",
+   "find": "pickups++;",
+   "replace": ""
+  },
+  {
+   "name": "gem stays active after pickup",
+   "file": "Assets/Scripts/Collectible.cs",
+   "find": "gameObject.SetActive(false);",
+   "replace": "points = 0;"
+  },
+  {
+   "name": "bob frequency",
+   "file": "Assets/Scripts/Collectible.cs",
+   "find": "Mathf.Sin(t * 4f)",
+   "replace": "Mathf.Sin(t * 5f)"
+  },
+  {
+   "name": "pickup radius compare <=",
+   "file": "Assets/Scripts/Collectible.cs",
+   "find": ".magnitude < radius",
+   "replace": ".magnitude <= radius * 1.5f"
+  }
+ ]
+}
