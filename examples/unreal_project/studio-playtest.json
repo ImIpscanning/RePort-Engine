@@ -1,0 +1,22 @@
+{
+ "case": "unreal_project",
+ "date": "2026-12-19",
+ "trace": {
+  "verdict": "demonstrated",
+  "frames_compared": 341,
+  "mismatches": 0,
+  "executed_in": "Roblox Studio, Play mode (server), official MCP",
+  "run_id": "15cf6647d937",
+  "studio_frames": 341,
+  "complete": true,
+  "console_errors": [],
+  "notes": [
+   "reference = the project's own scripts built natively against RePort's unreal stand-in (report/unreal.py); checks the transformation, not the real engine's behaviour"
+  ]
+ },
+ "host_check": "NOT_RUN: no host generated for this case: only the game module was exercised",
+ "status": "NOT_TESTED",
+ "limitations": [
+  "only the game module ran in Studio against the reference trace; the host (rendering/input) was not played"
+ ]
+}

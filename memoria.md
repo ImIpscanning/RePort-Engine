@@ -115,3 +115,8 @@ python scripts/gen_claude_config.py && git diff --exit-code -- .claude
 - Pushed 9f1a3d5 (NES/SNES, C++/C#/JS/TS) and 1463090 (Unity/Unreal adapters, pipeline "engine" routing, scripts/acceptance.py).
 - Acceptance matrix: 9/14 PASS 12/12; unity_2d, unity_3d, unreal_project 11/12 (missing only the Studio run: Studio was closed; run `python -m report playtest output/<case>` with Studio open, then `python scripts/acceptance.py --write`). Godot 2D/3D: agent still running (files untracked: report/gdfront.py, godot.py, examples/godot_*, tests/test_godot.py, scripts/gd_evidence.py, docs).
 - To wire Godot: cli.ENGINES already maps "godot" -> report/godot.py; it must provide build(project, cfg), trace_spec(cfg, inputs), reference_trace(project, cfg, inputs). Add registry row, FRONTENDS '.gd' if a per-file frontend exists, docs, then commit.
+
+## Checkpoint 2026-12-19 c
+- Pushed 6a2fe73: Godot frontend/adapter, Studio traces for all engine cases. Acceptance matrix 14/14 with all 12 artifacts.
+- Hosts not played in Studio for C++/C#/JS/TS/Unity/Unreal/Godot (status NOT_TESTED in studio-playtest.json); Unity/Unreal have no host.
+- Remaining V5: Group 4 checks (Asset Engine/audio/Fidelity v3/Playability), independent audit, CI check, final per-technology table.
