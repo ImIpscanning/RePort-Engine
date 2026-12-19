@@ -1,0 +1,139 @@
+{
+ "case": "cs_game",
+ "lang": "csharp",
+ "date": "2026-12-17",
+ "reference": ".NET 10.0.16 running Game.cs compiled by the SDK's csc (SDK 10.0.405)",
+ "port": "generated Luau under luau CLI",
+ "fields": [
+  "x",
+  "y",
+  "vy",
+  "score",
+  "combo",
+  "lives",
+  "state",
+  "frame",
+  "wave",
+  "gems",
+  "hazards",
+  "ground",
+  "jumps",
+  "dist",
+  "hits",
+  "seed_frac",
+  "hud_len"
+ ],
+ "suites": [
+  {
+   "name": "idle",
+   "purpose": "Ready state: gem bobbing and patrol movement without input",
+   "frames": 300,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "walk-right",
+   "purpose": "walking off ledges, wall stop, first gem pickups and a gem refill",
+   "frames": 400,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "stop-go",
+   "purpose": "start/stop walking, standing jump",
+   "frames": 720,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "jump-spam",
+   "purpose": "ceilings, all states incl. game over and full reset",
+   "frames": 500,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "random-a",
+   "purpose": "waves up to 7, sparks, game overs",
+   "frames": 3000,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "random-b",
+   "purpose": "combo x3",
+   "frames": 3000,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "random-c",
+   "purpose": "lives lost without game over",
+   "frames": 3000,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "long-random",
+   "purpose": "long sequence (several games)",
+   "frames": 20000,
+   "verdict": "demonstrated"
+  }
+ ],
+ "frames_total": 30920,
+ "all_demonstrated": true,
+ "mutations": [
+  {
+   "name": "gravity off by one",
+   "detected": true,
+   "detected_by": "walk-right (incompatible)"
+  },
+  {
+   "name": "tile lookup without the negative guard (C# truncating division)",
+   "detected": true,
+   "detected_by": "jump-spam (incompatible)"
+  },
+  {
+   "name": "uint LCG increment",
+   "detected": true,
+   "detected_by": "walk-right (incompatible)"
+  },
+  {
+   "name": "LCG shift",
+   "detected": true,
+   "detected_by": "walk-right (incompatible)"
+  },
+  {
+   "name": "combo window",
+   "detected": true,
+   "detected_by": "walk-right (incompatible)"
+  },
+  {
+   "name": "spark spawn rate",
+   "detected": true,
+   "detected_by": "walk-right (incompatible)"
+  },
+  {
+   "name": "respawn keeps vertical speed (struct field vs whole struct)",
+   "detected": true,
+   "detected_by": "jump-spam (incompatible)"
+  },
+  {
+   "name": "wave value",
+   "detected": true,
+   "detected_by": "walk-right (incompatible)"
+  },
+  {
+   "name": "combo reset on hurt",
+   "detected": true,
+   "detected_by": "jump-spam (incompatible)"
+  },
+  {
+   "name": "patrol bounce without step back",
+   "detected": true,
+   "detected_by": "random-a (incompatible)"
+  }
+ ],
+ "mutations_detected": "10/10",
+ "coverage": {
+  "tool": "Roslyn statement instrumentation (report/roslyn/CsDump.cs --cover)",
+  "lines_executable": 95,
+  "lines_hit": 95,
+  "percent": 100.0,
+  "missed_lines": []
+ },
+ "diagnostics": []
+}

@@ -1,0 +1,118 @@
+{
+ "screen_every": 37,
+ "screen_lag": 2,
+ "notes": [
+  "Reference = the ROM built from main.c + game.c with GBDK-2020 4.6.0 (-mmos6502:nes), run headless in Mesen2 2.1.1 (NTSC, standard controller on port 1). Column A builds game.c with clang (32-bit int): equal results show the game never relies on SDCC's 16-bit int.",
+  "Visual: Mesen's rendered 256x240 screen vs runtime/2d/TileScreen.composePal fed with the tiles and palettes the NES adapter read from the ROM. The port outputs 2C02 colour INDICES; the check requires one consistent one-to-one index->RGB mapping over all judged screens, so no RGB palette is assumed.",
+  "screen_lag 2 is a measured constant, not a per-screen tolerance: the frame loop pushes step n's state in iteration n+1 and the NMI uploads it one frame later. On the first route, lag 0, 1 and 3 failed on 27-29 of 28 steady screens, lag 2 matched 28/28. Screens taken during a display-off redraw (scene/room change) or before the ROM ran one step per frame for 4 frames are skipped.",
+  "Bugs found in the ROM side by this comparison and fixed in main.c: attributes must be written in the hardware layout (one byte per 32x32), sprites need DEVICE_SPRITE_PX_OFFSET_Y, and the first version ran one game step per TWO frames on the 6502 (HUD digits recomputed every frame) - the Roblox port at 60 steps/s would have played twice as fast as the hardware. Logic comparison alone could not see that; steps-per-frame is now part of the evidence."
+ ],
+ "suites": [
+  {
+   "name": "route",
+   "purpose": "title, stomps in rooms 0-2, 8 coins, room 1->0->1, flag win, restart, 3 enemy deaths, game over, title",
+   "from_game_json": true
+  },
+  {
+   "name": "random-play",
+   "purpose": "held random buttons, rare START",
+   "random": {
+    "seed": 1,
+    "n": 4000,
+    "p": [
+     0.3,
+     0.45,
+     0.25,
+     0.01
+    ],
+    "hold": 12
+   }
+  },
+  {
+   "name": "random-right",
+   "purpose": "mostly right + jumps: reaches later rooms and pits",
+   "random": {
+    "seed": 4,
+    "n": 4000,
+    "p": [
+     0.1,
+     0.7,
+     0.3,
+     0.01
+    ],
+    "hold": 15
+   }
+  },
+  {
+   "name": "random-mash",
+   "purpose": "every button changes every step",
+   "random": {
+    "seed": 2,
+    "n": 3000,
+    "p": [
+     0.5,
+     0.5,
+     0.5,
+     0.2
+    ],
+    "hold": 1
+   }
+  }
+ ],
+ "mutations": [
+  {
+   "name": "gravity 4 -> 5",
+   "find": "    vy += 4;",
+   "replace": "    vy += 5;"
+  },
+  {
+   "name": "coin value 10 -> 11",
+   "find": "got += 1; score += 10;",
+   "replace": "got += 1; score += 11;"
+  },
+  {
+   "name": "enemy speed 10 -> 9",
+   "find": "int nx = ex + edir * 10;",
+   "replace": "int nx = ex + edir * 9;"
+  },
+  {
+   "name": "START edge -> level",
+   "find": "int pressed = start && !start_held;",
+   "replace": "int pressed = start;"
+  },
+  {
+   "name": "pit line 3840 -> 3712",
+   "find": "py > 3840",
+   "replace": "py > 3712"
+  },
+  {
+   "name": "room exit 3968 -> 3948",
+   "find": "    if (px > 3968) {",
+   "replace": "    if (px > 3948) {"
+  },
+  {
+   "name": "palette of block (attribute) wrong",
+   "find": "return room_attr[room * 224 + (by - 1) * 16 + bx];",
+   "replace": "return room_attr[room * 224 + (by - 1) * 16 + bx] % 2;"
+  },
+  {
+   "name": "sprite flip ignored",
+   "find": "int spr_flip(int i) { if (i == 1) return edir < 0; return facing; }",
+   "replace": "int spr_flip(int i) { return 0; }"
+  },
+  {
+   "name": "walk animation frame",
+   "find": "if (vx != 0) return 4 + (frame / 8) % 2;",
+   "replace": "if (vx != 0) return 4 + (frame / 6) % 2;"
+  },
+  {
+   "name": "HUD lives column",
+   "find": "if (x == 10) return digit_at(lives, 10, 1, x);",
+   "replace": "if (x == 11) return digit_at(lives, 11, 1, x);"
+  }
+ ],
+ "coverage": {
+  "driver": "desktop_driver.c",
+  "source": "game.c"
+ }
+}

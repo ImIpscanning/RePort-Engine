@@ -1,0 +1,136 @@
+{
+ "case": "js_game",
+ "lang": "javascript",
+ "date": "2026-12-17",
+ "reference": "node v24.24.0 running game.js",
+ "port": "generated Luau under luau CLI",
+ "fields": [
+  "x",
+  "y",
+  "vy",
+  "score",
+  "best",
+  "lives",
+  "state",
+  "frame",
+  "stars",
+  "drones",
+  "ground",
+  "jumps",
+  "seed",
+  "hud_len"
+ ],
+ "suites": [
+  {
+   "name": "scripted",
+   "purpose": "report.game.json route: start, walk, jumps, platforms",
+   "frames": 442,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "title-idle",
+   "purpose": "TITLE state holds without jump",
+   "frames": 200,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "walk-right",
+   "purpose": "start, walk right off ledges onto lower floors, wall stop",
+   "frames": 601,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "pit-loop",
+   "purpose": "long walks and jump runs across the level (the TITLE->PLAY start path)",
+   "frames": 1301,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "jump-spam",
+   "purpose": "jumps into ceilings and platforms; drone hits (DEAD state, lives 3 -> 1)",
+   "frames": 700,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "random-a",
+   "purpose": "drone stomp and hits, stars with xorshift bonus, GAME OVER -> TITLE",
+   "frames": 4000,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "random-b",
+   "purpose": "broad random play",
+   "frames": 4000,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "random-c",
+   "purpose": "broad random play",
+   "frames": 3000,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "long-random",
+   "purpose": "long sequence",
+   "frames": 20000,
+   "verdict": "demonstrated"
+  }
+ ],
+ "frames_total": 34244,
+ "all_demonstrated": true,
+ "mutations": [
+  {
+   "name": "gravity off by one",
+   "detected": true,
+   "detected_by": "scripted (incompatible)"
+  },
+  {
+   "name": "xorshift shift",
+   "detected": true,
+   "detected_by": "scripted (incompatible)"
+  },
+  {
+   "name": "star bonus modulus",
+   "detected": true,
+   "detected_by": "scripted (incompatible)"
+  },
+  {
+   "name": "stomp window",
+   "detected": true,
+   "detected_by": "random-a (incompatible)"
+  },
+  {
+   "name": "game-over timer",
+   "detected": true,
+   "detected_by": "random-a (incompatible)"
+  },
+  {
+   "name": "collision scan bound",
+   "detected": true,
+   "detected_by": "scripted (incompatible)"
+  },
+  {
+   "name": "HUD padding (string semantics)",
+   "detected": true,
+   "detected_by": "scripted (incompatible)"
+  },
+  {
+   "name": "unsigned shift dropped",
+   "detected": true,
+   "detected_by": "scripted (incompatible)"
+  }
+ ],
+ "mutations_detected": "8/8",
+ "coverage": {
+  "tool": "node V8 block coverage (NODE_V8_COVERAGE)",
+  "lines_executable": 167,
+  "lines_hit": 167,
+  "percent": 100.0,
+  "missed_lines": []
+ },
+ "diagnostics": [],
+ "notes": [
+  "One-line accessor functions (export function f() { return ...; }) count as executed when defined: line coverage cannot see their bodies; star_x/drone_x are exercised only by the Studio host, not by the traces (not run in Studio by this agent).",
+  "Coverage is measured on the reference side (node), not on the generated Luau."
+ ]
+}

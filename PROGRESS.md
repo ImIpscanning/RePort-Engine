@@ -98,3 +98,27 @@ Not verified: Studio, Linux/macOS, CI, Case B ROM.
   on long traces (first seen at 989 frames); fixed, with a test.
 - Not verified: the chat-hiding line added to the host after the Studio check; audio (none in the homebrew).
 
+
+## 2026-12-17/19 — V5 full-completion run (main)
+V5 technology checklist (status = what was executed, not what was generated):
+
+| Technology | Status | Evidence |
+|---|---|---|
+| Game Boy homebrew | VERIFIED (case) | GameBoyAdapter tests rerun; gb_evidence unchanged after the SNES/NES changes |
+| NES homebrew | VERIFIED (case) | examples/nes_homebrew: ROM vs Luau 12 847 steps, 336 screens, 10/10 mutants, Studio 1847 frames + host played |
+| SNES homebrew | VERIFIED (case, weaker visual timing) | examples/snes_homebrew: 10 685 steps, 282 screens (8-step window), 10/11 mutants (1 equivalent), Studio 1685 frames + host played |
+| Lua | VERIFIED (subset) | unchanged from V5 part 1 |
+| Python | VERIFIED (subset) | unchanged from V5 part 1 |
+| C++ | VERIFIED (subset), host UNVERIFIED | cpp_game 23 133 frames vs clang++, Studio 400 frames; 3D C++ example not done |
+| C# | VERIFIED (subset), host UNVERIFIED | cs_game 30 920 frames vs .NET, Studio 400 frames |
+| JavaScript | VERIFIED (subset), host UNVERIFIED | js_game 34 244 frames vs node, Studio 442 frames |
+| TypeScript | VERIFIED (subset), host UNVERIFIED | ts_game 33 256 frames, Studio 752 frames; roblox-ts evaluated (docs/subsets/typescript.md) |
+| Godot (GDScript, 2D/3D) | IN PROGRESS | agent building report/gdfront.py, report/godot.py |
+| Unity (2D/3D) | IN PROGRESS | agent building report/unity.py (C# path + UnityEngine stub shim); Unity Editor not installed: editor-dependent parts BLOCKED |
+| Unreal | IN PROGRESS | agent building report/unreal.py; .uasset/.umap need the editor: BLOCKED/not-converted |
+
+"host UNVERIFIED": host.client.luau (rendering + input) of those examples is generated and type-checked but was not played in Studio.
+
+Fixes this run: SNES header title kept NUL padding; Studio playtest lost frames when the console dropped lines (probe now
+repeats its recorded chunks until the host has every frame); retro hosts overflowed the Studio viewport (now fit with an
+aspect constraint); Blender decoder crash on non-UTF output; WLA .obj build leftovers were scanned as models.

@@ -17,7 +17,20 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - `examples/gb_homebrew` "Lantern Hop": original Game Boy homebrew built with GBDK-2020, ported natively (logic, graphics,
   host), with logic, visual, mutation and coverage evidence (`scripts/gb_evidence.py`) and a Studio playtest.
 - Pinned tools: TypeScript 5.9.3 (npm), GBDK-2020 4.6.0, Mesen2 2.1.1 (comparison only).
+- C++ frontend (`report/cppfront.py`, clang JSON AST), C# frontend (`report/csfront.py`, Roslyn syntax dump built with the
+  .NET SDK), JavaScript and TypeScript frontends (`report/jsfront.py` + `report/js_ast.js`); all lower to UIR dyn-1 and are
+  registered in `report/frontends.py`. Original examples `examples/cpp_game`, `cs_game`, `js_game`, `ts_game` with evidence
+  scripts (`scripts/cpp_evidence.py`, `cs_evidence.py`, `js_evidence.py`) and subsets in `docs/subsets/` (TypeScript page
+  includes the roblox-ts evaluation).
+- NES adapter (iNES header, GBDK NES symbols, CHR tiles, palettes, attributes) and SNES adapter (LoROM header, WLA .sym,
+  4bpp tiles, CGRAM, tilemaps) in `report/retro.py`; `TileScreen.composePal` (NES attribute palettes) and
+  `TileScreen.composeLayers` (SNES BG layers + CGRAM indices).
+- `examples/nes_homebrew` "Ember Run" (GBDK-2020 mos6502:nes) and `examples/snes_homebrew` "Orb Warden" (PVSnesLib,
+  make-free `build.py`): original homebrew ported natively and compared with the ROMs in Mesen2 (logic, visual, mutations,
+  coverage) by `scripts/gb_evidence.py`, which now handles gb/nes/snes.
+- Pinned tools: .NET SDK 10.0.405, PVSnesLib 4.8.0, Godot 4.8-stable.
 ### Fixed
+- SNES header titles kept their NUL padding.
 - `report playtest` lost frames on long traces: Studio's console keeps only recent lines, and missing chunks were packed
   together so later frames were misaligned. Frames now accumulate across polls, the probe paces its output, and a gap
   makes the run insufficient evidence instead of being compacted.

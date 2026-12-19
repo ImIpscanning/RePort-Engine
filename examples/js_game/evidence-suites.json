@@ -1,0 +1,222 @@
+{
+ "lang": "javascript",
+ "source": "game.js",
+ "step": "step",
+ "accessors": {
+  "x": "get_x",
+  "y": "get_y",
+  "vy": "get_vy",
+  "score": "get_score",
+  "best": "get_best",
+  "lives": "get_lives",
+  "state": "get_state",
+  "frame": "get_frame",
+  "stars": "get_stars",
+  "drones": "get_drones",
+  "ground": "get_ground",
+  "jumps": "get_jumps",
+  "seed": "get_seed",
+  "hud_len": "get_hud_len"
+ },
+ "suites": [
+  {
+   "name": "scripted",
+   "purpose": "report.game.json route: start, walk, jumps, platforms",
+   "from_game_json": true
+  },
+  {
+   "name": "title-idle",
+   "purpose": "TITLE state holds without jump",
+   "pattern": [
+    [
+     0,
+     1,
+     0,
+     200
+    ]
+   ]
+  },
+  {
+   "name": "walk-right",
+   "purpose": "start, walk right off ledges onto lower floors, wall stop",
+   "pattern": [
+    [
+     0,
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     1,
+     0,
+     600
+    ]
+   ]
+  },
+  {
+   "name": "pit-loop",
+   "purpose": "long walks and jump runs across the level (the TITLE->PLAY start path)",
+   "pattern": [
+    [
+     0,
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     1,
+     0,
+     200
+    ],
+    [
+     0,
+     1,
+     1,
+     200
+    ],
+    [
+     0,
+     1,
+     0,
+     300
+    ],
+    [
+     0,
+     0,
+     1,
+     200
+    ],
+    [
+     0,
+     1,
+     0,
+     400
+    ]
+   ]
+  },
+  {
+   "name": "jump-spam",
+   "purpose": "jumps into ceilings and platforms; drone hits (DEAD state, lives 3 -> 1)",
+   "pattern": [
+    [
+     0,
+     1,
+     1,
+     300
+    ],
+    [
+     1,
+     0,
+     1,
+     300
+    ],
+    [
+     0,
+     0,
+     1,
+     100
+    ]
+   ]
+  },
+  {
+   "name": "random-a",
+   "purpose": "drone stomp and hits, stars with xorshift bonus, GAME OVER -> TITLE",
+   "random": {
+    "seed": 358,
+    "n": 4000,
+    "p": [
+     0.39,
+     0.44,
+     0.27
+    ]
+   }
+  },
+  {
+   "name": "random-b",
+   "purpose": "broad random play",
+   "random": {
+    "seed": 228,
+    "n": 4000,
+    "p": [
+     0.46,
+     0.72,
+     0.17
+    ]
+   }
+  },
+  {
+   "name": "random-c",
+   "purpose": "broad random play",
+   "random": {
+    "seed": 7,
+    "n": 3000,
+    "p": [
+     0.3,
+     0.55,
+     0.25
+    ]
+   }
+  },
+  {
+   "name": "long-random",
+   "purpose": "long sequence",
+   "random": {
+    "seed": 20261217,
+    "n": 20000,
+    "p": [
+     0.35,
+     0.6,
+     0.3
+    ]
+   }
+  }
+ ],
+ "mutations": [
+  {
+   "name": "gravity off by one",
+   "find": "GRAVITY = 6",
+   "replace": "GRAVITY = 7"
+  },
+  {
+   "name": "xorshift shift",
+   "find": "s ^= s << 13",
+   "replace": "s ^= s << 12"
+  },
+  {
+   "name": "star bonus modulus",
+   "find": "this.rand() % 7",
+   "replace": "this.rand() % 6"
+  },
+  {
+   "name": "stomp window",
+   "find": "p.y + p.h - d.y < 48",
+   "replace": "p.y + p.h - d.y < 40"
+  },
+  {
+   "name": "game-over timer",
+   "find": "++this.timer > 90",
+   "replace": "++this.timer > 80"
+  },
+  {
+   "name": "collision scan bound",
+   "find": "ty <= Math.floor((b.y + b.h - 1) / TILE)",
+   "replace": "ty < Math.floor((b.y + b.h - 1) / TILE)"
+  },
+  {
+   "name": "HUD padding (string semantics)",
+   "find": "padStart(5, \"0\")",
+   "replace": "padStart(4, \"0\")"
+  },
+  {
+   "name": "unsigned shift dropped",
+   "find": "s ^= s >>> 17",
+   "replace": "s ^= s >> 17"
+  }
+ ],
+ "notes": [
+  "One-line accessor functions (export function f() { return ...; }) count as executed when defined: line coverage cannot see their bodies; star_x/drone_x are exercised only by the Studio host, not by the traces (not run in Studio by this agent).",
+  "Coverage is measured on the reference side (node), not on the generated Luau."
+ ]
+}

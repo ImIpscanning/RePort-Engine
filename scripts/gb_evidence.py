@@ -1,4 +1,4 @@
-"""Bounded evidence for a Game Boy homebrew case: every suite runs on the REAL ROM (headless Mesen2, the reference) and
+"""Bounded evidence for a retro homebrew case (Game Boy or NES; the adapter is chosen by report.game.json retro.platform): every suite runs on the REAL ROM (headless Mesen2, the reference) and
 is compared step by step with (A) game.c built by clang (32-bit int, desktop) and (B) the generated Luau port. Separate
 dimensions: logic (fields), visual (Mesen's rendered screen vs the Luau TileScreen compositor fed with tiles read from the
 ROM), mutations of the port, and line/branch coverage of game.c.
@@ -34,54 +34,116 @@ def suite_inputs(s, scripted):
 KEYS = {"n": [0, 0, 0, 0], "l": [1, 0, 0, 0], "r": [0, 1, 0, 0], "j": [0, 0, 1, 0], "s": [0, 0, 0, 1], "lj": [1, 0, 1, 0], "rj": [0, 1, 1, 0]}
 
 
-def expand(route):
+# SNES rows: left right up down a start
+KEYS6 = {"n": [0, 0, 0, 0, 0, 0], "l": [1, 0, 0, 0, 0, 0], "r": [0, 1, 0, 0, 0, 0], "u": [0, 0, 1, 0, 0, 0], "d": [0, 0, 0, 1, 0, 0],
+         "a": [0, 0, 0, 0, 1, 0], "s": [0, 0, 0, 0, 0, 1], "ul": [1, 0, 1, 0, 0, 0], "ur": [0, 1, 1, 0, 0, 0],
+         "dl": [1, 0, 0, 1, 0, 0], "dr": [0, 1, 0, 1, 0, 0]}
+
+
+def expand(route, keys=None):
+    keys = keys or (KEYS6 if "u:" in route or "d:" in route or "a:" in route else KEYS)
     out = []
     for tok in route.split():
-        k, n = tok.split(":"); out += [KEYS[k]] * int(n)
+        k, n = tok.split(":"); out += [keys[k]] * int(n)
     return out
 
 
-def luau_screens(module, tiles, inputs, want, work):
-    """Runs the Luau port and composes the screen with runtime TileScreen at the wanted step numbers (1-based)."""
+def luau_screens(module, gfx, inputs, want, work, platform="gb"):
+    """Runs the Luau port and composes the screen with runtime TileScreen at the wanted step numbers (1-based).
+    GB: shade indices (compose); NES: 2C02 colour indices (composePal with the palettes read from the ROM)."""
     rows = ",".join("{" + ",".join(map(str, i)) + "}" for i in inputs)
-    tl = ",".join("{" + ",".join(map(str, t)) + "}" for t in tiles)
+    tl = ",".join("{" + ",".join(map(str, t)) + "}" for t in gfx["tiles"])
+    w, h = retro.PROFILES[platform]["resolution"]
+    if platform == "nes":
+        pals = gfx["palettes"]
+        draw = ("\t\t\t\ttable.insert(spr, {x = Game.spr_x(k), y = Game.spr_y(k), tile = Game.spr_tile(k), index = k, "
+                "pal = Game.spr_pal(k), flip = Game.spr_flip(k) ~= 0})\n\t\t\tend\n\t\tend\n"
+                f"\t\tTileScreen.composePal(buf, {w}, {h}, TILES, Game.bg_at, Game.pal_at, {{{','.join(map(str, pals['bg']))}}}, spr, "
+                f"{{{','.join(map(str, pals['sprites']))}}})\n")
+    elif platform == "snes":
+        draw = ("\t\t\t\ttable.insert(spr, {x = Game.spr_x(k), y = Game.spr_y(k), tile = Game.spr_tile(k), index = k, "
+                "pal = Game.spr_pal(k), flip = Game.spr_flip(k) ~= 0})\n\t\t\tend\n\t\tend\n"
+                f"\t\tTileScreen.composeLayers(buf, {w}, {h}, TILES, {{{{at = Game.bg2_xy, pal = function() return 1 end}}, "
+                "{at = Game.bg1_xy, pal = Game.bg1_pal}}, spr)\n")
+    else:
+        draw = ("\t\t\t\ttable.insert(spr, {x = Game.spr_x(k), y = Game.spr_y(k), tile = Game.spr_tile(k), index = k})\n"
+                f"\t\t\tend\n\t\tend\n\t\tTileScreen.compose(buf, {w}, {h}, TILES, Game.bg_at, spr)\n")
     harness = (f"local TileScreen = (function()\n{RUNTIME.read_text(encoding='utf-8')}\nend)()\n"
                f"local TILES = {{{tl}}}\nlocal WANT = {{{','.join(f'[{n}]=true' for n in sorted(want))}}}\n"
-               "local buf, out = buffer.create(160 * 144), {}\n"
-               f"for s, i in {{{rows}}} do\n\tGame.step(i[1], i[2], i[3], i[4])\n\tif WANT[s] then\n"
-               "\t\tlocal spr = {}\n\t\tfor k = 0, 1 do\n\t\t\tif Game.spr_on(k) ~= 0 then\n"
-               "\t\t\t\ttable.insert(spr, {x = Game.spr_x(k), y = Game.spr_y(k), tile = Game.spr_tile(k), index = k})\n"
-               "\t\t\tend\n\t\tend\n\t\tTileScreen.compose(buf, 160, 144, TILES, Game.bg_at, spr)\n"
-               "\t\tlocal px = string.gsub(buffer.tostring(buf), '.', function(c) return string.char(48 + string.byte(c)) end)\n"
+               f"local buf, out = buffer.create({w} * {h}), {{}}\n"
+               f"for s, i in {{{rows}}} do\n\tGame.step(table.unpack(i))\n\tif WANT[s] then\n"
+               f"\t\tlocal spr = {{}}\n\t\tfor k = 0, {2 if platform == 'snes' else 1} do\n\t\t\tif Game.spr_on(k) ~= 0 then\n" + draw +
+               "\t\tlocal px = string.gsub(buffer.tostring(buf), '.', function(c) return string.format('%02x', string.byte(c)) end)\n"
                "\t\ttable.insert(out, string.format('\"%d\":\"%s\"', s, px))\n\tend\nend\n"
                "print('{\"frames\":[{}],\"screens\":{' .. table.concat(out, ',') .. '}}')\n")
-    return equivalence.run_luau_trace(module, harness, timeout=900)["screens"]
+    return {k: bytes.fromhex(v) for k, v in equivalence.run_luau_trace(module, harness, timeout=900)["screens"].items()}
 
 
-def visual(ref_screens, module, tiles, inputs, work):
-    """Compares Mesen's rendered screens with the Luau composition. A screen is only judged when the port's picture was
-    identical for the 4 steps before it (the ROM shows a step's picture 0-2 frames late: VRAM push + OAM DMA)."""
-    want = {n - k for s in ref_screens for k in range(4) for n in [s["steps"]] if n - k >= 1}
-    lua = luau_screens(module, tiles, inputs, want, work)
+def visual(ref_screens, module, gfx, inputs, work, platform="gb", lag=None):
+    """Compares Mesen's rendered screens with the Luau composition.
+    lag None (GB): a screen is only judged when the port's picture was identical for the 4 steps before it (the ROM shows
+    a step's picture 0-2 frames late: VRAM push + OAM DMA).
+    lag "window:W" (SNES): Mesen's SNES screen buffer is not frame-synchronized with the script callback (measured
+    offsets 0-6 steps), so the picture must equal the port's picture at one of steps n-W..n exactly (weaker than a
+    fixed lag; every pixel and the global colour mapping must still agree).
+    lag k (NES): the ROM shows step n-k's state; a screen is judged when the ROM ran exactly one step per frame over the
+    last 4 frames ('steady', i.e. not inside a display-off redraw) and must equal the port's picture of step n-k.
+    GB: Mesen colours are ranked by luminance (lightest = shade 0). NES: the port's colour INDICES must map to Mesen's RGB
+    one-to-one across every judged screen (no RGB palette is assumed); a second index for one RGB, or one index shown
+    as two RGB values, is a mismatch. SNES: the same, keyed by the BGR555 word in the ROM's CGRAM at the port's index."""
+    ks = range(4) if lag is None else range(int(lag.split(":")[1]) + 1) if isinstance(lag, str) else [lag]
+    want = {n - k for s in ref_screens for k in ks for n in [s["steps"]] if n - k >= 1}
+    lua = luau_screens(module, gfx, inputs, want, work, platform)
     colors = {}
     for s in ref_screens:
         for i, c in s["colors"].items(): colors[c] = None
     lum = sorted(colors, key=lambda c: -(((c >> 16) & 255) * 299 + ((c >> 8) & 255) * 587 + (c & 255) * 114))
     shade = {c: i for i, c in enumerate(lum)}  # lightest = shade 0 (BGP 0xE4 maps index n to shade n)
+    idx_rgb, rgb_idx = {}, {}  # NES/SNES: the bijection seen so far
+    cgram = gfx.get("cgram_words", [])
     judged, skipped, bad = 0, 0, []
     for s in ref_screens:
         n = s["steps"]
-        pics = [lua.get(str(n - k)) for k in range(4)]
-        if n < 4 or None in pics or len(set(pics)) != 1:
-            skipped += 1; continue
-        idmap = {int(i): str(shade[c]) for i, c in s["colors"].items()}
-        mesen = "".join(idmap[ord(ch) - 48] for ch in s["px"])
-        diff = sum(1 for a, b in zip(mesen, pics[0]) if a != b)
+        if isinstance(lag, str):  # "window:W": the picture must equal the port's picture at one of steps n-W..n
+            pics = [p for k in range(int(lag.split(":")[1]) + 1) if (p := lua.get(str(n - k))) is not None]
+            if not pics or not s.get("steady"):  # not during a map rebuild (lag frames)
+                skipped += 1; continue
+        elif lag is not None:
+            pics = [lua.get(str(n - lag))]
+            if not s.get("steady") or n - lag < 1 or pics[0] is None:
+                skipped += 1; continue
+        else:
+            pics = [lua.get(str(n - k)) for k in range(4)]
+            if n < 4 or None in pics or len(set(pics)) != 1:
+                skipped += 1; continue
         judged += 1
+        if platform in ("nes", "snes"):
+            rgb = {int(i): c for i, c in s["colors"].items()}
+            diff = 0
+            px = s["px"]
+            if platform == "snes":
+                # Mesen's SNES frame is 256x239: BG line y is at row y + 6 and line 0 is never displayed (the PPU shows
+                # lines 1-224), so compare port lines 1-223 with Mesen rows 7-229.
+                px = px[7 * 256:230 * 256]
+            best = None
+            for cand in pics:  # several candidates only in window mode; the first exact match wins
+                pic = cand[256:224 * 256] if platform == "snes" else cand
+                m1, m2, d = dict(idx_rgb), dict(rgb_idx), 0
+                for a, b in zip(px, pic):
+                    c, k = rgb[ord(a) - 48], b
+                    if platform == "snes": k = cgram[k]  # CGRAM index -> its BGR555 word (equal words show the same colour)
+                    if m1.setdefault(k, c) != c or m2.setdefault(c, k) != k: d += 1
+                if best is None or d < best[0]: best = (d, m1, m2)
+                if d == 0: break
+            diff, idx_rgb, rgb_idx = best
+        else:
+            idmap = {int(i): shade[c] for i, c in s["colors"].items()}
+            mesen = bytes(idmap[ord(ch) - 48] for ch in s["px"])
+            diff = sum(1 for a, b in zip(mesen, pics[0]) if a != b)
         if diff: bad.append({"steps": n, "pixels_different": diff})
     verdict = "insufficient-evidence" if not judged else ("demonstrated" if not bad else "incompatible")
-    return {"verdict": verdict, "screens_judged": judged, "screens_skipped_unstable": skipped, "mismatching_screens": bad,
-            "distinct_colours_seen": len(lum)}
+    return {"verdict": verdict, "screens_judged": judged, "screens_skipped_unstable": skipped, "mismatching_screens": bad[:20],
+            "mismatching_screen_count": len(bad), "distinct_colours_seen": len(lum)}
 
 
 def main(argv=None):
@@ -97,7 +159,8 @@ def main(argv=None):
     rom, noi = case / spec["rom"], case / spec["symbols"]
     if not rom.exists(): sys.exit(f"ROM not built: {rom} (see the case README)")
     syms, data = retro.read_symbols(noi), rom.read_bytes()
-    tiles = retro.gb_extract(data, syms, spec["extract"])["tiles"]
+    plat = spec["platform"]
+    tiles = retro.ADAPTERS[plat]["extract"](data, syms, spec["extract"])
     src = (case / game["entry"]).read_text(encoding="utf-8")
     fields, step = game["trace"]["fields"], game["trace"].get("step", "step")
     cc = core.which("clang") or core.which("gcc")
@@ -113,7 +176,7 @@ def main(argv=None):
             ins = suite_inputs(s, game["trace"]["inputs"]); inputs_all.append(ins)
             trace = {"inputs": ins, "fields": fields, "step": step}
             ref = retro.mesen_trace(rom, syms, {"inputs": ins, "counter": spec["counter"]}, spec["fields"], work / "m",
-                                    screen_every=ev.get("screen_every", 37))
+                                    screen_every=ev.get("screen_every", 37), platform=plat)
             screens = ref.pop("screens"); ref["inputs"] = ins
             row = {"name": s["name"], "purpose": s.get("purpose", ""), "steps": len(ins)}
             if cc:
@@ -123,7 +186,7 @@ def main(argv=None):
                 row["A_clang_c_vs_rom"] = {"verdict": "insufficient-evidence", "reason": "no C compiler"}
             port = equivalence.run_luau_trace(work / "port.luau", cli.luau_trace_harness(trace), timeout=900); port["inputs"] = ins
             r = equivalence.compare(ref, port, {}); row["B_luau_vs_rom"] = {k: r.get(k) for k in ("verdict", "mismatches", "first_mismatch")}
-            row["visual_luau_vs_rom_screen"] = visual(screens, work / "port.luau", tiles, ins, work)
+            row["visual_luau_vs_rom_screen"] = visual(screens, work / "port.luau", tiles, ins, work, plat, ev.get("screen_lag"))
             out["suites"].append(row)
             v = row["visual_luau_vs_rom_screen"]
             print(f"{s['name']:<18} {len(ins):>6} steps  A={row['A_clang_c_vs_rom']['verdict']:<14} B={row['B_luau_vs_rom']['verdict']:<14} "
@@ -137,14 +200,14 @@ def main(argv=None):
             for s, ins in zip(ev["suites"], inputs_all):
                 if s["name"] not in refs:
                     ref = retro.mesen_trace(rom, syms, {"inputs": ins, "counter": spec["counter"]}, spec["fields"], work / "m",
-                                            screen_every=ev.get("screen_every", 37))
+                                            screen_every=ev.get("screen_every", 37), platform=plat)
                     refs[s["name"]] = ref
                 ref = dict(refs[s["name"]], inputs=ins); screens = ref.pop("screens")
                 port = equivalence.run_luau_trace(work / "mut.luau", cli.luau_trace_harness({"inputs": ins, "fields": fields, "step": step}), timeout=900)
                 port["inputs"] = ins
                 if equivalence.compare(ref, port, {})["verdict"] != "demonstrated":
                     row.update(detected=True, detected_by=s["name"], dimension="logic"); break
-                if visual(screens, work / "mut.luau", tiles, ins, work)["verdict"] == "incompatible":
+                if visual(screens, work / "mut.luau", tiles, ins, work, plat, ev.get("screen_lag"))["verdict"] == "incompatible":
                     row.update(detected=True, detected_by=s["name"], dimension="visual"); break
             out["mutations"].append(row)
             print(f"mutation {mu['name']:<34} " + (f"detected by {row['detected_by']} ({row['dimension']})" if row["detected"]

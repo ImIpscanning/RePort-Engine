@@ -142,6 +142,152 @@ LCC = core.which("lcc")
 
 
 @unittest.skipUnless(LCC, "needs GBDK-2020 (report setup gbdk)")
+class _RetroCase:
+    """Shared checks for the NES/SNES homebrew adapters: ROM built here from the example (never committed), its data read
+    back through the adapter, the Luau port equal to the clang build and to the ROM in Mesen2 on the example's route."""
+    CASE = None
+
+    def load(self, rom_path, sym_path):
+        from report import retro
+        self.retro, self.rom_path = retro, rom_path
+        self.game = json.loads((self.CASE / "report.game.json").read_text(encoding="utf-8"))
+        self.rom, self.syms = rom_path.read_bytes(), retro.read_symbols(sym_path)
+        self.spec = self.game["retro"]
+
+    def port(self, w):
+        tr = self.game["trace"]
+        (w / "g.luau").write_text(compiler.c_to_luau((self.CASE / "game.c").read_text(encoding="utf-8"))[0], encoding="utf-8")
+        port = equivalence.run_luau_trace(w / "g.luau", cli.luau_trace_harness(tr), timeout=600); port["inputs"] = tr["inputs"]
+        return port
+
+    def check_c_build(self):
+        tr = self.game["trace"]
+        with tempfile.TemporaryDirectory() as t:
+            w = Path(t)
+            sys.path.insert(0, str(ROOT / "scripts"))
+            from case_evidence import c_trace
+            ref = c_trace((self.CASE / "game.c").read_text(encoding="utf-8"), tr, CC, w); ref["inputs"] = tr["inputs"]
+            port = self.port(w)
+        r = equivalence.compare(ref, port, {})
+        self.assertEqual(r["verdict"], "demonstrated", r.get("first_mismatch"))
+        return port
+
+    def check_mesen(self):
+        tr, spec = self.game["trace"], self.spec
+        with tempfile.TemporaryDirectory() as t:
+            w = Path(t)
+            ref = self.retro.mesen_trace(self.rom_path, self.syms, {"inputs": tr["inputs"], "counter": spec["counter"]},
+                                         spec["fields"], w, platform=spec["platform"])
+            ref.pop("screens"); ref["inputs"] = tr["inputs"]
+            port = self.port(w)
+        r = equivalence.compare(ref, port, {})
+        self.assertEqual(r["verdict"], "demonstrated", r.get("first_mismatch"))
+
+
+def _load(path):  # the examples' art.py/build.py share names: load each by path, never through sys.path
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(f"{path.parent.name}_{path.stem}", path)
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+    return mod
+
+
+NES = ROOT / "examples" / "nes_homebrew"
+SNES = ROOT / "examples" / "snes_homebrew"
+
+
+@unittest.skipUnless(LCC, "needs GBDK-2020 lcc (report setup gbdk)")
+class NesAdapter(_RetroCase, unittest.TestCase):
+    """V5 §12: NES homebrew (GBDK-2020 mos6502:nes) -> iNES header, CHR tiles, palettes, rooms, attributes, port."""
+    CASE = NES
+
+    @classmethod
+    def setUpClass(cls):
+        cls._tmp = tempfile.TemporaryDirectory()
+        out = Path(cls._tmp.name)
+        r = subprocess.run([LCC, "-mmos6502:nes", "-Wl-j", "-o", str(out / "ember.nes"), "main.c"], cwd=NES,
+                           capture_output=True, text=True, timeout=600)
+        assert r.returncode == 0, r.stderr[-800:]
+        cls.paths = (out / "ember.nes", out / "ember.noi")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._tmp.cleanup()
+
+    def setUp(self):
+        self.load(*self.paths)
+
+    def test_header_and_extraction(self):
+        h = self.retro.nes_header(self.rom)
+        self.assertEqual((h["mapper"], h["prg_kb"]), (30, 32))
+        self.assertIsNone(self.retro.nes_header(b"\0" * 64))
+        gfx = self.retro.nes_extract(self.rom, self.syms, self.spec["extract"])
+        art = _load(NES / "art.py")  # the example's own tile source
+        self.assertEqual(gfx["tiles"], [[0 if c == "." else int(c) for c in t.replace(" ", "")] for t in art.all_tiles()])
+        src = (NES / "game.c").read_text(encoding="utf-8")
+        table = src[src.index("rooms[") :]
+        table = table[table.index("{") + 1:table.index("};")]
+        self.assertEqual(gfx["maps"]["rooms"], [int(v) for v in table.replace("\n", "").split(",")])
+        self.assertEqual(len(gfx["palette"]), 64)
+        doc = self.retro.scene_uir("nes", h, gfx, self.spec["extract"], "0" * 64)
+        self.assertEqual(uir.validate(doc), [])
+
+    @unittest.skipUnless(LUAU and CC, "needs luau and a C compiler")
+    def test_port_matches_c_build_on_route(self):
+        frames = self.check_c_build()["frames"]
+        # the route visits all 3 rooms, wins and loses: every scene (title, play, win, game over) is reached
+        self.assertEqual((sorted({f["room"] for f in frames}), sorted({f["scene"] for f in frames})), ([0, 1, 2], [0, 1, 2, 3]))
+        self.assertEqual(max(f["score"] for f in frames), 480)
+
+    @unittest.skipUnless(LUAU and core.which("Mesen"), "needs luau and Mesen2 (report setup mesen; Windows)")
+    def test_port_matches_rom_in_mesen(self):
+        self.check_mesen()
+
+
+@unittest.skipUnless((core.TOOLS_ROOT / "pvsneslib" / "pvsneslib" / "devkitsnes" / "bin" / "816-tcc.exe").exists(),
+                     "needs PVSnesLib (report setup pvsneslib)")
+class SnesAdapter(_RetroCase, unittest.TestCase):
+    """V5 §12: SNES homebrew (PVSnesLib, LoROM) -> header, 4bpp tiles, CGRAM, arena map, 3-sprite port."""
+    CASE = SNES
+
+    @classmethod
+    def setUpClass(cls):
+        cls._tmp = tempfile.TemporaryDirectory()
+        rom = _load(SNES / "build.py").build(SNES, "orbwarden", "ORB WARDEN", out=Path(cls._tmp.name) / "b")
+        cls.paths = (rom, rom.with_suffix(".sym"))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._tmp.cleanup()
+
+    def setUp(self):
+        self.load(*self.paths)
+
+    def test_header_and_extraction(self):
+        h = self.retro.snes_header(self.rom)
+        self.assertEqual(h["title"].strip(), "ORB WARDEN")
+        gfx = self.retro.snes_extract(self.rom, self.syms, self.spec["extract"])
+        art = _load(SNES / "art.py")
+        self.assertEqual(gfx["tiles"], art.all_tiles())
+        self.assertEqual((len(gfx["palette"]), len(gfx["cgram_words"])), (256, 256))
+        self.assertEqual(gfx["cgram_words"], art.cgram())  # the CGRAM in the ROM is the example's palette source
+        self.assertEqual(gfx["palette"][1], [7 << 3 | 7 >> 2, 11 << 3 | 11 >> 2, 21 << 3 | 21 >> 2])  # rgb(60, 90, 170)
+        src = (SNES / "game.c").read_text(encoding="utf-8")
+        table = src[src.index("arena[832] = {") + 14:src.index("};", src.index("arena[832]"))]
+        self.assertEqual(gfx["maps"]["arena"], [int(v) for v in table.replace("\n", "").split(",")])
+        doc = self.retro.scene_uir("snes", h, gfx, self.spec["extract"], "0" * 64)
+        self.assertEqual(uir.validate(doc), [])
+
+    @unittest.skipUnless(LUAU and CC, "needs luau and a C compiler")
+    def test_port_matches_c_build_on_route(self):
+        frames = self.check_c_build()["frames"]
+        self.assertEqual(max(f["score"] for f in frames), 450)  # all six orbs and the clear bonus
+        self.assertEqual(min(f["lives"] for f in frames), 0)    # HARD mode game over
+
+    @unittest.skipUnless(LUAU and core.which("Mesen"), "needs luau and Mesen2 (report setup mesen; Windows)")
+    def test_port_matches_rom_in_mesen(self):
+        self.check_mesen()
+
+
 class GameBoyAdapter(unittest.TestCase):
     """V5 §12/§14: the GB adapter on the homebrew ROM, built here from examples/gb_homebrew with GBDK-2020
     (ROMs are never committed: scripts/prepublish_audit.py refuses them)."""
@@ -181,7 +327,7 @@ class GameBoyAdapter(unittest.TestCase):
         src = (GB / "game.c").read_text(encoding="utf-8")
         table = src[src.index("level0[360] = {") + 15:src.index("};", src.index("level0[360]"))]
         self.assertEqual(gfx["maps"]["level0"], [int(v) for v in table.replace("\n", "").split(",")])
-        doc = self.retro.gb_uir(self.retro.gb_header(self.rom), gfx, spec, "0" * 64)
+        doc = self.retro.scene_uir("gb", self.retro.gb_header(self.rom), gfx, spec, "0" * 64)
         self.assertEqual(uir.validate(doc), [])
         with self.assertRaises(core.ReportError):  # banked ROM data is refused, not misread
             self.retro.rom_bytes(self.rom, {"_x": 0x7FF0}, "_x", 0x20)

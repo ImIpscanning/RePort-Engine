@@ -26,7 +26,14 @@ gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = true
 local screen = Instance.new("ImageLabel")
 screen.Name = "Framebuffer"
-screen.Size = UDim2.fromOffset(W * SCALE, H * SCALE)
+-- fit the viewport (keeping the aspect ratio), never larger than the configured integer scale
+screen.Size = UDim2.fromScale(1, 1)
+local aspect = Instance.new("UIAspectRatioConstraint")
+aspect.AspectRatio = W / H
+aspect.Parent = screen
+local cap = Instance.new("UISizeConstraint")
+cap.MaxSize = Vector2.new(W * SCALE, H * SCALE)
+cap.Parent = screen
 screen.AnchorPoint = Vector2.new(0.5, 0.5)
 screen.Position = UDim2.fromScale(0.5, 0.5)
 screen.BackgroundColor3 = Color3.new(0, 0, 0)

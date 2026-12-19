@@ -1,0 +1,18 @@
+{
+ "case": "cs_game",
+ "date": "2026-12-17",
+ "trace": {
+  "verdict": "demonstrated",
+  "frames_compared": 400,
+  "mismatches": 0,
+  "executed_in": "Roblox Studio, Play mode (server), official MCP",
+  "run_id": "8d0ed3e78662",
+  "studio_frames": 400,
+  "complete": true,
+  "console_errors": [],
+  "notes": [
+   "reference = .NET 10.0.16 (csc from SDK 10.0.405) running Game.cs"
+  ]
+ },
+ "host_check": "NOT_RUN: only the generated Game module was exercised in Studio (trace probe). The host script (host.client.luau: rendering and keyboard input) has not been played in Studio; it is generated, not validated."
+}

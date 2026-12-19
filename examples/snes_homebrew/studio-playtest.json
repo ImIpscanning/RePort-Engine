@@ -1,0 +1,22 @@
+{
+ "case": "snes_homebrew",
+ "date": "2026-12-17",
+ "trace": {
+  "verdict": "demonstrated",
+  "frames_compared": 1685,
+  "mismatches": 0,
+  "executed_in": "Roblox Studio, Play mode (server), official MCP",
+  "run_id": "75bf5549ca88",
+  "studio_frames": 1685,
+  "complete": true,
+  "console_errors": [],
+  "notes": [
+   "reference = homebrew ROM orbwarden.sfc sha256 d185fd6c43e54198 run headless in Mesen2 (pinned in tools.lock.json; comparison only, the port does not use it)"
+  ]
+ },
+ "host_check": {
+  "how": "Generated Game.rbxl opened in Studio via the official MCP, Play, user_keyboard_input (Enter, A, W) and client screenshots",
+  "observed": "title (ORB WARDEN, cursor on START, HARD) over the BG2 starfield; after START the arena with HUD 'S0000 L3 06 E', 6 orbs, 2 enemies; the player moved left and up and is drawn flipped (facing left); console empty",
+  "not_checked": "pixel comparison in Studio (done on the luau CLI with the same TileScreen module); a full play-through by keyboard"
+ }
+}

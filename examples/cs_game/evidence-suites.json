@@ -1,0 +1,226 @@
+{
+ "lang": "csharp",
+ "source": "Game.cs",
+ "step": "Step",
+ "accessors": {
+  "x": "GetX",
+  "y": "GetY",
+  "vy": "GetVy",
+  "score": "GetScore",
+  "combo": "GetCombo",
+  "lives": "GetLives",
+  "state": "GetState",
+  "frame": "GetFrame",
+  "wave": "GetWave",
+  "gems": "GetGems",
+  "hazards": "GetHazards",
+  "ground": "GetGround",
+  "jumps": "GetJumps",
+  "dist": "GetDist",
+  "hits": "GetHits",
+  "seed_frac": "GetSeedFrac",
+  "hud_len": "GetHudLen"
+ },
+ "suites": [
+  {
+   "name": "idle",
+   "purpose": "Ready state: gem bobbing and patrol movement without input",
+   "pattern": [
+    [
+     0,
+     0,
+     0,
+     300
+    ]
+   ]
+  },
+  {
+   "name": "walk-right",
+   "purpose": "walking off ledges, wall stop, first gem pickups and a gem refill",
+   "pattern": [
+    [
+     0,
+     1,
+     0,
+     400
+    ]
+   ]
+  },
+  {
+   "name": "stop-go",
+   "purpose": "start/stop walking, standing jump",
+   "pattern": [
+    [
+     0,
+     1,
+     0,
+     120
+    ],
+    [
+     0,
+     0,
+     0,
+     40
+    ],
+    [
+     0,
+     1,
+     0,
+     120
+    ],
+    [
+     0,
+     0,
+     0,
+     40
+    ],
+    [
+     0,
+     1,
+     0,
+     120
+    ],
+    [
+     0,
+     0,
+     1,
+     80
+    ],
+    [
+     0,
+     1,
+     0,
+     200
+    ]
+   ]
+  },
+  {
+   "name": "jump-spam",
+   "purpose": "ceilings, all states incl. game over and full reset",
+   "pattern": [
+    [
+     0,
+     1,
+     1,
+     200
+    ],
+    [
+     1,
+     0,
+     1,
+     200
+    ],
+    [
+     0,
+     0,
+     1,
+     100
+    ]
+   ]
+  },
+  {
+   "name": "random-a",
+   "purpose": "waves up to 7, sparks, game overs",
+   "random": {
+    "seed": 4185,
+    "n": 3000,
+    "p": [
+     0.42,
+     0.68,
+     0.29
+    ]
+   }
+  },
+  {
+   "name": "random-b",
+   "purpose": "combo x3",
+   "random": {
+    "seed": 3431,
+    "n": 3000,
+    "p": [
+     0.43,
+     0.74,
+     0.09
+    ]
+   }
+  },
+  {
+   "name": "random-c",
+   "purpose": "lives lost without game over",
+   "random": {
+    "seed": 6380,
+    "n": 3000,
+    "p": [
+     0.25,
+     0.68,
+     0.08
+    ]
+   }
+  },
+  {
+   "name": "long-random",
+   "purpose": "long sequence (several games)",
+   "random": {
+    "seed": 20261217,
+    "n": 20000,
+    "p": [
+     0.35,
+     0.6,
+     0.3
+    ]
+   }
+  }
+ ],
+ "mutations": [
+  {
+   "name": "gravity off by one",
+   "find": "Gravity = 6",
+   "replace": "Gravity = 7"
+  },
+  {
+   "name": "tile lookup without the negative guard (C# truncating division)",
+   "find": "p < 0 ? -1 : p / Tile",
+   "replace": "p / Tile"
+  },
+  {
+   "name": "uint LCG increment",
+   "find": "1013904223u",
+   "replace": "1013904221u"
+  },
+  {
+   "name": "LCG shift",
+   "find": "(Next() >> 16) % 100",
+   "replace": "(Next() >> 15) % 100"
+  },
+  {
+   "name": "combo window",
+   "find": "comboTimer = 90;",
+   "replace": "comboTimer = 89;"
+  },
+  {
+   "name": "spark spawn rate",
+   "find": "% 100 < 2",
+   "replace": "% 100 < 3"
+  },
+  {
+   "name": "respawn keeps vertical speed (struct field vs whole struct)",
+   "find": "Player.Vel = new Vec2(0, 0);",
+   "replace": "Player.Vel.X = 0;"
+  },
+  {
+   "name": "wave value",
+   "find": "10 * Wave",
+   "replace": "10 * Wave + 1"
+  },
+  {
+   "name": "combo reset on hurt",
+   "find": "Count(\"hits\"); Combo = 0;",
+   "replace": "Count(\"hits\");"
+  },
+  {
+   "name": "patrol bounce without step back",
+   "find": "Vel.X = -Vel.X; Pos.X += Vel.X;",
+   "replace": "Vel.X = -Vel.X;"
+  }
+ ]
+}

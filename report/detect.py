@@ -63,7 +63,13 @@ def sniff_snes(path):
     Accepted only when checksum + complement == 0xFFFF; reports whether the checksum matches the data."""
     size = Path(path).stat().st_size
     if size < 0x8000 or size > 16 * 2**20: return None
-    data = Path(path).read_bytes()
+    return sniff_snes_bytes(Path(path).read_bytes())
+
+
+def sniff_snes_bytes(data: bytes):
+    """sniff_snes on bytes already read (the retro adapter's detect())."""
+    size = len(data)
+    if size < 0x8000: return None
     copier = 512 if size % 1024 == 512 else 0
     rom = data[copier:]
     for base, mapping in ((0x7FC0, "LoROM"), (0xFFC0, "HiROM")):
@@ -73,7 +79,7 @@ def sniff_snes(path):
         if comp ^ chk != 0xFFFF: continue
         actual = sum(rom) & 0xFFFF if len(rom) & (len(rom) - 1) == 0 else None  # simple sum: power-of-two sizes only
         return {"format": "SNES", "platform": "SNES", "cpu": "65C816", "mapping": mapping, "copier_header": bool(copier),
-                "title": hd[:21].decode("ascii", "replace").rstrip(), "map_mode": hex(hd[0x15]), "rom_type": hex(hd[0x16]),
+                "title": hd[:21].decode("ascii", "replace").rstrip(" \0"), "map_mode": hex(hd[0x15]), "rom_type": hex(hd[0x16]),
                 "rom_kb_declared": 1 << hd[0x17], "sram_kb": (1 << hd[0x18]) if hd[0x18] else 0,
                 "region": SNES_REGION.get(hd[0x19], hex(hd[0x19])), "version": hd[0x1B], "rom_bytes": len(rom),
                 "checksum": hex(chk), "checksum_matches_data": None if actual is None else actual == chk}

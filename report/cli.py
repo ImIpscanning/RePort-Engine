@@ -171,13 +171,14 @@ def retro_assets(p, spec):
     if not header: raise core.ReportError(f"{spec['rom']} is not a {adapter['profile']['platform']} image")
     gfx = adapter["extract"](data, retro.read_symbols(noi), spec["extract"])
     out = p.root / "output" / "retro"; out.mkdir(parents=True, exist_ok=True)
-    doc = retro.gb_uir(header, gfx, spec["extract"], core.sha256_file(rom))
+    doc = retro.scene_uir(spec["platform"], header, gfx, spec["extract"], core.sha256_file(rom))
     errs = uir.validate(doc)
     if errs: raise core.ReportError(f"retro UIR invalid: {errs[:3]}")
     (out / "scene.uir.json").write_text(uir.dumps(doc), encoding="utf-8")
-    try: snes.tiles_to_png(gfx["tiles"], [tuple(c) for c in gfx["palette"]], out / "tiles.png")
+    preview = gfx["palette"] if len(gfx["palette"]) == 4 else retro.DMG_SHADES  # NES: index tiles, not colours
+    try: snes.tiles_to_png(gfx["tiles"], [tuple(c) for c in preview], out / "tiles.png")
     except ImportError: pass  # Pillow is optional: the sheet is a preview, the place uses gfx from GameConfig
-    return {"tiles": gfx["tiles"], "palette": gfx["palette"], "header": header}
+    return {"tiles": gfx["tiles"], "palette": gfx["palette"], "palettes": gfx.get("palettes", {}), "header": header}
 
 
 def place_tree(p):
@@ -252,7 +253,7 @@ def reference_trace(p, cfg, trace):
             return None, ["reference not executed: Mesen2 not installed (report setup mesen)"]
         rom, noi = retro_rom(p, spec)
         ref = retro.mesen_trace(rom, retro.read_symbols(noi), {"inputs": trace["inputs"], "counter": spec["counter"]},
-                                spec["fields"], p.root / ".report" / "mesen")
+                                spec["fields"], p.root / ".report" / "mesen", platform=spec["platform"])
         ref.pop("screens", None)
         notes.append(f"reference = homebrew ROM {rom.name} sha256 {core.sha256_file(rom)[:16]} run headless in Mesen2 "
                      f"(pinned in tools.lock.json; comparison only, the port does not use it)")

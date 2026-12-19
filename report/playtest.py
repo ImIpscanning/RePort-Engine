@@ -25,18 +25,26 @@ local RUN = "{run_id}"
 print("RPT_BEGIN|" .. RUN .. "|" .. #inputs)
 local buf = {{}}
 local start = 0
+local sent = {{}}
 for i, inp in inputs do
 \tGame.{trace.get("step", "step")}({call})
 \ttable.insert(buf, string.format("{fmt}", {args}))
 \tif #buf == {CHUNK} then
-\t\tprint("RPT|" .. RUN .. "|" .. start .. "|" .. table.concat(buf, ";"))
+\t\ttable.insert(sent, "RPT|" .. RUN .. "|" .. start .. "|" .. table.concat(buf, ";"))
+\t\tprint(sent[#sent])
 \t\tstart = i; buf = {{}}
 \t\ttask.wait(0.2) -- pace: Studio's console keeps only recent lines between the host's 2 s polls
 \tend
 \tif i % 100 == 0 then task.wait() end -- yield so Studio stays responsive
 end
-if #buf > 0 then print("RPT|" .. RUN .. "|" .. start .. "|" .. table.concat(buf, ";")) end
+if #buf > 0 then table.insert(sent, "RPT|" .. RUN .. "|" .. start .. "|" .. table.concat(buf, ";")); print(sent[#sent]) end
 print("RPT_END|" .. RUN)
+-- the console can drop lines: repeat the recorded chunks (the same strings, never recomputed) until the host has every
+-- frame and stops Play
+while true do
+\tfor _, line in sent do print(line); task.wait(0.2) end
+\tprint("RPT_END|" .. RUN)
+end
 """
 
 
@@ -92,7 +100,7 @@ def _call(m, s, name, **kw):
             except (core.ReportError, studio_mcp.StudioMCPError): pass
 
 
-def run_in_studio(place_file: Path, run_id, fields, allow_close=False, timeout=300):
+def run_in_studio(place_file: Path, run_id, fields, n_frames, allow_close=False, timeout=300):
     with studio_mcp.StudioMCP(timeout=240) as m:
         s = _studio(m)
         restore = None
@@ -111,10 +119,11 @@ def run_in_studio(place_file: Path, run_id, fields, allow_close=False, timeout=3
         s = _wait_studio(m, want_open=True)
         _call(m, s, "start_stop_play", is_start=True)
         text, acc, done, end = "", {}, False, time.time() + timeout
-        while not done and time.time() < end:
+        while not (done and contiguous(acc, n_frames) is not None) and time.time() < end:
             time.sleep(2)
             text = _call(m, s, "get_console_output")
-            acc, done = parse_console(text, run_id, fields, acc)
+            acc, seen_end = parse_console(text, run_id, fields, acc)
+            done = done or seen_end
         errors = [l for l in text.splitlines() if "error" in l.lower() and "RPT" not in l][:20]
         _call(m, s, "start_stop_play", is_start=False)
         _call(m, s, "save_place")  # our generated playtest file only: avoids Studio's save prompt
@@ -139,7 +148,7 @@ def playtest(p, place_tree, reference, allow_close=False):
     place = out / f"{PLAYTEST_PREFIX}{run_id}.rbxlx"  # unique name: Studio reports open files by name only
     for old in out.glob(PLAYTEST_PREFIX + "*.rbxlx"): old.unlink()
     place.write_bytes(Path(built["rbxlx"]).read_bytes())
-    observed = run_in_studio(place, run_id, list(trace["fields"]), allow_close)
+    observed = run_in_studio(place, run_id, list(trace["fields"]), len(trace["inputs"]), allow_close)
     ref, notes = reference
     frames = contiguous(observed["frames"], len(trace["inputs"]))
     port = {"frames": frames or [], "inputs": trace["inputs"]}

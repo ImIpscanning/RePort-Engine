@@ -12,6 +12,20 @@
         "macos-arm64": {"url": "https://www.lua.org/ftp/lua-5.4.9.tar.gz", "sha256": "2335b6c582a52654f94612bf10d2f4672805d05329aa6568b1d8cd9e5c6fb8e6", "sha256_source": "publisher"}
       }
     },
+    "dotnet": {
+      "version": "10.0.405", "license": "MIT", "home": "https://dotnet.microsoft.com", "dest": "dotnet", "required": false,
+      "note": ".NET 10 LTS SDK (support until 2028-11-14): runs the C# reference programs and the Roslyn-based C# frontend (Roslyn ships in the SDK). Microsoft publishes sha512 (releases.json); its match was checked, the sha256 here was computed from the verified file.",
+      "platforms": {
+        "windows-x64": {"url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-win-x64.zip", "sha256": "d88229e853e254122027af63a802d62bbc70e3e83779b1a7adfebb00def9c794", "sha256_source": "computed after verifying publisher sha512 0f6f74b00a3a6105..."}
+      }
+    },
+    "godot": {
+      "version": "4.8-stable", "license": "MIT", "home": "https://godotengine.org", "dest": "godot", "required": false,
+      "note": "Godot editor, run headless (--headless --script) only as the reference for ORIGINAL Godot example projects; never part of a port. sha256 = GitHub asset digest.",
+      "platforms": {
+        "windows-x64": {"url": "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_win64.exe.zip", "sha256": "a7e86c1dcbf8a1846f5f26c3d35a2bdd222459b5fc74c52f13f4422941e38001", "sha256_source": "github-asset-digest"}
+      }
+    },
     "gbdk": {
       "version": "4.6.0", "license": "GBDK-2020 mixed (see LICENSES/ in the archive; compiled ROMs need no credit)", "home": "https://github.com/gbdk-2020/gbdk-2020", "dest": "gbdk", "strip": 1, "required": false,
       "note": "Game Boy C toolchain (lcc/SDCC) to build ORIGINAL homebrew references only (V5 14). sha256 = GitHub asset digest.",
@@ -86,6 +100,13 @@
       "version": "5.9.3", "license": "Apache-2.0", "home": "https://github.com/microsoft/TypeScript", "dest": "typescript", "required": false, "requires": ["node"],
       "npm": "typescript@5.9.3", "lockfile_dir": "locks/typescript",
       "note": "Official TypeScript compiler (parser + type checker API) for the JS/TS frontends (V5 10-11); npm ci from locks/typescript (sha512 integrity), --ignore-scripts. 5.x keeps the JS compiler API; 7.x is the native port."
+    },
+    "pvsneslib": {
+      "version": "4.8.0", "license": "MIT", "home": "https://github.com/alekmaul/pvsneslib", "dest": "pvsneslib", "required": false,
+      "note": "SNES C toolchain (816-tcc, wla-dx, gfx tools) to build ORIGINAL SNES homebrew references only. sha256 = GitHub asset digest.",
+      "platforms": {
+        "windows-x64": {"url": "https://github.com/alekmaul/pvsneslib/releases/download/4.8.0/pvsneslib_480_64b_windows_release.zip", "sha256": "5fefc66470e28f22d59c84bd4a4dcef34f327f0c6c41b40c7f1d67b0007665ca", "sha256_source": "github-asset-digest"}
+      }
     },
     "rea": {
       "version": "7.1.0", "license": "MIT", "home": "https://github.com/morluto/rea", "dest": "rea", "required": false, "requires": ["node"],

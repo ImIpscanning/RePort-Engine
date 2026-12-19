@@ -1,0 +1,250 @@
+{
+ "case": "cpp_game",
+ "lang": "cpp",
+ "date": "2026-12-17",
+ "reference": "clang version 23.1.8 (https://github.com/llvm/llvm-project.git 8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3): original game.cpp compiled with -std=c++17 -O0 -static -ffp-contract=off -fsanitize=signed-integer-overflow,integer-divide-by-zero,float-cast-overflow -fsanitize-trap=all -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST and run",
+ "port": "generated Luau under luau CLI",
+ "fields": [
+  "x",
+  "y",
+  "vy",
+  "score",
+  "lives",
+  "state",
+  "frame",
+  "gems",
+  "enemies",
+  "cam",
+  "rng",
+  "dist",
+  "jumps",
+  "loops",
+  "foes"
+ ],
+ "suites": [
+  {
+   "name": "title-idle",
+   "purpose": "title screen holds without input; camera float smoothing",
+   "frames": 200,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "start-walk-right",
+   "purpose": "start edge, acceleration, crawler contact, pit death, respawn",
+   "frames": 412,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "pit-loop",
+   "purpose": "pit deaths until game over, then restart (World copy-assignment)",
+   "frames": 916,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "jump-spam",
+   "purpose": "jumps, ceilings, jump cut, left walls",
+   "frames": 605,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "random-win",
+   "purpose": "random play that reaches the exit twice (Won state, rebuild, faster enemies)",
+   "frames": 3000,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "random-gems",
+   "purpose": "gem pickups, stomps with combo, a win",
+   "frames": 3000,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "random-broad",
+   "purpose": "broad random play",
+   "frames": 3000,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "long-random",
+   "purpose": "long sequence",
+   "frames": 12000,
+   "verdict": "demonstrated"
+  }
+ ],
+ "frames_total": 23133,
+ "all_demonstrated": true,
+ "mutations": [
+  {
+   "name": "gravity off by one",
+   "detected": true,
+   "detected_by": "start-walk-right (incompatible)"
+  },
+  {
+   "name": "stomp window",
+   "detected": false,
+   "detected_by": null
+  },
+  {
+   "name": "truncating division -> arithmetic shift (bat bob, negative values)",
+   "detected": true,
+   "detected_by": "start-walk-right (incompatible)"
+  },
+  {
+   "name": "unsigned LCG multiplier",
+   "detected": true,
+   "detected_by": "title-idle (incompatible)"
+  },
+  {
+   "name": "LCG output mask",
+   "detected": true,
+   "detected_by": "start-walk-right (incompatible)"
+  },
+  {
+   "name": "override points (virtual dispatch)",
+   "detected": true,
+   "detected_by": "random-win (incompatible)"
+  },
+  {
+   "name": "floordiv negative correction",
+   "detected": false,
+   "detected_by": null
+  },
+  {
+   "name": "camera lerp factor (float)",
+   "detected": true,
+   "detected_by": "title-idle (incompatible)"
+  },
+  {
+   "name": "run speed",
+   "detected": true,
+   "detected_by": "start-walk-right (incompatible)"
+  },
+  {
+   "name": "crawler edge test",
+   "detected": true,
+   "detected_by": "jump-spam (incompatible)"
+  }
+ ],
+ "mutations_detected": "8/10",
+ "coverage": {
+  "tool": "clang -fprofile-instr-generate -fcoverage-mapping + llvm-cov export",
+  "lines_percent": 89.17,
+  "branches_percent": 85.71,
+  "functions_percent": 75,
+  "percent": 89.17,
+  "lines": [
+   247,
+   277
+  ],
+  "branches": [
+   144,
+   168
+  ],
+  "regions_never_executed_start_lines": [
+   16,
+   17,
+   18,
+   28,
+   71,
+   108,
+   127,
+   129,
+   210,
+   228,
+   408,
+   409,
+   410,
+   411,
+   412,
+   413,
+   414,
+   415,
+   417,
+   419,
+   421,
+   423,
+   425
+  ],
+  "branch_outcomes_never_taken": [
+   {
+    "line": 28,
+    "outcome": "true"
+   },
+   {
+    "line": 71,
+    "outcome": "true"
+   },
+   {
+    "line": 210,
+    "outcome": "false"
+   },
+   {
+    "line": 223,
+    "outcome": "false"
+   },
+   {
+    "line": 228,
+    "outcome": "true"
+   },
+   {
+    "line": 230,
+    "outcome": "false"
+   },
+   {
+    "line": 301,
+    "outcome": "false"
+   },
+   {
+    "line": 344,
+    "outcome": "true"
+   },
+   {
+    "line": 349,
+    "outcome": "false"
+   },
+   {
+    "line": 349,
+    "outcome": "true"
+   },
+   {
+    "line": 350,
+    "outcome": "false"
+   },
+   {
+    "line": 350,
+    "outcome": "true"
+   },
+   {
+    "line": 363,
+    "outcome": "true"
+   },
+   {
+    "line": 408,
+    "outcome": "true"
+   },
+   {
+    "line": 411,
+    "outcome": "true"
+   },
+   {
+    "line": 417,
+    "outcome": "true"
+   },
+   {
+    "line": 421,
+    "outcome": "true"
+   },
+   {
+    "line": 425,
+    "outcome": "true"
+   }
+  ]
+ },
+ "diagnostics": [
+  {
+   "level": "warning",
+   "line": 367,
+   "msg": "64-bit integer arithmetic is exact only below 2^53 in Luau (wrap at 2^64 is approximated)"
+  }
+ ]
+}

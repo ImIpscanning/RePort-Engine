@@ -1,0 +1,140 @@
+{
+ "case": "ts_game",
+ "lang": "typescript",
+ "date": "2026-12-17",
+ "reference": "node v24.24.0 running game.ts (transpiled by TypeScript 5.9.3 transpileModule, ES2022)",
+ "port": "generated Luau under luau CLI",
+ "fields": [
+  "x",
+  "y",
+  "dir",
+  "phase",
+  "score",
+  "fuel",
+  "frame",
+  "turns",
+  "items",
+  "ghosts",
+  "gsum",
+  "seed",
+  "events",
+  "hud_len"
+ ],
+ "suites": [
+  {
+   "name": "scripted-win",
+   "purpose": "report.game.json route: all gems, oil, Won phase, back to title",
+   "frames": 752,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "title-idle",
+   "purpose": "Title phase without jump; turn presses ignored",
+   "frames": 200,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "run-dark",
+   "purpose": "start then stand still until the lantern runs out (Caught/dark) and restart",
+   "frames": 802,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "forward-only",
+   "purpose": "walk east into a wall, ghosts wander",
+   "frames": 502,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "random-a",
+   "purpose": "turns, walking, ghost catches",
+   "frames": 4000,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "random-b",
+   "purpose": "broad random play",
+   "frames": 4000,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "random-c",
+   "purpose": "broad random play",
+   "frames": 3000,
+   "verdict": "demonstrated"
+  },
+  {
+   "name": "long-random",
+   "purpose": "long sequence",
+   "frames": 20000,
+   "verdict": "demonstrated"
+  }
+ ],
+ "frames_total": 33256,
+ "all_demonstrated": true,
+ "mutations": [
+  {
+   "name": "LCG increment",
+   "detected": true,
+   "detected_by": "scripted-win (incompatible)"
+  },
+  {
+   "name": "ghost turn chance",
+   "detected": true,
+   "detected_by": "scripted-win (incompatible)"
+  },
+  {
+   "name": "fuel drain while moving",
+   "detected": true,
+   "detected_by": "scripted-win (incompatible)"
+  },
+  {
+   "name": "left turn direction",
+   "detected": true,
+   "detected_by": "scripted-win (incompatible)"
+  },
+  {
+   "name": "catch radius",
+   "detected": true,
+   "detected_by": "forward-only (incompatible)"
+  },
+  {
+   "name": "win bonus shift",
+   "detected": true,
+   "detected_by": "scripted-win (incompatible)"
+  },
+  {
+   "name": "enum order",
+   "detected": true,
+   "detected_by": "scripted-win (incompatible)"
+  },
+  {
+   "name": "gem value formula",
+   "detected": true,
+   "detected_by": "scripted-win (incompatible)"
+  }
+ ],
+ "mutations_detected": "8/8",
+ "coverage": {
+  "tool": "node V8 block coverage (NODE_V8_COVERAGE) on the TypeScript-transpiled JS",
+  "lines_executable": 175,
+  "lines_hit": 173,
+  "percent": 98.86,
+  "missed_lines": [
+   38,
+   172
+  ]
+ },
+ "diagnostics": [
+  {
+   "level": "info",
+   "line": 167,
+   "msg": "Map iteration yields [key, value] arrays in insertion order (same as JS)"
+  }
+ ],
+ "notes": [
+  "Coverage lines are those of the TypeScript-transpiled JS (transpileModule ES2022), not of game.ts.",
+  "Unreached: wall() out-of-bounds branch (the maze is closed) and end() called outside the Play phase.",
+  "The scripted-win route was found by a BFS route search over gem orders (scratch tooling, not committed); it reaches the Won phase at frame 678."
+ ]
+}

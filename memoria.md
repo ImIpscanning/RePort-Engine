@@ -88,3 +88,25 @@ python -m report playtest output/<caso> --close-open-place   # Studio abierto co
 python -m report setup <tool> [--force]
 python scripts/gen_claude_config.py && git diff --exit-code -- .claude
 ```
+
+## Checkpoint 2026-12-17 (V5 full-completion run, in progress, NOT committed yet)
+- Installed + locked (tools.lock.json, publisher hashes verified): .NET SDK 10.0.405 (sha512 from releases.json), PVSnesLib 4.8.0, Godot 4.8-stable. core._TOOL_DIRS += dotnet, godot. DEPENDENCIES.md rows still to add.
+- NES (examples/nes_homebrew, "Ember Run", original CC0): art.py, rooms.py (generates the const block in game.c), game.c, main.c (GBDK -mmos6502:nes), desktop_driver.c. Adapter: report/retro.py nes_header/nes_bytes/nes_extract/NES_COLORS, ADAPTERS["nes"], MESEN_PLATFORM (NES needs --nes.port1.type=NesController), scene_uir (was gb_uir). runtime/2d/TileScreen.composePal. scripts/gb_evidence.py handles nes (index bijection, fixed screen_lag=2 measured: lags 0/1/3 fail, 2 matches 28/28 steady screens).
+  Fixes found: attributes must be written in hardware layout; sprite Y needs DEVICE_SPRITE_PX_OFFSET_Y; HUD/redraw too slow on 6502 (was 1 step per 2 frames) -> fixed to 1 step/frame.
+  Remaining: final route (planner in scratchpad), evidence-suites.json, --record, tests, host.client.luau, README, Studio check.
+- C++ frontend: DONE by agent (report/cppfront.py, examples/cpp_game, scripts/cpp_evidence.py, tests/test_cpp.py, docs/subsets/cpp.md). Still to do: FRONTENDS['.cpp'] entry in report/frontends.py, registry, docs.
+- JS/TS and C# agents: running (resumed after a usage-limit stop).
+- Next after NES: SNES v2 (PVSnesLib), integrate frontends, Godot/Unity/Unreal, acceptance matrix, audit, commit+push.
+
+## Checkpoint 2026-12-17 b (still NOT committed)
+- NES: route done (1847 steps), evidence-suites.json (screen_lag 2), desktop_driver.c covers render fns; tests NesAdapter in tests/test_v5.py. Evidence --record was running.
+- SNES (examples/snes_homebrew "Orb Warden"): ROM + Mesen logic trace match (A/B); visual = TileScreen.composeLayers vs Mesen with rows 7-229 of Mesen's 256x239 frame = BG lines 1-223, colour bijection on CGRAM BGR555 words (snes_extract now returns cgram_words). Mesen's SNES endFrame screen is not step-synchronized (matching step 0-6 back) -> screen_lag "window:8" + steady-only, stated in evidence notes. Route (BFS planner in scratchpad snesx/) = menu, 6 orbs, win, HARD mode, 3 hits, game over. Tests SnesAdapter; build.py takes out=. detect.sniff_snes_bytes title strips NULs (bug fix).
+- Registry rows: cpp/csharp/javascript/typescript frontends + nes/snes adapters (partial). Skills regenerated (cpp, csharp, js-ts, nes-snes).
+- C# pipeline: demonstrated, Game.rbxl built.
+- Agents running: Godot (gdfront.py, godot.py, examples/godot_2d|3d, tests/test_godot.py) and Unity/Unreal (unity.py, unreal.py, examples/unity_2d|3d, unreal_project, tests/test_engines.py). Wire their FRONTENDS/registry/cli entries when they report.
+- Then: docs (DEPENDENCIES rows dotnet/godot/pvsneslib, COMPATIBILITY_MATRIX, CHANGELOG, PROGRESS, TASKS, READMEs), ACCEPTANCE_TESTS, report verify/audit/prepublish, commit + push main.
+
+## Checkpoint 2026-12-19
+- Done and verified (not committed when written): NES + SNES cases complete (evidence recorded, Studio trace + host played, READMEs, tests NesAdapter/SnesAdapter), C++/C#/JS/TS Studio traces (examples/*/studio-playtest.json), registry rows, skills regenerated, DEPENDENCIES rows, CHANGELOG, COMPATIBILITY_MATRIX, PROGRESS checklist.
+- Agents resumed 2026-12-19 after usage limit: Godot (gdfront.py/godot.py/examples/godot_2d|3d/tests/test_godot.py) and Unity/Unreal (unity.py/unreal.py/examples/unity_2d|3d, unreal_project/tests/test_engines.py). Their files are NOT in the first commit; integrate (FRONTENDS '.gd', registry, cli wiring, docs) when they report.
+- Remaining after that: Group 4 (Asset Engine/audio/Fidelity v3 checks), docs/ACCEPTANCE_TESTS.md 14 cases, independent audit, CI run.

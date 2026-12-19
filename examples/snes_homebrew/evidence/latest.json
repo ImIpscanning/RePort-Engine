@@ -1,0 +1,212 @@
+{
+ "case": "snes_homebrew",
+ "notes": [
+  "Reference = the ROM built from main.c + game.c with PVSnesLib 4.8.0 (816-tcc, LoROM; examples/snes_homebrew/build.py runs the snes_rules steps without make), run headless in Mesen2 2.1.1 (NTSC, standard pad on port 1). Column A builds game.c with clang (32-bit int).",
+  "Visual: Mesen's rendered screen vs runtime/2d/TileScreen.composeLayers (BG2 starfield under BG1, 8x8 sprites) fed with the 4bpp tiles and the CGRAM read from the ROM. Mesen's SNES frame is 256x239: BG line y appears at row y+6 and line 0 is never displayed, so lines 1-223 are compared. Each port colour index is turned into its CGRAM BGR555 word; words and Mesen RGB values must map one-to-one over every judged screen.",
+  "Weaker than the NES check, stated plainly: the screen buffer Mesen returns to the Lua endFrame callback for SNES is not synchronized with the step counter (measured: the matching step varied from 0 to 6 steps back, while the ROM ran exactly one step per frame with no lag frames). A screen therefore counts as matching when it equals the port's picture at one of the last 8 steps EXACTLY. Screens taken during a BG1 rebuild (the ROM takes ~17 frames, PVSnesLib skips OAM uploads on those lag frames) are skipped.",
+  "Bugs found while building the reference: the first ROM build mis-positioned the screen comparison (Mesen's 239-line frame), and an earlier attempt with a fixed lag passed only 5/13 screens - recorded, not tuned away; the window rule above replaced it."
+ ],
+ "reference": {
+  "rom": "build/orbwarden.sfc",
+  "sha256": "d185fd6c43e54198f796a008f03e848188ff7ff9d30112abb8f4936410b39675",
+  "runner": "Mesen2 2.1.1 --testRunner (tools.lock.json)"
+ },
+ "scope": "identical outputs on these executed inputs only; not a proof for all inputs",
+ "suites": [
+  {
+   "name": "route",
+   "purpose": "menu toggles, 6 orbs (BFS-planned paths), win, title, HARD via menu + A, 3 enemy hits, game over, title",
+   "steps": 1685,
+   "A_clang_c_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "visual_luau_vs_rom_screen": {
+    "verdict": "demonstrated",
+    "screens_judged": 44,
+    "screens_skipped_unstable": 8,
+    "mismatching_screens": [],
+    "mismatching_screen_count": 0,
+    "distinct_colours_seen": 17
+   }
+  },
+  {
+   "name": "random-play",
+   "purpose": "held random directions, rare START/A",
+   "steps": 4000,
+   "A_clang_c_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "visual_luau_vs_rom_screen": {
+    "verdict": "demonstrated",
+    "screens_judged": 104,
+    "screens_skipped_unstable": 11,
+    "mismatching_screens": [],
+    "mismatching_screen_count": 0,
+    "distinct_colours_seen": 17
+   }
+  },
+  {
+   "name": "random-mash",
+   "purpose": "every button changes every step",
+   "steps": 3000,
+   "A_clang_c_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "visual_luau_vs_rom_screen": {
+    "verdict": "demonstrated",
+    "screens_judged": 81,
+    "screens_skipped_unstable": 1,
+    "mismatching_screens": [],
+    "mismatching_screen_count": 0,
+    "distinct_colours_seen": 17
+   }
+  },
+  {
+   "name": "menu-heavy",
+   "purpose": "up/down/START/A held for long stretches (menu edges, scene switches)",
+   "steps": 2000,
+   "A_clang_c_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "visual_luau_vs_rom_screen": {
+    "verdict": "demonstrated",
+    "screens_judged": 53,
+    "screens_skipped_unstable": 2,
+    "mismatching_screens": [],
+    "mismatching_screen_count": 0,
+    "distinct_colours_seen": 17
+   }
+  }
+ ],
+ "mutations": [
+  {
+   "name": "player speed 16 -> 15",
+   "detected": true,
+   "detected_by": "route",
+   "dimension": "logic"
+  },
+  {
+   "name": "orb value 25 -> 26",
+   "detected": true,
+   "detected_by": "route",
+   "dimension": "logic"
+  },
+  {
+   "name": "hard enemy speed 14 -> 13",
+   "detected": true,
+   "detected_by": "route",
+   "dimension": "logic"
+  },
+  {
+   "name": "menu toggle on level",
+   "detected": true,
+   "detected_by": "route",
+   "dimension": "logic"
+  },
+  {
+   "name": "hit box 104 -> 112",
+   "detected": true,
+   "detected_by": "route",
+   "dimension": "logic"
+  },
+  {
+   "name": "invulnerability 90 -> 60",
+   "detected": true,
+   "detected_by": "route",
+   "dimension": "logic"
+  },
+  {
+   "name": "orb palette",
+   "detected": true,
+   "detected_by": "route",
+   "dimension": "visual"
+  },
+  {
+   "name": "starfield pattern",
+   "detected": true,
+   "detected_by": "route",
+   "dimension": "visual"
+  },
+  {
+   "name": "enemy flip ignored",
+   "detected": false,
+   "detected_by": null,
+   "dimension": null
+  },
+  {
+   "name": "blink phase",
+   "detected": true,
+   "detected_by": "route",
+   "dimension": "visual"
+  },
+  {
+   "name": "player flip ignored",
+   "detected": true,
+   "detected_by": "route",
+   "dimension": "visual"
+  }
+ ],
+ "original_source_coverage": {
+  "source": "game.c",
+  "lines_percent": 94.09,
+  "branches_percent": 95.45,
+  "functions_percent": 72.22,
+  "branch_outcomes_never_taken": [
+   {
+    "line": 69,
+    "outcome": "false"
+   },
+   {
+    "line": 70,
+    "outcome": "false"
+   },
+   {
+    "line": 72,
+    "outcome": "false"
+   },
+   {
+    "line": 73,
+    "outcome": "false"
+   },
+   {
+    "line": 80,
+    "outcome": "true"
+   },
+   {
+    "line": 84,
+    "outcome": "false"
+   }
+  ]
+ },
+ "recorded": "2026-12-17",
+ "built_from_commit": "ec7a13b",
+ "uncommitted_changes_possible": true
+}

@@ -1,0 +1,199 @@
+{
+ "lang": "typescript",
+ "source": "game.ts",
+ "step": "step",
+ "accessors": {
+  "x": "get_x",
+  "y": "get_y",
+  "dir": "get_dir",
+  "phase": "get_phase",
+  "score": "get_score",
+  "fuel": "get_fuel",
+  "frame": "get_frame",
+  "turns": "get_turns",
+  "items": "get_items",
+  "ghosts": "get_ghosts",
+  "gsum": "get_ghost_sum",
+  "seed": "get_seed",
+  "events": "get_events",
+  "hud_len": "get_hud_len"
+ },
+ "suites": [
+  {
+   "name": "scripted-win",
+   "purpose": "report.game.json route: all gems, oil, Won phase, back to title",
+   "from_game_json": true
+  },
+  {
+   "name": "title-idle",
+   "purpose": "Title phase without jump; turn presses ignored",
+   "pattern": [
+    [
+     1,
+     0,
+     0,
+     100
+    ],
+    [
+     0,
+     1,
+     0,
+     100
+    ]
+   ]
+  },
+  {
+   "name": "run-dark",
+   "purpose": "start then stand still until the lantern runs out (Caught/dark) and restart",
+   "pattern": [
+    [
+     0,
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     0,
+     0,
+     700
+    ],
+    [
+     0,
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     0,
+     0,
+     100
+    ]
+   ]
+  },
+  {
+   "name": "forward-only",
+   "purpose": "walk east into a wall, ghosts wander",
+   "pattern": [
+    [
+     0,
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     0,
+     1,
+     500
+    ]
+   ]
+  },
+  {
+   "name": "random-a",
+   "purpose": "turns, walking, ghost catches",
+   "random": {
+    "seed": 1,
+    "n": 4000,
+    "p": [
+     0.3,
+     0.55,
+     0.25
+    ]
+   }
+  },
+  {
+   "name": "random-b",
+   "purpose": "broad random play",
+   "random": {
+    "seed": 2,
+    "n": 4000,
+    "p": [
+     0.2,
+     0.2,
+     0.7
+    ]
+   }
+  },
+  {
+   "name": "random-c",
+   "purpose": "broad random play",
+   "random": {
+    "seed": 3,
+    "n": 3000,
+    "p": [
+     0.45,
+     0.4,
+     0.5
+    ]
+   }
+  },
+  {
+   "name": "long-random",
+   "purpose": "long sequence",
+   "random": {
+    "seed": 20261217,
+    "n": 20000,
+    "p": [
+     0.25,
+     0.3,
+     0.6
+    ]
+   }
+  }
+ ],
+ "mutations": [
+  {
+   "name": "LCG increment",
+   "find": "+ 12345) % 2147483648",
+   "replace": "+ 12346) % 2147483648"
+  },
+  {
+   "name": "ghost turn chance",
+   "find": "this.rand(4) === 0",
+   "replace": "this.rand(5) === 0"
+  },
+  {
+   "name": "fuel drain while moving",
+   "find": "p.moving ? 2 : 1",
+   "replace": "p.moving ? 3 : 1"
+  },
+  {
+   "name": "left turn direction",
+   "find": "(p.dir + 3) % 4",
+   "replace": "(p.dir + 1) % 4"
+  },
+  {
+   "name": "catch radius",
+   "find": "Math.abs(g.y - p.y) < TILE / 2",
+   "replace": "Math.abs(g.y - p.y) <= TILE / 2"
+  },
+  {
+   "name": "win bonus shift",
+   "find": "this.fuel >> 2",
+   "replace": "this.fuel >> 3"
+  },
+  {
+   "name": "enum order",
+   "find": "enum Dir { North, East, South, West }",
+   "replace": "enum Dir { North, West, South, East }"
+  },
+  {
+   "name": "gem value formula",
+   "find": "(tx * 7 + ty * 3) % 10",
+   "replace": "(tx * 7 + ty * 3) % 9"
+  }
+ ],
+ "notes": [
+  "Coverage lines are those of the TypeScript-transpiled JS (transpileModule ES2022), not of game.ts.",
+  "Unreached: wall() out-of-bounds branch (the maze is closed) and end() called outside the Play phase.",
+  "The scripted-win route was found by a BFS route search over gem orders (scratch tooling, not committed); it reaches the Won phase at frame 678."
+ ]
+}

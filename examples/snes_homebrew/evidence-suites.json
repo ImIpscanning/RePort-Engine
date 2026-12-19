@@ -1,0 +1,130 @@
+{
+ "screen_every": 37,
+ "screen_lag": "window:8",
+ "notes": [
+  "Reference = the ROM built from main.c + game.c with PVSnesLib 4.8.0 (816-tcc, LoROM; examples/snes_homebrew/build.py runs the snes_rules steps without make), run headless in Mesen2 2.1.1 (NTSC, standard pad on port 1). Column A builds game.c with clang (32-bit int).",
+  "Visual: Mesen's rendered screen vs runtime/2d/TileScreen.composeLayers (BG2 starfield under BG1, 8x8 sprites) fed with the 4bpp tiles and the CGRAM read from the ROM. Mesen's SNES frame is 256x239: BG line y appears at row y+6 and line 0 is never displayed, so lines 1-223 are compared. Each port colour index is turned into its CGRAM BGR555 word; words and Mesen RGB values must map one-to-one over every judged screen.",
+  "Weaker than the NES check, stated plainly: the screen buffer Mesen returns to the Lua endFrame callback for SNES is not synchronized with the step counter (measured: the matching step varied from 0 to 6 steps back, while the ROM ran exactly one step per frame with no lag frames). A screen therefore counts as matching when it equals the port's picture at one of the last 8 steps EXACTLY. Screens taken during a BG1 rebuild (the ROM takes ~17 frames, PVSnesLib skips OAM uploads on those lag frames) are skipped.",
+  "Bugs found while building the reference: the first ROM build mis-positioned the screen comparison (Mesen's 239-line frame), and an earlier attempt with a fixed lag passed only 5/13 screens - recorded, not tuned away; the window rule above replaced it."
+ ],
+ "suites": [
+  {
+   "name": "route",
+   "purpose": "menu toggles, 6 orbs (BFS-planned paths), win, title, HARD via menu + A, 3 enemy hits, game over, title",
+   "from_game_json": true
+  },
+  {
+   "name": "random-play",
+   "purpose": "held random directions, rare START/A",
+   "random": {
+    "seed": 1,
+    "n": 4000,
+    "p": [
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.02,
+     0.01
+    ],
+    "hold": 12
+   }
+  },
+  {
+   "name": "random-mash",
+   "purpose": "every button changes every step",
+   "random": {
+    "seed": 2,
+    "n": 3000,
+    "p": [
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.3,
+     0.2
+    ],
+    "hold": 1
+   }
+  },
+  {
+   "name": "menu-heavy",
+   "purpose": "up/down/START/A held for long stretches (menu edges, scene switches)",
+   "random": {
+    "seed": 3,
+    "n": 2000,
+    "p": [
+     0.2,
+     0.2,
+     0.4,
+     0.4,
+     0.3,
+     0.3
+    ],
+    "hold": 30
+   }
+  }
+ ],
+ "mutations": [
+  {
+   "name": "player speed 16 -> 15",
+   "find": "int nx = px + (right - left) * 16;",
+   "replace": "int nx = px + (right - left) * 15;"
+  },
+  {
+   "name": "orb value 25 -> 26",
+   "find": "score += 25;",
+   "replace": "score += 26;"
+  },
+  {
+   "name": "hard enemy speed 14 -> 13",
+   "find": "if (hard) return 14;",
+   "replace": "if (hard) return 13;"
+  },
+  {
+   "name": "menu toggle on level",
+   "find": "if (ud && !ud_held) { menu = 1 - menu; redraw += 1; }",
+   "replace": "if (ud) { menu = 1 - menu; redraw += 1; }"
+  },
+  {
+   "name": "hit box 104 -> 112",
+   "find": "return dx < 104 && dy < 104;",
+   "replace": "return dx < 112 && dy < 104;"
+  },
+  {
+   "name": "invulnerability 90 -> 60",
+   "find": "lives -= 1; hurt_timer = 90;",
+   "replace": "lives -= 1; hurt_timer = 60;"
+  },
+  {
+   "name": "orb palette",
+   "find": "    if (t == 2) return 2;\n    return 3;",
+   "replace": "    if (t == 2) return 3;\n    return 3;"
+  },
+  {
+   "name": "starfield pattern",
+   "find": "if ((x * 7 + y * 13) % 11 == 0) return 3;",
+   "replace": "if ((x * 7 + y * 13) % 11 == 1) return 3;"
+  },
+  {
+   "name": "enemy flip ignored",
+   "find": "    if (i == 1) return e0dx < 0;\n    if (i == 2) return e1dx < 0;\n    return facing;",
+   "replace": "    return facing;",
+   "note": "equivalent mutant: the enemy tile is mirror-symmetric, so its flip never changes a pixel (expected to survive)"
+  },
+  {
+   "name": "blink phase",
+   "find": "(hurt_timer / 4) % 2 == 1",
+   "replace": "(hurt_timer / 4) % 2 == 0"
+  },
+  {
+   "name": "player flip ignored",
+   "find": "    if (i == 2) return e1dx < 0;\n    return facing;",
+   "replace": "    if (i == 2) return e1dx < 0;\n    return 0;"
+  }
+ ],
+ "coverage": {
+  "driver": "desktop_driver.c",
+  "source": "game.c"
+ }
+}

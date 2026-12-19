@@ -1,0 +1,202 @@
+{
+ "case": "nes_homebrew",
+ "notes": [
+  "Reference = the ROM built from main.c + game.c with GBDK-2020 4.6.0 (-mmos6502:nes), run headless in Mesen2 2.1.1 (NTSC, standard controller on port 1). Column A builds game.c with clang (32-bit int): equal results show the game never relies on SDCC's 16-bit int.",
+  "Visual: Mesen's rendered 256x240 screen vs runtime/2d/TileScreen.composePal fed with the tiles and palettes the NES adapter read from the ROM. The port outputs 2C02 colour INDICES; the check requires one consistent one-to-one index->RGB mapping over all judged screens, so no RGB palette is assumed.",
+  "screen_lag 2 is a measured constant, not a per-screen tolerance: the frame loop pushes step n's state in iteration n+1 and the NMI uploads it one frame later. On the first route, lag 0, 1 and 3 failed on 27-29 of 28 steady screens, lag 2 matched 28/28. Screens taken during a display-off redraw (scene/room change) or before the ROM ran one step per frame for 4 frames are skipped.",
+  "Bugs found in the ROM side by this comparison and fixed in main.c: attributes must be written in the hardware layout (one byte per 32x32), sprites need DEVICE_SPRITE_PX_OFFSET_Y, and the first version ran one game step per TWO frames on the 6502 (HUD digits recomputed every frame) - the Roblox port at 60 steps/s would have played twice as fast as the hardware. Logic comparison alone could not see that; steps-per-frame is now part of the evidence."
+ ],
+ "reference": {
+  "rom": "build/ember.nes",
+  "sha256": "84b30b368bc3cdd265adb1ca8725529c81ead87d05121faca8e0f3f41e33a2c8",
+  "runner": "Mesen2 2.1.1 --testRunner (tools.lock.json)"
+ },
+ "scope": "identical outputs on these executed inputs only; not a proof for all inputs",
+ "suites": [
+  {
+   "name": "route",
+   "purpose": "title, stomps in rooms 0-2, 8 coins, room 1->0->1, flag win, restart, 3 enemy deaths, game over, title",
+   "steps": 1847,
+   "A_clang_c_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "visual_luau_vs_rom_screen": {
+    "verdict": "demonstrated",
+    "screens_judged": 47,
+    "screens_skipped_unstable": 8,
+    "mismatching_screens": [],
+    "mismatching_screen_count": 0,
+    "distinct_colours_seen": 13
+   }
+  },
+  {
+   "name": "random-play",
+   "purpose": "held random buttons, rare START",
+   "steps": 4000,
+   "A_clang_c_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "visual_luau_vs_rom_screen": {
+    "verdict": "demonstrated",
+    "screens_judged": 101,
+    "screens_skipped_unstable": 15,
+    "mismatching_screens": [],
+    "mismatching_screen_count": 0,
+    "distinct_colours_seen": 14
+   }
+  },
+  {
+   "name": "random-right",
+   "purpose": "mostly right + jumps: reaches later rooms and pits",
+   "steps": 4000,
+   "A_clang_c_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "visual_luau_vs_rom_screen": {
+    "verdict": "demonstrated",
+    "screens_judged": 107,
+    "screens_skipped_unstable": 6,
+    "mismatching_screens": [],
+    "mismatching_screen_count": 0,
+    "distinct_colours_seen": 14
+   }
+  },
+  {
+   "name": "random-mash",
+   "purpose": "every button changes every step",
+   "steps": 3000,
+   "A_clang_c_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "visual_luau_vs_rom_screen": {
+    "verdict": "demonstrated",
+    "screens_judged": 81,
+    "screens_skipped_unstable": 1,
+    "mismatching_screens": [],
+    "mismatching_screen_count": 0,
+    "distinct_colours_seen": 13
+   }
+  }
+ ],
+ "mutations": [
+  {
+   "name": "gravity 4 -> 5",
+   "detected": true,
+   "detected_by": "route",
+   "dimension": "logic"
+  },
+  {
+   "name": "coin value 10 -> 11",
+   "detected": true,
+   "detected_by": "route",
+   "dimension": "logic"
+  },
+  {
+   "name": "enemy speed 10 -> 9",
+   "detected": true,
+   "detected_by": "route",
+   "dimension": "logic"
+  },
+  {
+   "name": "START edge -> level",
+   "detected": true,
+   "detected_by": "route",
+   "dimension": "logic"
+  },
+  {
+   "name": "pit line 3840 -> 3712",
+   "detected": true,
+   "detected_by": "random-play",
+   "dimension": "logic"
+  },
+  {
+   "name": "room exit 3968 -> 3948",
+   "detected": true,
+   "detected_by": "route",
+   "dimension": "logic"
+  },
+  {
+   "name": "palette of block (attribute) wrong",
+   "detected": true,
+   "detected_by": "route",
+   "dimension": "visual"
+  },
+  {
+   "name": "sprite flip ignored",
+   "detected": true,
+   "detected_by": "route",
+   "dimension": "visual"
+  },
+  {
+   "name": "walk animation frame",
+   "detected": true,
+   "detected_by": "route",
+   "dimension": "visual"
+  },
+  {
+   "name": "HUD lives column",
+   "detected": true,
+   "detected_by": "route",
+   "dimension": "visual"
+  }
+ ],
+ "original_source_coverage": {
+  "source": "game.c",
+  "lines_percent": 94.65,
+  "branches_percent": 97.31,
+  "functions_percent": 74.29,
+  "branch_outcomes_never_taken": [
+   {
+    "line": 179,
+    "outcome": "true"
+   },
+   {
+    "line": 182,
+    "outcome": "false"
+   },
+   {
+    "line": 247,
+    "outcome": "false"
+   },
+   {
+    "line": 267,
+    "outcome": "true"
+   },
+   {
+    "line": 289,
+    "outcome": "false"
+   }
+  ]
+ },
+ "recorded": "2026-12-17",
+ "built_from_commit": "ec7a13b",
+ "uncommitted_changes_possible": true
+}

@@ -21,6 +21,9 @@ All downloaded from the projects' official GitHub releases; SHA-256 checked agai
 | GBDK-2020 | 4.6.0 (gbdk-win64.zip, sha256 be247b67…1383 = GitHub digest) | mixed, see LICENSES/ in the archive (ROMs built with it need no credit) | builds ORIGINAL Game Boy homebrew references | `tools/gbdk/` (V5; approved 2026-12-16) |
 | Mesen2 | 2.1.1 (Mesen_2.1.1_Windows.zip, sha256 23ccc2bc…cbe = GitHub digest) | GPL-3.0 | runs homebrew ROMs headless (`--testRunner`) as the comparison reference only; never shipped in a port | `tools/mesen/` (portable `settings.json`; V5; approved 2026-12-16) |
 | TypeScript | 5.9.3 (npm, sha512 integrity jl1vZzPD…TgSw== pinned in locks/typescript/package-lock.json) | Apache-2.0 | parser + type checker for the JS/TS frontends | `tools/typescript/` (V5; approved 2026-12-16) |
+| .NET SDK | 10.0.405 (win-x64 zip; publisher sha512 from releases.json verified, sha256 computed from that file) | MIT | runs the C# reference programs; its Roslyn compiler builds report/roslyn/CsDump.cs for the C# frontend | `tools/dotnet/` (V5; approved 2026-12-16) |
+| PVSnesLib | 4.8.0 (pvsneslib_480_64b_windows_release.zip, sha256 = GitHub digest) | MIT | builds ORIGINAL SNES homebrew references (examples/snes_homebrew/build.py runs its steps without make) | `tools/pvsneslib/` (V5; approved 2026-12-16) |
+| Godot | 4.8-stable (Windows console editor, sha256 = GitHub digest) | MIT | runs ORIGINAL Godot example projects headless as the equivalence reference; never part of a port | `tools/godot/` (V5; approved 2026-12-16) |
 | ReversePort / rea-games | pinned commits (reference checkouts, not executed) | MIT | design references | `tools/upstream/` |
 
 The authoritative list for installation is `tools.lock.json` (all platforms); this file records licence notes and verification history.
