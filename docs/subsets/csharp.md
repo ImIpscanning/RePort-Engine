@@ -44,6 +44,7 @@ any number type or bool (bool is recorded as 1/0).
 | integer `/` truncates toward zero, `%` takes the dividend's sign, division by zero throws | `R.idiv`, `R.irem` (raise `System.DivideByZeroException`) |
 | shifts mask the count (`& 31`), `>>` is arithmetic on `int`, logical on `uint`, `>>>` logical | `bit32.lshift/arshift/rshift` + wrap |
 | smaller integer types promote to `int`; `byte b += 10` wraps back | `R.wrapn(x, bits, signed)` on every narrowing conversion and `++`/`--` |
+| `(byte)`/`(short)` of an out-of-range `double` | unspecified in C# (unchecked context): .NET gives 44/4464 on Windows x64 but saturates (255/32767) on Linux x64 (CI, 2026-12-19). The port follows the Windows result; do not rely on it. Not part of the fixture. |
 | `float` is single precision | every `float` result goes through `R.f32` (string.pack round trip); `double` ops are native |
 | float -> integer casts saturate (.NET 9+), NaN -> 0; 8/16-bit targets saturate to int32 then wrap (measured on the pinned runtime) | `R.f2i` (+ `R.wrapn`) |
 | constants are folded by Roslyn | emitted as literals (float constants rounded to single precision in Python) |

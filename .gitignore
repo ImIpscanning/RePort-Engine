@@ -63,6 +63,7 @@ input/
 *.unity3d
 *.uasset
 *.umap
+!examples/unreal_project/Content/Maps/Main.umap
 # reconstructed code from binaries you may not redistribute (keep under private/)
 private/
 

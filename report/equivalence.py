@@ -125,7 +125,7 @@ def run_luau_trace(module_path: Path, harness: str, timeout=60) -> dict | None:
     return json.loads(r.stdout)
 
 
-CPP_FLAGS = ["-std=c++17", "-O0", "-static", "-ffp-contract=off",
+CPP_FLAGS = ["-std=c++17", "-O0", *(["-static"] if sys.platform == "win32" else []), "-ffp-contract=off",  # macOS has no static crt0
              # undefined behaviour the Luau port does not emulate traps here instead of silently diverging
              "-fsanitize=signed-integer-overflow,integer-divide-by-zero,float-cast-overflow", "-fsanitize-trap=all",
              "-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST"]  # libc++: out-of-range operator[] traps

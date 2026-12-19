@@ -83,8 +83,8 @@ namespace Sem
             long l = 3000000000L * 2; Console.WriteLine(l);
             // casts: truncation toward zero; .NET 9+ saturates float->int, small types wrap after int32 saturation
             double d = -3.7, e12 = 1e12, d300 = 300.9, dn = -5.5, d70k = 70000.25;
-            Console.WriteLine((int)d); Console.WriteLine((int)e12); Console.WriteLine((byte)d300);
-            double nan = 0.0 / 0.0; Console.WriteLine((int)nan); Console.WriteLine((uint)dn); Console.WriteLine((short)d70k);
+            Console.WriteLine((int)d); Console.WriteLine((int)e12);
+            double nan = 0.0 / 0.0; Console.WriteLine((int)nan); Console.WriteLine((uint)dn);
             int k = 300; Console.WriteLine((byte)k); Console.WriteLine((sbyte)k);
             // float vs double
             float f = 0.1f; Console.WriteLine(f * 3); Console.WriteLine(f * 3.0); Console.WriteLine((double)f);
