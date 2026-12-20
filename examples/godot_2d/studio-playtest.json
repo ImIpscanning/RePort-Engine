@@ -38,7 +38,14 @@
     "evidence/studio/host_restart_before.jpg",
     "evidence/studio/host_restart_after.jpg"
    ]
-  }
+  },
+  "screenshot_sha256": {
+   "evidence/studio/host_after.jpg": "6fe51c6a920498fb1f35aceb5e2b88c35b58b1d9801c86d859ef89d9bf2647eb",
+   "evidence/studio/host_before.jpg": "5d4e3668a1e8dfb244dc22532782ecd32c2d4e79bdc173a95b2d61b6d9db0643",
+   "evidence/studio/host_restart_after.jpg": "66ee367cd8afacffec0e175103db183e05f75d4f3bf9b60c6079e84c36242869",
+   "evidence/studio/host_restart_before.jpg": "6fe51c6a920498fb1f35aceb5e2b88c35b58b1d9801c86d859ef89d9bf2647eb"
+  },
+  "attestation": "manual session through the official Roblox Studio MCP; CI cannot replay it. The screenshots are bound to this record by screenshot_sha256 (checked by scripts/acceptance.py); the observations are the operator's."
  },
  "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [

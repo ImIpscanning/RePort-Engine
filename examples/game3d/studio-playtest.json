@@ -30,7 +30,12 @@
   "restart": {
    "status": "NOT_APPLICABLE",
    "reason": "game3d.c has no lose, win or reset state and the host has no restart key"
-  }
+  },
+  "screenshot_sha256": {
+   "evidence/studio/host_after.jpg": "40261d5ccaf519bf4e9a6a80fdaa96b0d05ed2adcc583c170781b33388102e0a",
+   "evidence/studio/host_before.jpg": "6eea3df5996108d5d03756bcad921bcc785ab15bb39769428b7b60dd9e5a9af8"
+  },
+  "attestation": "manual session through the official Roblox Studio MCP; CI cannot replay it. The screenshots are bound to this record by screenshot_sha256 (checked by scripts/acceptance.py); the observations are the operator's."
  },
  "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [

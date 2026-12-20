@@ -5,7 +5,7 @@ and carry measured results. Every cell is PASS, FAIL (with the reason) or N/A (w
     python -m report pipeline examples/<case> output/<case>     # for every case first
     python scripts/acceptance.py [--json] [--write]             # --write updates docs/ACCEPTANCE_TESTS.md
 """
-import json, subprocess, sys, xml.etree.ElementTree as ET
+import hashlib, json, subprocess, sys, xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -138,6 +138,9 @@ def check(case, root=ROOT):
     hc = st.get("host_check") if isinstance(st.get("host_check"), dict) else None
     shots = [ex / s for s in (hc or {}).get("screenshots", [])]
     shot_res = [screenshot_ok(p) for p in shots]
+    want = (hc or {}).get("screenshot_sha256") or {}  # recorded at session time: the image must not change afterwards
+    shot_res += [(False, f"{n}: sha256 differs from the recorded one") for n, h in want.items()
+                 if not (ex / n).is_file() or hashlib.sha256((ex / n).read_bytes()).hexdigest() != h]
     ok("render", bool(hc and shots) and all(s[0] for s in shot_res),
        "host not played on screen" if not hc else ("no screenshots recorded" if not shots else "; ".join(s[1] for s in shot_res if not s[0])))
     ok("controls", bool(hc) and "keyboard" in json.dumps(hc).lower(), "no keyboard input recorded in host_check")

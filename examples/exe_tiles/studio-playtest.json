@@ -32,7 +32,12 @@
   "restart": {
    "status": "NOT_APPLICABLE",
    "reason": "the reconstructed game has no lose, win or reset state and the host has no restart key"
-  }
+  },
+  "screenshot_sha256": {
+   "evidence/studio/host_after.jpg": "a1288f535ff215be3aaf27e31b6c12b94444d333eef75a79ff1fc65a782be92c",
+   "evidence/studio/host_before.jpg": "0af6227152b2e4b5ac14f2b364a3d09f3b865c420838abd1b50ba268e300a7b6"
+  },
+  "attestation": "manual session through the official Roblox Studio MCP; CI cannot replay it. The screenshots are bound to this record by screenshot_sha256 (checked by scripts/acceptance.py); the observations are the operator's."
  },
  "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [

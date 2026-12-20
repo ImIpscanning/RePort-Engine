@@ -45,6 +45,12 @@ class AcceptanceRejects(unittest.TestCase):
         Image.new("RGB", (320, 200), (20, 22, 28)).save(self.ex / "evidence" / "studio" / "host_after.jpg")
         self.assertEqual(self.status("render"), "FAIL")
 
+    def test_replaced_screenshot_rejected(self):
+        # a different, non-black image swapped in after the session no longer matches the recorded sha256
+        shot = self.ex / "evidence" / "studio" / "host_after.jpg"
+        shutil.copyfile(self.ex / "evidence" / "studio" / "host_before.jpg", shot)
+        self.assertEqual(self.status("render"), "FAIL")
+
     def test_invalid_ir_and_missing_hash(self):
         ir = next(self.exp.rglob("*.uir.json")); ir.write_text(json.dumps({"uir": "3"}))
         man = json.loads((self.exp / "asset_manifest.json").read_text(encoding="utf-8"))

@@ -30,7 +30,12 @@
   "restart": {
    "status": "NOT_APPLICABLE",
    "reason": "lanes.c has no lose, win or reset state and the host has no restart key"
-  }
+  },
+  "screenshot_sha256": {
+   "evidence/studio/host_after.jpg": "ebdee914570941683e13490522ba9c8f5c65c8724cef3ce2f79d408a3c246289",
+   "evidence/studio/host_before.jpg": "ea6c7701ae90f15caee7bf2d622a6cc885303fb9a10563a5e317c9496628fe39"
+  },
+  "attestation": "manual session through the official Roblox Studio MCP; CI cannot replay it. The screenshots are bound to this record by screenshot_sha256 (checked by scripts/acceptance.py); the observations are the operator's."
  },
  "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [

@@ -6,12 +6,20 @@ Screenshots are copied into evidence/studio/ and rejected if black or uniform (s
         [--restart "..." --shot restart_before=<img> --shot restart_after=<img>] [--restart-na "reason"]
         [--console-error "..."] [--limitation "..."]
 """
-import argparse, datetime, importlib.util, json, shutil, sys
+import argparse, datetime, hashlib, importlib.util, json, shutil, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("acceptance", ROOT / "scripts" / "acceptance.py")
 acc = importlib.util.module_from_spec(spec); spec.loader.exec_module(acc)
+
+
+ATTESTATION = ("manual session through the official Roblox Studio MCP; CI cannot replay it. The screenshots are bound to "
+               "this record by screenshot_sha256 (checked by scripts/acceptance.py); the observations are the operator's.")
+
+
+def hashes(ex, rels):
+    return {r: hashlib.sha256((ex / r).read_bytes()).hexdigest() for r in sorted(rels)}
 
 
 def main(argv=None):
@@ -37,7 +45,8 @@ def main(argv=None):
     old = json.loads((ex / "studio-playtest.json").read_text(encoding="utf-8")) if (ex / "studio-playtest.json").exists() else {}
     hc = {"executed_in": "Roblox Studio Play mode, client view, official MCP (user_keyboard_input + screen_capture)",
           "date": today, "keyboard": a.keys, "observed": a.observed, "console_errors": a.console_error,
-          "screenshots": sorted(shots.values())}
+          "screenshots": sorted(shots.values()), "screenshot_sha256": hashes(ex, shots.values()),
+          "attestation": ATTESTATION}
     if a.restart_na:
         hc["restart"] = {"status": "NOT_APPLICABLE", "reason": a.restart_na}
     elif a.restart:
