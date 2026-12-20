@@ -1,30 +1,48 @@
 {
  "case": "ts_game",
- "date": "2026-12-19",
+ "date": "2026-12-20",
  "trace": {
   "verdict": "demonstrated",
   "frames_compared": 752,
   "mismatches": 0,
+  "first_mismatch": null,
+  "max_abs_error": {},
+  "tolerance": {},
   "executed_in": "Roblox Studio, Play mode (server), official MCP",
-  "run_id": "bd1bee624404",
+  "run_id": "d8f26b905f73",
   "studio_frames": 752,
   "complete": true,
   "console_errors": [],
+  "restored_user_place": false,
+  "not_reopened": null,
   "notes": [
    "reference = TypeScript 5.9.3 transpileModule + node (pinned in tools.lock.json) running game.ts"
   ]
  },
  "host_check": {
   "executed_in": "Roblox Studio Play mode, client view, official MCP (user_keyboard_input + screen_capture)",
-  "observed": "maze renders; Space starts (TITLE->PLAY); D moves, walls block; gem pickup SCORE 25, FUEL 455, GEMS 4",
+  "date": "2026-12-20",
+  "keyboard": "Space (start; hold = walk forward), D (turn)",
+  "observed": "maze, player, ghost and gems render top-down; camera follows; Space walks, D turns; walls block movement; gem pickup SCORE 0->25, GEMS 5->4; the ghost caught the player -> phase back to TITLE",
   "console_errors": [],
   "screenshots": [
+   "evidence/studio/host_after.jpg",
    "evidence/studio/host_before.jpg",
-   "evidence/studio/host_after.jpg"
-  ]
+   "evidence/studio/host_restart_after.jpg",
+   "evidence/studio/host_restart_before.jpg"
+  ],
+  "restart": {
+   "observed": "caught -> TITLE -> Space -> PLAY: fuel refilled (538/600 after ~1 s), player and ghost back at their start tiles, pickups rebuilt (the game's own start())",
+   "date": "2026-12-20",
+   "screenshots": [
+    "evidence/studio/host_restart_before.jpg",
+    "evidence/studio/host_restart_after.jpg"
+   ]
+  }
  },
  "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [
-  "Game Over/restart not reached in this session"
+  "the player's facing direction is not drawn (axis-aligned cube), so turns are only visible through movement",
+  "win condition (all gems) not reached in this session"
  ]
 }

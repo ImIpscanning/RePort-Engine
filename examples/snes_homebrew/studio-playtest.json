@@ -1,27 +1,47 @@
 {
  "case": "snes_homebrew",
- "date": "2026-12-17",
+ "date": "2026-12-20",
  "trace": {
   "verdict": "demonstrated",
   "frames_compared": 1685,
   "mismatches": 0,
+  "first_mismatch": null,
+  "max_abs_error": {},
+  "tolerance": {},
   "executed_in": "Roblox Studio, Play mode (server), official MCP",
-  "run_id": "75bf5549ca88",
+  "run_id": "b7955f460424",
   "studio_frames": 1685,
   "complete": true,
   "console_errors": [],
+  "restored_user_place": false,
+  "not_reopened": null,
   "notes": [
    "reference = homebrew ROM orbwarden.sfc sha256 d185fd6c43e54198 run headless in Mesen2 (pinned in tools.lock.json; comparison only, the port does not use it)"
   ]
  },
  "host_check": {
-  "how": "Generated Game.rbxl opened in Studio via the official MCP, Play, user_keyboard_input (Enter, A, W) and client screenshots",
-  "observed": "title (ORB WARDEN, cursor on START, HARD) over the BG2 starfield; after START the arena with HUD 'S0000 L3 06 E', 6 orbs, 2 enemies; the player moved left and up and is drawn flipped (facing left); console empty",
-  "not_checked": "pixel comparison in Studio (done on the luau CLI with the same TileScreen module); a full play-through by keyboard"
+  "executed_in": "Roblox Studio Play mode, client view, official MCP (user_keyboard_input + screen_capture)",
+  "date": "2026-12-20",
+  "keyboard": "Return (START), arrows (D-pad)",
+  "observed": "title ORB WARDEN with menu -> START -> arena: tile walls, 6 orbs, 2 enemies, player and HUD render pixel-exact; arrows move, walls block; enemy contact LIVES 3->2->1->0 with respawn; orb pickups SCORE 0->25->50, orbs 6->5->4 (tile cleared); L0 -> GAME OVER screen",
+  "console_errors": [],
+  "screenshots": [
+   "evidence/studio/host_after.jpg",
+   "evidence/studio/host_before.jpg",
+   "evidence/studio/host_restart_after.jpg",
+   "evidence/studio/host_restart_before.jpg"
+  ],
+  "restart": {
+   "observed": "GAME OVER -> START -> title -> START -> new game: SCORE 0, L3, 6 orbs all restored, enemies at start",
+   "date": "2026-12-20",
+   "screenshots": [
+    "evidence/studio/host_restart_before.jpg",
+    "evidence/studio/host_restart_after.jpg"
+   ]
+  }
  },
  "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [
-  "short keyboard run and two screenshots only; no full play-through in Studio",
-  "no audio"
+  "orb pickup needs the player's centre on the orb tile (the game's own rule), so near misses look like overlaps on screen"
  ]
 }
