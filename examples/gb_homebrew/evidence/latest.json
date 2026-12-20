@@ -6,7 +6,7 @@
   "Mesen2 runs with --gameboy.model=Gameboy --gameboy.blendFrames=false: its defaults run DMG games in GBC mode (colourised) and blend frames; the first visual run failed for that reason, not because of the port.",
   "Surviving mutant 'stomp window -48 -> -40': NOT proven equivalent. It only differs when a falling contact has py in [ey-48, ey-40); no suite produced one. Recorded, not hidden.",
   "Uncovered branch outcomes (llvm-cov, desktop driver): game.c lines 50/51/56 are guards this level cannot trigger (walls stop x first, no jump reaches y < 0); 147/156 'cell >= 0 && cell < 360' is always true here; 153 contact always happened while falling; 190-195 (spr_*) are called by the host and the visual check, not by the coverage driver.",
-  "Visual 'insufficient-evidence' on random-mash and start-heavy: at the sampled frames the picture never stayed the same for 4 steps, so no screen could be judged; logic is still compared on every step."
+  "Visual on random-mash and start-heavy (and their *-settle variants) is 'insufficient-evidence' under the strict rule (kept as recorded): during play the ROM advances one step every few frames and the picture changes every step, so no screen stays identical for 4 steps. A separate time-window check (visual_window_*) compares each sampled screen with the port's picture at steps n-2..n, exact pixels; it is reported apart from the strict verdict."
  ],
  "reference": {
   "rom": "build/lantern.gb",
@@ -105,6 +105,15 @@
     "mismatching_screens": [],
     "mismatching_screen_count": 0,
     "distinct_colours_seen": 4
+   },
+   "visual_window_luau_vs_rom_screen": {
+    "verdict": "demonstrated",
+    "screens_judged": 324,
+    "screens_skipped_unstable": 2,
+    "mismatching_screens": [],
+    "mismatching_screen_count": 0,
+    "distinct_colours_seen": 4,
+    "match": "exact pixels at one of steps n-2..n (time window, not a fixed step)"
    }
   },
   {
@@ -128,6 +137,79 @@
     "mismatching_screens": [],
     "mismatching_screen_count": 0,
     "distinct_colours_seen": 4
+   },
+   "visual_window_luau_vs_rom_screen": {
+    "verdict": "demonstrated",
+    "screens_judged": 122,
+    "screens_skipped_unstable": 2,
+    "mismatching_screens": [],
+    "mismatching_screen_count": 0,
+    "distinct_colours_seen": 4,
+    "match": "exact pixels at one of steps n-2..n (time window, not a fixed step)"
+   }
+  },
+  {
+   "name": "random-mash-settle",
+   "purpose": "complements (logic and visual) random-mash for the visual check: same seed and button probabilities, 8 neutral steps after every 24 so screens can settle",
+   "steps": 4000,
+   "A_clang_c_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "visual_luau_vs_rom_screen": {
+    "verdict": "insufficient-evidence",
+    "screens_judged": 0,
+    "screens_skipped_unstable": 326,
+    "mismatching_screens": [],
+    "mismatching_screen_count": 0,
+    "distinct_colours_seen": 4
+   },
+   "visual_window_luau_vs_rom_screen": {
+    "verdict": "demonstrated",
+    "screens_judged": 324,
+    "screens_skipped_unstable": 2,
+    "mismatching_screens": [],
+    "mismatching_screen_count": 0,
+    "distinct_colours_seen": 4,
+    "match": "exact pixels at one of steps n-2..n (time window, not a fixed step)"
+   }
+  },
+  {
+   "name": "start-heavy-settle",
+   "purpose": "complements (logic and visual) start-heavy for the visual check: same seed and probabilities, 40 neutral steps after every 60",
+   "steps": 1500,
+   "A_clang_c_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "B_luau_vs_rom": {
+    "verdict": "demonstrated",
+    "mismatches": 0,
+    "first_mismatch": null
+   },
+   "visual_luau_vs_rom_screen": {
+    "verdict": "insufficient-evidence",
+    "screens_judged": 0,
+    "screens_skipped_unstable": 124,
+    "mismatching_screens": [],
+    "mismatching_screen_count": 0,
+    "distinct_colours_seen": 4
+   },
+   "visual_window_luau_vs_rom_screen": {
+    "verdict": "demonstrated",
+    "screens_judged": 122,
+    "screens_skipped_unstable": 2,
+    "mismatching_screens": [],
+    "mismatching_screen_count": 0,
+    "distinct_colours_seen": 4,
+    "match": "exact pixels at one of steps n-2..n (time window, not a fixed step)"
    }
   }
  ],
@@ -230,6 +312,6 @@
   ]
  },
  "recorded": "2026-12-20",
- "built_from_commit": "ed98d0c",
+ "built_from_commit": "bfa201b",
  "uncommitted_changes_possible": true
 }

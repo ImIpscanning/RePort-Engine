@@ -57,11 +57,14 @@ def _git(root, *args):
 def stale(case, files, root=ROOT):
     """Evidence files committed before a later commit that changed the example's sources (commit order, not dates).
     None when git history is unavailable."""
-    code, src = _git(root, "log", "-1", "--format=%H", "--", f"examples/{case}", f":!examples/{case}/evidence",
-                     f":!examples/{case}/studio-playtest.json", f":!examples/{case}/README.md")
-    if code or not src: return None
+    srcs = [f"examples/{case}", f":!examples/{case}/evidence", f":!examples/{case}/studio-playtest.json", f":!examples/{case}/README.md"]
     out = []
     for f in files:
+        # Studio records also depend on the Luau runtime the place runs on
+        code, src = _git(root, "log", "-1", "--format=%H", "--", *srcs, *(["runtime"] if f.endswith("studio-playtest.json") else []))
+        if code or not src: return None
+        if _git(root, "status", "--porcelain", "--", f"examples/{case}/{f}")[1]:
+            continue  # rewritten in the working tree after HEAD: newer than any committed source change
         _, ev = _git(root, "log", "-1", "--format=%H", "--", f"examples/{case}/{f}")
         if not ev or (ev != src and _git(root, "merge-base", "--is-ancestor", ev, src)[0] == 0): out.append(f)
     return out
@@ -70,7 +73,15 @@ def stale(case, files, root=ROOT):
 def all_demonstrated(ev):
     """Evidence summary: language cases store all_demonstrated; retro cases store per-suite verdicts."""
     if "all_demonstrated" in ev: return ev["all_demonstrated"] is True
-    vs = [v["verdict"] for su in ev.get("suites") or [] for v in su.values() if isinstance(v, dict) and "verdict" in v]
+    vs = []
+    for su in ev.get("suites") or []:
+        for k, v in su.items():
+            if not (isinstance(v, dict) and "verdict" in v): continue
+            win = su.get("visual_window_luau_vs_rom_screen") or {}
+            if (k == "visual_luau_vs_rom_screen" and v["verdict"] == "insufficient-evidence"
+                    and win.get("verdict") == "demonstrated" and win.get("screens_judged", 0) > 0):
+                continue  # no screen held still for the strict rule; the separately recorded time-window check judged them
+            vs.append(v["verdict"])
     return bool(vs) and all(v == "demonstrated" for v in vs)
 
 

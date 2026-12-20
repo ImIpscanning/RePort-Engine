@@ -5,38 +5,43 @@
   "verdict": "demonstrated",
   "frames_compared": 400,
   "mismatches": 0,
+  "first_mismatch": null,
+  "max_abs_error": {},
+  "tolerance": {},
   "executed_in": "Roblox Studio, Play mode (server), official MCP",
-  "run_id": "03e10bba1282",
+  "run_id": "2880f3f183aa",
   "studio_frames": 400,
   "complete": true,
   "console_errors": [],
+  "restored_user_place": false,
+  "not_reopened": null,
   "notes": [
    "reference = clang++ (tools/llvm-mingw, real libc++), original source with UB sanitizers trapping running game.cpp"
   ]
  },
  "host_check": {
   "executed_in": "Roblox Studio Play mode, client view, official MCP (user_keyboard_input + screen_capture)",
-  "observed": "level, HUD (score/lives/gems) and player render; D+Space moves and jumps; fell into a pit -> LIVES 3->2 'OUCH', respawn at start; gem pickup SCORE 10, GEMS 7->6; camera follows",
+  "date": "2026-12-20",
+  "keyboard": "Space, D (hold), Space",
+  "observed": "level, HUD and player render; camera follows; D moves right, Space jumps; falling into the pit costs a life (LIVES 3->2) and respawns at the start; collisions with ground and walls hold",
   "console_errors": [],
   "screenshots": [
    "evidence/studio/host_after.jpg",
    "evidence/studio/host_before.jpg",
-   "evidence/studio/restart_after.jpg",
-   "evidence/studio/restart_before.jpg"
+   "evidence/studio/host_restart_after.jpg",
+   "evidence/studio/host_restart_before.jpg"
   ],
   "restart": {
-   "observed": "game over (LIVES 0, 'GAME OVER - PRESS JUMP') -> Space -> LIVES 3, level and gems reset; the game's own restart logic, not a host reload",
+   "observed": "GAME OVER - PRESS JUMP at LIVES 0 -> Space -> LIVES 3, gems and level reset, second game playable (the game's own restart)",
    "date": "2026-12-20",
-   "keyboard": "Space, D (user_keyboard_input)",
    "screenshots": [
-    "evidence/studio/restart_before.jpg",
-    "evidence/studio/restart_after.jpg"
-   ],
-   "console_errors": []
+    "evidence/studio/host_restart_before.jpg",
+    "evidence/studio/host_restart_after.jpg"
+   ]
   }
  },
  "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [
-  "no restart key; Game Over path not reached in this session"
+  "legacy chat window covered the HUD at start in this session (fixed afterwards in report/cli.py RePortCoreGui; not yet re-captured)"
  ]
 }

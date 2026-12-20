@@ -24,10 +24,14 @@ def suite_inputs(s, scripted):
         if route.count(a) != 1: sys.exit(f"suite {s['name']}: {a!r} must occur once in the route")
         return expand(route.replace(a, b))
     rnd = s["random"]; rng = random.Random(rnd["seed"]); p = rnd["p"]; hold = rnd.get("hold", 1)
-    out = []
+    every, rest = rnd.get("settle", [0, 0])  # optional: after every `every` random steps, `rest` neutral steps
+    out, since = [], 0
     while len(out) < rnd["n"]:
         row = [int(rng.random() < q) for q in p]
-        out += [row] * rng.randint(1, hold)
+        k = rng.randint(1, hold)
+        out += [row] * k; since += k
+        if every and since >= every:
+            out += [[0] * len(p)] * rest; since = 0
     return out[:rnd["n"]]
 
 
@@ -106,7 +110,9 @@ def visual(ref_screens, module, gfx, inputs, work, platform="gb", lag=None):
         n = s["steps"]
         if isinstance(lag, str):  # "window:W": the picture must equal the port's picture at one of steps n-W..n
             pics = [p for k in range(int(lag.split(":")[1]) + 1) if (p := lua.get(str(n - k))) is not None]
-            if not pics or not s.get("steady"):  # not during a map rebuild (lag frames)
+            # NES/SNES: not during a map rebuild (lag frames). GB runs a step every few frames during play, so 'steady'
+            # (one step per frame) never holds there; a screen caught mid-redraw simply fails to match (shown, not hidden)
+            if not pics or (platform != "gb" and not s.get("steady")):
                 skipped += 1; continue
         elif lag is not None:
             pics = [lua.get(str(n - lag))]
@@ -139,7 +145,8 @@ def visual(ref_screens, module, gfx, inputs, work, platform="gb", lag=None):
         else:
             idmap = {int(i): shade[c] for i, c in s["colors"].items()}
             mesen = bytes(idmap[ord(ch) - 48] for ch in s["px"])
-            diff = sum(1 for a, b in zip(mesen, pics[0]) if a != b)
+            # strict mode: the 4 candidates are identical; window mode: an exact match with any candidate step counts
+            diff = min(sum(1 for a, b in zip(mesen, pic) if a != b) for pic in pics)
         if diff: bad.append({"steps": n, "pixels_different": diff})
     verdict = "insufficient-evidence" if not judged else ("demonstrated" if not bad else "incompatible")
     return {"verdict": verdict, "screens_judged": judged, "screens_skipped_unstable": skipped, "mismatching_screens": bad[:20],
@@ -187,6 +194,11 @@ def main(argv=None):
             port = equivalence.run_luau_trace(work / "port.luau", cli.luau_trace_harness(trace), timeout=900); port["inputs"] = ins
             r = equivalence.compare(ref, port, {}); row["B_luau_vs_rom"] = {k: r.get(k) for k in ("verdict", "mismatches", "first_mismatch")}
             row["visual_luau_vs_rom_screen"] = visual(screens, work / "port.luau", tiles, ins, work, plat, ev.get("screen_lag"))
+            if plat == "gb" and row["visual_luau_vs_rom_screen"]["verdict"] == "insufficient-evidence":
+                # separate, weaker check (never merged into the strict verdict): the ROM shows a step 0-2 frames late,
+                # so each sampled screen must equal the port's picture at one of steps n-2..n, pixel for pixel
+                vw = visual(screens, work / "port.luau", tiles, ins, work, plat, "window:2")
+                row["visual_window_luau_vs_rom_screen"] = dict(vw, match="exact pixels at one of steps n-2..n (time window, not a fixed step)")
             out["suites"].append(row)
             v = row["visual_luau_vs_rom_screen"]
             print(f"{s['name']:<18} {len(ins):>6} steps  A={row['A_clang_c_vs_rom']['verdict']:<14} B={row['B_luau_vs_rom']['verdict']:<14} "

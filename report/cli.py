@@ -250,7 +250,13 @@ def place_tree(p):
         tree["StarterPlayer.StarterPlayerScripts"] = {
             "Host.client.luau": (p.root / "input" / cfg["host"]).read_text(encoding="utf-8"),
             # the default chat window sits over the top-left HUD of ported games (seen in Studio playtests)
-            "RePortCoreGui.client.luau": "pcall(function() game:GetService(\"StarterGui\"):SetCoreGuiEnabled(Enum.CoreGuiType.Chat, false) end)\n"}
+            # legacy chat via CoreGui, TextChatService (current default) via its window/input-bar configurations
+            # the chat CoreGui re-enables itself while loading (seen in Studio): re-apply for the first seconds
+            "RePortCoreGui.client.luau": "local tcs = game:GetService(\"TextChatService\")\n"
+                                         "for _, n in { \"ChatWindowConfiguration\", \"ChatInputBarConfiguration\" } do\n"
+                                         "\tlocal c = tcs:FindFirstChild(n)\n\tif c then (c :: any).Enabled = false end\nend\n"
+                                         "for _ = 1, 25 do\n\tpcall(function() game:GetService(\"StarterGui\"):SetCoreGuiEnabled(Enum.CoreGuiType.Chat, false) end)\n"
+                                         "\ttask.wait(0.2)\nend\n"}
     return tree, kind
 
 
