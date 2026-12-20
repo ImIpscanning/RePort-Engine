@@ -1751,5 +1751,12 @@
    "marker_z": "Marker.location.z"
   }
  },
- "host": "host.client.luau"
+ "host": "host.client.luau",
+ "host_getters": {
+  "CoinCount": "Runner.GetNumCoins()",
+  "CoinX": "Runner.GetCoinLocation(i).X",
+  "CoinY": "Runner.GetCoinLocation(i).Y",
+  "CoinZ": "Runner.GetCoinLocation(i).Z",
+  "CoinTaken": "Runner.IsCoinTaken(i)"
+ }
 }

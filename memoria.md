@@ -125,3 +125,10 @@ python scripts/gen_claude_config.py && git diff --exit-code -- .claude
 - Studio screen+keyboard host playtests done for cpp/cs/js/ts/godot_2d/godot_3d/unity_2d/unity_3d/unreal (screenshots in examples/*/evidence/studio). Fixed Renderer2D boolean solidity, Godot basis order, chat over HUD.
 - Audio Engine + Unity/Unreal hosts merged (4e388d1). Clean-install guards, RC notes docs/RELEASE_CANDIDATE.md (2b5cabb). CI 9/9 on 4e388d1.
 - Pending: independent audit, perf pass (scripts/benchmark.py), dashboard polish, B-14 Unity/Unreal editors (user).
+
+## Checkpoint e (2026-12-19)
+- Audit subagent: 7 findings, all fixed (packaging, version 1.0.0rc1, Unity/Unreal EXPERIMENTAL, matrix, entry containment, ref errors, local-only tests doc).
+- Perf: unity/unreal reference traces skip the port compile (docs/PERFORMANCE.json). Dashboard: playability + perf sections.
+- Unreal coins drawn (host_getters), Unity colours from own assets (unity.looks), R restart in engine hosts (verified unity_2d, unreal).
+- Studio viewport rendered black this session (environment); evidence via HUD/instance data.
+- RC notes: docs/RELEASE_CANDIDATE.md. Not tagged. B-14 external.

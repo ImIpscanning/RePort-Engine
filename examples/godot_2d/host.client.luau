@@ -11,7 +11,14 @@ local GameLoop = require(Runtime:WaitForChild("GameLoop")) :: any
 local Input = require(Runtime:WaitForChild("Input")) :: any
 local Renderer2D = require(Runtime:WaitForChild("Renderer2D")) :: any
 local UI = require(Runtime:WaitForChild("UI")) :: any
-local Game = require(ReplicatedStorage:WaitForChild("Game")) :: any
+local GameModule = ReplicatedStorage:WaitForChild("Game")
+local Game = require(GameModule) :: any
+-- R restarts: the generated module keeps all game state in its upvalues and has no reset entry point,
+-- so a restart loads a fresh copy of it (the module requires nothing else)
+local function restart() Game = require(GameModule:Clone()) :: any end
+game:GetService("UserInputService").InputBegan:Connect(function(io, processed)
+	if not processed and io.KeyCode == Enum.KeyCode.R then restart() end
+end)
 
 local PX_PER_TILE, STUDS_PER_TILE = 16, 2
 local k = STUDS_PER_TILE / PX_PER_TILE

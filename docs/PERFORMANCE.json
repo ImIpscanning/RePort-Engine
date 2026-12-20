@@ -4,23 +4,23 @@
   "cpu": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
   "cores": 12,
   "python": "3.14.5",
-  "date": "2026-12-16"
+  "date": "2026-12-19"
  },
  "results": [
   {
    "example": "platformer",
    "seconds": {
-    "validate": 0.006,
+    "validate": 0.002,
     "inspect": 0.006,
-    "import": 0.006,
-    "transform": 0.015,
-    "assets": 0.005,
-    "build": 1.134,
-    "test": 0.183,
-    "export": 0.019
+    "import": 0.008,
+    "transform": 0.02,
+    "assets": 0.009,
+    "build": 1.349,
+    "test": 0.191,
+    "export": 0.1
    },
-   "total_s": 1.374,
-   "python_peak_mib": 0.5,
+   "total_s": 1.685,
+   "python_peak_mib": 1.0,
    "verdict": "demonstrated",
    "frames": 397,
    "luau_bytes": 2602
@@ -29,15 +29,15 @@
    "example": "lanes25d",
    "seconds": {
     "validate": 0.002,
-    "inspect": 0.004,
-    "import": 0.005,
-    "transform": 0.018,
-    "assets": 0.005,
-    "build": 1.084,
-    "test": 0.165,
-    "export": 0.019
+    "inspect": 0.007,
+    "import": 0.007,
+    "transform": 0.024,
+    "assets": 0.009,
+    "build": 1.408,
+    "test": 0.185,
+    "export": 0.048
    },
-   "total_s": 1.302,
+   "total_s": 1.69,
    "python_peak_mib": 0.5,
    "verdict": "demonstrated",
    "frames": 346,
@@ -46,20 +46,146 @@
   {
    "example": "game3d",
    "seconds": {
-    "validate": 0.001,
-    "inspect": 0.006,
-    "import": 0.005,
-    "transform": 0.024,
-    "assets": 0.005,
-    "build": 1.101,
-    "test": 0.185,
-    "export": 0.021
+    "validate": 0.002,
+    "inspect": 0.007,
+    "import": 0.007,
+    "transform": 0.034,
+    "assets": 0.011,
+    "build": 1.428,
+    "test": 0.295,
+    "export": 0.066
    },
-   "total_s": 1.348,
+   "total_s": 1.85,
    "python_peak_mib": 0.7,
    "verdict": "demonstrated",
    "frames": 920,
    "luau_bytes": 3737
+  },
+  {
+   "example": "python_game",
+   "seconds": {
+    "validate": 0.002,
+    "inspect": 0.006,
+    "import": 0.01,
+    "transform": 0.145,
+    "assets": 0.01,
+    "build": 1.407,
+    "test": 0.133,
+    "export": 0.042
+   },
+   "total_s": 1.755,
+   "python_peak_mib": 3.6,
+   "verdict": "demonstrated",
+   "frames": 370,
+   "luau_bytes": 15039
+  },
+  {
+   "example": "cpp_game",
+   "seconds": {
+    "validate": 0.002,
+    "inspect": 0.007,
+    "import": 0.012,
+    "transform": 0.589,
+    "assets": 0.012,
+    "build": 1.48,
+    "test": 0.695,
+    "export": 0.048
+   },
+   "total_s": 2.845,
+   "python_peak_mib": 15.0,
+   "verdict": "demonstrated",
+   "frames": 400,
+   "luau_bytes": 19770
+  },
+  {
+   "example": "cs_game",
+   "seconds": {
+    "validate": 0.002,
+    "inspect": 0.007,
+    "import": 0.012,
+    "transform": 1.154,
+    "assets": 0.012,
+    "build": 1.595,
+    "test": 0.171,
+    "export": 0.045
+   },
+   "total_s": 2.998,
+   "python_peak_mib": 9.8,
+   "verdict": "demonstrated",
+   "frames": 400,
+   "luau_bytes": 33372
+  },
+  {
+   "example": "js_game",
+   "seconds": {
+    "validate": 0.003,
+    "inspect": 0.01,
+    "import": 0.013,
+    "transform": 0.854,
+    "assets": 0.012,
+    "build": 1.587,
+    "test": 0.129,
+    "export": 0.046
+   },
+   "total_s": 2.654,
+   "python_peak_mib": 7.4,
+   "verdict": "demonstrated",
+   "frames": 442,
+   "luau_bytes": 33619
+  },
+  {
+   "example": "godot_2d",
+   "seconds": {
+    "validate": 0.002,
+    "inspect": 0.006,
+    "import": 0.014,
+    "transform": 0.242,
+    "assets": 0.012,
+    "build": 1.569,
+    "test": 0.465,
+    "export": 0.047
+   },
+   "total_s": 2.357,
+   "python_peak_mib": 8.0,
+   "verdict": "demonstrated",
+   "frames": 330,
+   "luau_bytes": 35362
+  },
+  {
+   "example": "unity_2d",
+   "seconds": {
+    "validate": 0.002,
+    "inspect": 0.01,
+    "import": 0.047,
+    "transform": 2.688,
+    "assets": 0.033,
+    "build": 2.418,
+    "test": 1.236,
+    "export": 0.067
+   },
+   "total_s": 6.501,
+   "python_peak_mib": 4.6,
+   "verdict": "demonstrated",
+   "frames": 407,
+   "luau_bytes": 30397
+  },
+  {
+   "example": "unreal_project",
+   "seconds": {
+    "validate": 0.002,
+    "inspect": 0.008,
+    "import": 0.022,
+    "transform": 0.362,
+    "assets": 0.013,
+    "build": 1.456,
+    "test": 0.287,
+    "export": 0.058
+   },
+   "total_s": 2.208,
+   "python_peak_mib": 7.7,
+   "verdict": "demonstrated",
+   "frames": 341,
+   "luau_bytes": 15580
   }
  ],
  "limitations": [

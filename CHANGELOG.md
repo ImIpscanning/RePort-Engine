@@ -4,7 +4,19 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 [Semantic Versioning](https://semver.org/). Pre-1.0 releases may break anything.
 
 ## [Unreleased]
-Candidate for 1.0.0-rc.1: not tagged and not released. See docs/RELEASE_CANDIDATE.md.
+
+## [1.0.0-rc.1] - 2026-12-19
+Release candidate prepared on main: not tagged, not released. Unity and Unreal adapters are EXPERIMENTAL (B-14).
+See docs/RELEASE_CANDIDATE.md.
+### Changed
+- Version 1.0.0rc1 (package) / 1.0.0-rc.1 (plugin).
+- Unity/Unreal reference traces build only the reference source (no second Roslyn/cppfront pass): unity_2d test phase 2.26 s → 1.24 s, unreal_project 0.65 s → 0.29 s (docs/PERFORMANCE.json).
+- Wheel ships report/js_ast.js and report/roslyn/CsDump.cs; release workflow smoke-tests the installed wheel.
+- `entry` must stay inside input/; the C reference reports compile/run failures instead of a JSON error.
+### Added
+- Unreal host draws coins (read-only `host_getters` in report.game.json); Unity hosts take colours from the project's own sprites/materials (`unity.looks`).
+- R restart in Unity, Unreal and Godot hosts (fresh copy of the generated module); verified in Studio on unity_2d and unreal_project.
+- Dashboard: Studio playability (experimental flag, host, restart) and pipeline performance sections.
 ### Fixed
 - `runtime/2d/Renderer2D.luau` treated a boolean `false` from `isSolid` as solid: C#, JS, TS and Godot 2D hosts drew every tile. Found by the Studio screen playtests.
 - Godot 3D host read the row-major `.tscn` basis as column-major (mirrored rotations, camera facing the sky).

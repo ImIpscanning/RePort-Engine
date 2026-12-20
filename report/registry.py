@@ -47,11 +47,12 @@ ADAPTERS = [
       for e, m in [
                    ("gamemaker", "*.yyp"), ("rpgmaker", "js/rmmz_core.js|js/rpg_core.js"), ("renpy", "game/*.rpy"),
                    ("source", "gameinfo.txt"), ("cryengine", "*.cryproject"), ("love2d", "main.lua")]],
-    {"name": "engine-unity", "kind": "engine", "recognizes": ["ProjectSettings/ProjectVersion.txt"], "compatibility": "partial",
+    {"name": "engine-unity", "kind": "engine", "experimental": True,  # B-14: not validated against the official engine
+     "recognizes": ["ProjectSettings/ProjectVersion.txt"], "compatibility": "partial",
      "capabilities": ["detect", "unity-yaml", "meta-guids", "prefabs", "uir-scene", "2d-3d-decision", "monobehaviour-subset", "equivalence"],
      "dependencies": ["dotnet"], "optional": ["luau"],
      "tested": "tests/test_engines.py; examples/unity_2d/evidence/latest.json; examples/unity_3d/evidence/latest.json",
-     "limitations": "text scenes/prefabs + C# MonoBehaviour subset (docs/adapters/unity.md); the reference uses RePort's UnityEngine "
+     "limitations": "EXPERIMENTAL (B-14). text scenes/prefabs + C# MonoBehaviour subset (docs/adapters/unity.md); the reference uses RePort's UnityEngine "
                     "stand-in, not Unity; no coroutines/physics/GetComponent/Instantiate; binary assets not converted; Unity Editor not used (BLOCKED)"},
     {"name": "engine-godot", "kind": "engine", "recognizes": ["project.godot"], "compatibility": "partial",
      "capabilities": ["detect", "tscn-tres", "uir-scene", "2d-3d-decision", "gdscript", "equivalence"],
@@ -59,11 +60,12 @@ ADAPTERS = [
      "tested": "tests/test_godot.py; examples/godot_2d/evidence/latest.json; examples/godot_3d/evidence/latest.json",
      "limitations": "text scenes + GDScript subset (docs/adapters/godot.md, docs/subsets/gdscript.md); reference = the original project in "
                     "Godot 4.8 headless; physics/areas/timers/animation/audio/tilemaps/UI diagnosed, not emulated; textures/audio not converted"},
-    {"name": "engine-unreal", "kind": "engine", "recognizes": ["*.uproject"], "compatibility": "partial",
+    {"name": "engine-unreal", "kind": "engine", "experimental": True,  # B-14: not validated against the official engine
+     "recognizes": ["*.uproject"], "compatibility": "partial",
      "capabilities": ["detect", "uproject", "ini-input", "uclass-strip", "cpp-gameplay", "uasset-detect", "equivalence"],
      "dependencies": ["clang"], "optional": ["luau"],
      "tested": "tests/test_engines.py; examples/unreal_project/evidence/latest.json",
-     "limitations": "C++ gameplay classes only via a stub header (docs/adapters/unreal.md); .uasset/.umap and Blueprints are reported "
+     "limitations": "EXPERIMENTAL (B-14). C++ gameplay classes only via a stub header (docs/adapters/unreal.md); .uasset/.umap and Blueprints are reported "
                     "not-converted (need the Unreal Editor: BLOCKED); the reference is clang++ against RePort's stub, not Unreal"},
     # ---- binaries / ROMs ----
     {"name": "pe-header", "kind": "binary", "recognizes": [".exe", ".dll"], "compatibility": "recognized",

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "report-engine"
-version = "0.1.0a1"
+version = "1.0.0rc1"
 description = "Port your own or authorized games to native, editable Roblox Studio projects, with verifiable fidelity."
 readme = "README.md"
 license = "MIT"
@@ -30,6 +30,10 @@ report = "report.cli:main"
 Documentation = "https://github.com/ImIpscanning/RePort-Engine#readme"
 
 [tool.setuptools]
-packages = ["report", "report.blender_scripts"]
+packages = ["report", "report.blender_scripts", "report.roslyn"]
+
+[tool.setuptools.package-data]
+report = ["js_ast.js"]
+"report.roslyn" = ["*.cs"]
 # The Luau runtime, tools.lock.json, examples and Claude Code config live in the repository checkout;
 # the wheel is for `report` CLI use inside a clone (see README "Distribution").

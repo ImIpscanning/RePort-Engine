@@ -56,6 +56,29 @@ def project_rows(projects):
     return rows
 
 
+EXPERIMENTAL = ("unity", "unreal")  # references are RePort stand-ins until checked against the official engines (B-14)
+PILL.update({"PLAYABLE_VERIFIED": "ok", "PLAYABLE_WITH_LIMITATIONS": "info", "PARTIALLY_PLAYABLE": "warn",
+             "NOT_PLAYABLE": "bad", "NOT_TESTED": "bad", "experimental": "warn"})
+
+
+def playability_rows():
+    """examples/*/studio-playtest.json: what was actually run in Roblox Studio."""
+    rows = []
+    for f in sorted((core.REPO_ROOT / "examples").glob("*/studio-playtest.json")):
+        d = json.loads(f.read_text(encoding="utf-8")); hc = d.get("host_check")
+        if hc is None and d.get("checks"): hc = {"checks": d["checks"]}  # 2026-12-16 record format
+        rows.append({"case": f.parent.name, "status": d.get("status", "NOT_TESTED"), "trace": (d.get("trace") or {}).get("verdict"),
+                     "frames": (d.get("trace") or {}).get("studio_frames"), "host": isinstance(hc, dict),
+                     "restart": isinstance(hc, dict) and ("restart" in hc or any("respawn" in str(c.get("check", "")) or "restart" in str(c.get("check", "")) for c in hc.get("checks", []) if isinstance(c, dict))), "limits": len(d.get("limitations", [])),
+                     "experimental": f.parent.name.startswith(EXPERIMENTAL)})
+    return rows
+
+
+def perf_rows():
+    f = core.REPO_ROOT / "docs" / "PERFORMANCE.json"
+    return json.loads(f.read_text(encoding="utf-8")).get("results", []) if f.exists() else []
+
+
 def render(projects=(), integrations=None):
     counts, tools = requirement_counts(), tooling.status()
     total = sum(counts.values()) or 1
@@ -73,6 +96,11 @@ def render(projects=(), integrations=None):
                    f"{' ' + pill(False, 'failed: ' + ', '.join(r['failed'])) if r['failed'] else ''}</td>"
                    f"<td>{pill(r['typecheck'] == 0, r['typecheck']) if r['typecheck'] is not None else '-'}</td>"
                    f"<td>{pill(r['verdict'])} <small>{r['frames'] or ''}</small></td></tr>" for r in project_rows(projects))
+    play = "".join(f"<tr><td>{html.escape(r['case'])}{' ' + pill('experimental') if r['experimental'] else ''}</td><td>{pill(r['status'])}</td>"
+                   f"<td>{pill(r['trace']) if r['trace'] else '-'} <small>{r['frames'] or ''}</small></td><td>{pill(r['host'], 'played' if r['host'] else 'no')}</td>"
+                   f"<td>{pill(r['restart'], 'yes' if r['restart'] else 'no')}</td><td>{r['limits']}</td></tr>" for r in playability_rows())
+    perf = "".join(f"<tr><td>{html.escape(r['example'])}</td><td>{r['total_s']:.2f}</td><td>{r['seconds'].get('build', 0):.2f}</td>"
+                   f"<td>{r['python_peak_mib']}</td><td>{pill(r.get('verdict'))}</td></tr>" for r in perf_rows())
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RePort Engine dashboard</title><style>{CSS}</style></head><body>
 <header><h1>RePort Engine</h1><p>{html.escape(tools['platform'])} · tools dir <code>{html.escape(tools['tools_dir'])}</code> · generated {time.strftime('%Y-%m-%d %H:%M')}</p></header>
@@ -80,6 +108,10 @@ def render(projects=(), integrations=None):
 <section><h2>Requirements ({sum(counts.values())})</h2><div class="bar">{bar}</div><table>{req}</table>
 <small>From docs/REQUIREMENTS.md. VERIFIED = an automated test or recorded command ran and passed.</small></section>
 <section><h2>Projects</h2><table><tr><th>Project</th><th>Runtime</th><th>Phases</th><th>Type errors</th><th>Equivalence</th></tr>{proj or '<tr><td colspan=5><small>none given</small></td></tr>'}</table></section>
+<section><h2>Studio playability</h2><table><tr><th>Example</th><th>Status</th><th>Studio trace</th><th>Host on screen</th><th>Restart</th><th>Limits</th></tr>{play or '<tr><td colspan=6><small>no records</small></td></tr>'}</table>
+<small>From examples/*/studio-playtest.json. Experimental: compared against RePort stand-ins, not the official engine.</small></section>
+<section><h2>Pipeline performance</h2><table><tr><th>Example</th><th>Total s</th><th>Build s</th><th>Python peak MiB</th><th>Verdict</th></tr>{perf or '<tr><td colspan=5><small>run scripts/benchmark.py --out docs/PERFORMANCE.json</small></td></tr>'}</table>
+<small>docs/PERFORMANCE.json; external tool memory not included.</small></section>
 <section><h2>Integrations</h2><table><tr><th>Name</th><th>Declared</th><th>Usable now</th><th>Note</th></tr>{integ or '<tr><td colspan=4><small>not probed</small></td></tr>'}</table></section>
 <section><h2>Pinned tools</h2><table><tr><th>Tool</th><th>Pinned</th><th>Installed</th></tr>{tl}</table></section>
 </main></body></html>"""

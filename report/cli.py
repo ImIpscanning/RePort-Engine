@@ -231,6 +231,8 @@ def place_tree(p):
     if not entry.exists(): raise core.ReportError(f"entry not transformed: {entry.name}")
     cfg_out = {k: v for k, v in cfg.items() if k not in ("trace", "oracle_exe", "retro")}  # test-only keys stay out
     if cfg.get("retro"): cfg_out["gfx"] = retro_assets(p, cfg["retro"])
+    mod = engine(cfg)
+    if mod and hasattr(mod, "looks"): cfg_out["looks"] = mod.looks(p.root / "input", cfg)  # colours from the project's own assets
     cfg_lua = "return " + lua_literal(cfg_out) + "\n"
     kind = registry.select_runtime({"dimensionality": cfg.get("kind")})
     if not kind: raise core.ReportError(f"report.game.json 'kind' must be one of {sorted(registry.RUNTIMES)}")
@@ -297,7 +299,9 @@ def reference_trace(p, cfg, trace):
                      f"reference = the project's own scripts built natively against RePort's {cfg['engine']} stand-in "
                      f"(report/{ENGINES[cfg['engine']]}.py); checks the transformation, not the real engine's behaviour")
         return ref, notes
-    entry = p.root / "input" / cfg["entry"]
+    entry = (p.root / "input" / cfg.get("entry", "")).resolve()
+    if not entry.is_relative_to((p.root / "input").resolve()):  # same boundary as retro_rom / oracle_exe
+        raise core.ReportError("'entry' must stay inside the project's input/ folder")
     cc = core.which("gcc") or core.which("clang")
     oracle = cfg.get("oracle_exe")
     if cfg.get("retro"):  # retro homebrew: the ROM, run headless in the pinned emulator, is the reference
@@ -335,9 +339,14 @@ def reference_trace(p, cfg, trace):
         build = p.root / ".report" / "ref"; build.mkdir(parents=True, exist_ok=True)
         (build / "ref.c").write_text(c_trace_harness(entry.read_text(encoding="utf-8"), trace), encoding="utf-8")
         exe = build / "ref.exe"
-        r = subprocess.run([cc, "-O0", "-o", str(exe), str(build / "ref.c")], capture_output=True, text=True)
+        r = subprocess.run([cc, "-O0", "-o", str(exe), str(build / "ref.c")], capture_output=True, text=True, timeout=300)
         if r.returncode: raise core.ReportError("reference build failed: " + r.stderr[-1000:])
-        ref = json.loads(subprocess.run([str(exe)], capture_output=True, text=True, timeout=60).stdout)
+        run = subprocess.run([str(exe)], capture_output=True, text=True, timeout=60)
+        if run.returncode: raise core.ReportError(f"reference run failed (exit {run.returncode}): " + run.stderr[-1000:])
+        try:
+            ref = json.loads(run.stdout)
+        except json.JSONDecodeError as e:
+            raise core.ReportError(f"reference printed no valid trace ({e}): " + (run.stdout[:300] or run.stderr[-500:]))
     else:
         notes.append("reference not executed: no C compiler (gcc/clang) on PATH")
     return ref, notes

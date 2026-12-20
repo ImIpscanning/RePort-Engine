@@ -25,7 +25,8 @@
  },
  "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [
-  "placeholder parts (built-in mesh sizes, colours keyed by name); no restart entry point",
-  "Unity/Unreal official editors not run: references are RePort stand-ins"
+  "placeholder parts (built-in mesh sizes, colours keyed by name)",
+  "Unity/Unreal official editors not run: references are RePort stand-ins",
+  "R restart (fresh module copy) added 2026-12-19 but not exercised in Studio for this case"
  ]
 }

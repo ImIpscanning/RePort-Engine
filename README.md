@@ -4,7 +4,7 @@
 
 **Port games you own or are authorized to port into native, editable Roblox Studio projects, and prove the port behaves like the original.**
 
-> 🇪🇸 [Leer en español](README.es.md) · Status: **v0.1.0-alpha.1 (development pre-release)**. Not stable: see [what is verified](#status-what-is-verified-and-what-is-not).
+> 🇪🇸 [Leer en español](README.es.md) · Status: **v1.0.0-rc.1 (release candidate, not stable)**. Unity and Unreal adapters are experimental: see [what is verified](#status-what-is-verified-and-what-is-not).
 
 RePort Engine is a Python framework and Claude Code plugin. It turns authorized game sources (C code, your own EXE, homebrew, engine projects, models and sprites) into a Rojo project and a `Game.rbxl`/`.rbxlx` with readable Luau code. It also runs the original and the port side by side on the same inputs and compares them frame by frame. A port is called equivalent only after that comparison has actually run.
 

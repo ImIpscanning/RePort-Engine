@@ -1,2 +1,2 @@
 """RePort Engine."""
-__version__ = "0.1.0a1"  # = plugin 0.1.0-alpha.1 (SemVer)
+__version__ = "1.0.0rc1"  # = plugin 1.0.0-rc.1 (SemVer); release candidate, not stable

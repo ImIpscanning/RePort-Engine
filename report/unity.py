@@ -917,6 +917,7 @@ class Adapter:
         ref_driver = self.driver("ref")
         port_driver = self.driver("port")
         out["ref_src"], _ = self.combine(self.texts, ref_driver)
+        if getattr(self, "ref_only", False): return out  # reference traces need only the original source
         port_src, spans = self.combine(self.prepass(), port_driver, attrs=False)
         out["port_src"] = port_src
         if any(d["level"] == "error" for d in self.diags): return out
@@ -962,7 +963,9 @@ def trace_spec(cfg, inputs=None):
 def reference_trace(project: Path, cfg: dict, inputs=None, built=None):
     """Runs the ORIGINAL scripts + shim + reflection driver on .NET. Executes user code: input/ needs reference-build."""
     from . import equivalence
-    b = built or build(project, cfg)
+    if built is None:
+        a = Adapter(project, cfg); a.ref_only = True; built = a.build()
+    b = built
     if "ref_src" not in b: raise RuntimeError(f"scene does not build: {[d for d in b['diagnostics'] if d['level'] == 'error'][:3]}")
     return equivalence.run_cs_trace(Path(project), trace_spec(cfg, inputs), source=b["ref_src"])
 
@@ -992,4 +995,38 @@ def inspect_project(project: Path) -> dict:
             out["diagnostics"] += sc.diags
         except (ValueError, OSError) as e:
             out["diagnostics"].append({"level": "error", "file": rel, "line": 0, "msg": f"scene not parsed: {e}"})
+    return out
+
+
+def _png_colour(path: Path):
+    """Mean colour of the opaque pixels of an original sprite (Pillow optional; None without it)."""
+    try:
+        from PIL import Image
+    except ImportError:
+        return None
+    px = [p for p in Image.open(path).convert("RGBA").getdata() if p[3] >= 128]
+    if not px: return None
+    return [round(sum(p[i] for p in px) / len(px)) for i in range(3)]
+
+
+def looks(project: Path, cfg: dict) -> dict:
+    """GameObject name -> {"color": [r, g, b], "from": asset path} taken from the project's own sprites (SpriteRenderer
+    m_Sprite PNG) and materials (MeshRenderer _Color / _BaseColor). Presentation only: the host uses it for coloured
+    parts because local images cannot be shown in Roblox without an upload (never done automatically)."""
+    project = Path(project); sc = Scene(project, cfg["scene"]); out = {}
+    for g in sc.gos:
+        for c in g["components"]:
+            d = c["data"] if isinstance(c.get("data"), dict) else {}
+            refs = [d.get("m_Sprite")] if c["type"] == "SpriteRenderer" else (d.get("m_Materials") or []) if c["type"] == "MeshRenderer" else []
+            for ref in refs:
+                path = sc.guids.get(str((ref or {}).get("guid", "")).lower()) if isinstance(ref, dict) else None
+                if not path or not (project / path).is_file(): continue
+                rgb = None
+                if path.lower().endswith(".png"):
+                    rgb = _png_colour(project / path)
+                elif path.lower().endswith(".mat"):
+                    m = re.search(r"_(?:Base)?Color:\s*\{r:\s*([\d.]+),\s*g:\s*([\d.]+),\s*b:\s*([\d.]+)", (project / path).read_text(encoding="utf-8", errors="replace"))
+                    if m: rgb = [round(float(v) * 255) for v in m.groups()]
+                if rgb: out[g["name"]] = {"color": rgb, "from": path}; break
+            if g["name"] in out: break
     return out

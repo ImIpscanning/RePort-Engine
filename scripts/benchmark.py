@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from report import cli, core  # noqa: E402
 
-EXAMPLES = ["platformer", "lanes25d", "game3d"]
+EXAMPLES = ["platformer", "lanes25d", "game3d", "python_game", "cpp_game", "cs_game", "js_game", "godot_2d", "unity_2d", "unreal_project"]
 
 
 def bench(example, tmp):

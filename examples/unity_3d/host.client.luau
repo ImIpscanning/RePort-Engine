@@ -13,7 +13,14 @@ local Renderer3D = require(Runtime:WaitForChild("Renderer3D")) :: any
 local Camera3D = require(Runtime:WaitForChild("Camera3D")) :: any
 local Coords = require(Runtime:WaitForChild("Coords")) :: any
 local UI = require(Runtime:WaitForChild("UI")) :: any
-local Game = require(ReplicatedStorage:WaitForChild("Game")) :: any
+local GameModule = ReplicatedStorage:WaitForChild("Game")
+local Game = require(GameModule) :: any
+-- R restarts: the generated module keeps all game state in its upvalues and has no reset entry point,
+-- so a restart loads a fresh copy of it (the module requires nothing else)
+local function restart() Game = require(GameModule:Clone()) :: any end
+game:GetService("UserInputService").InputBegan:Connect(function(io, processed)
+	if not processed and io.KeyCode == Enum.KeyCode.R then restart() end
+end)
 
 local s = Coords.metresToStuds(1)
 -- shortcut: mesh kinds/colours keyed by GameObject name from Assets/Scenes/Arena.unity, upgrade when the adapter exports renderers
@@ -23,6 +30,10 @@ local looks = {
 	Platform = { size = Vector3.one, color = Color3.fromRGB(80, 120, 220) },
 	Crate = { size = Vector3.one, color = Color3.fromRGB(170, 120, 60) },
 }
+-- colours from the project's own materials (report/unity.py looks() -> GameConfig.looks) override the defaults above
+for name, l in (require(ReplicatedStorage:WaitForChild("GameConfig")) :: any).looks or {} do
+	if looks[name] then looks[name].color = Color3.fromRGB(l.color[1], l.color[2], l.color[3]) end
+end
 local renderer = Renderer3D.new()
 local objs: { [number]: any } = {}
 for i = 0, Game.ObjCount() - 1 do
@@ -60,4 +71,3 @@ end, function()
 	cam.update(Vector3.new(Game.Probe_px(), 0, -Game.Probe_pz()) * s)
 	hud.setText(`DIST {string.format("%.1f", Game.Probe_dist())}  TOUCHES {Game.Probe_touches()}  BOOSTS {Game.Probe_boosts()}`)
 end)
--- No restart: the generated Game module has no reset/restart entry point.

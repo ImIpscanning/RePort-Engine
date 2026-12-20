@@ -26,6 +26,9 @@ jobs:
       - name: Build packages
         run: |
           python -m build
+          python -m venv /tmp/wheelcheck && /tmp/wheelcheck/bin/pip install dist/*.whl
+          /tmp/wheelcheck/bin/report --version
+          /tmp/wheelcheck/bin/python -c "import importlib.resources as r; assert r.files('report').joinpath('js_ast.js').is_file(); assert r.files('report.roslyn').joinpath('CsDump.cs').is_file()"
           git archive --format=zip --prefix="RePort-Engine-${GITHUB_REF_NAME}/" -o "dist/RePort-Engine-${GITHUB_REF_NAME}-portable.zip" HEAD
       - name: Draft release
         env:

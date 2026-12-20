@@ -21,12 +21,18 @@
   "screenshots": [
    "evidence/studio/host_before.jpg",
    "evidence/studio/host_after.jpg"
-  ]
+  ],
+  "restart": {
+   "method": "R reloads a fresh copy of the generated Game module",
+   "observed": "score 100, Coin_4 hidden (taken), runner at x=351 studs -> after R score 0, runner x=15.7, all 6 coins visible (Transparency 0)",
+   "evidence": "execute_luau probe of workspace instances in the running client",
+   "note": "2026-12-19 second session: Studio's 3D viewport rendered black (environment issue, also the sky); HUD and live instance data were read instead"
+  }
  },
  "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [
-  "coins are not drawn (pawn arrays, no getters); placeholder parts; no restart entry point; Space action effect not visible in screenshots",
   "Studio trace (trace block) predates the read-only getters added to the generated module; local evidence after the change is demonstrated",
-  "Unity/Unreal official editors not run: references are RePort stand-ins"
+  "Unity/Unreal official editors not run: references are RePort stand-ins",
+  "coins drawn from read-only host_getters (verified as instances in Studio, not by screenshot)"
  ]
 }

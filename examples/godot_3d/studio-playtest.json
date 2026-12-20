@@ -25,6 +25,7 @@
  },
  "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [
-  "no HUD; no restart; jump not observed on screen"
+  "no HUD; jump not observed on screen",
+  "R restart (fresh module copy) added 2026-12-19 but not exercised in Studio for this case"
  ]
 }

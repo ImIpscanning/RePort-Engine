@@ -17,6 +17,11 @@ public:
 	virtual void Tick(float DeltaTime) override;
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
+	// read-only views for presentation (HUD / Roblox host); they do not change state
+	int32 GetNumCoins() const { return NumCoins; }
+	FVector GetCoinLocation(int32 Index) const { return CoinLocations[Index]; }
+	bool IsCoinTaken(int32 Index) const { return CoinTaken[Index]; }
+
 	UFUNCTION(BlueprintCallable, Category = "Runner")
 	void MoveRight(float Value);
 

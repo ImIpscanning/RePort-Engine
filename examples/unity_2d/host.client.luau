@@ -11,12 +11,25 @@ local Runtime = ReplicatedStorage:WaitForChild("RePortRuntime")
 local GameLoop = require(Runtime:WaitForChild("GameLoop")) :: any
 local Renderer2D = require(Runtime:WaitForChild("Renderer2D")) :: any
 local UI = require(Runtime:WaitForChild("UI")) :: any
-local Game = require(ReplicatedStorage:WaitForChild("Game")) :: any
+local GameModule = ReplicatedStorage:WaitForChild("Game")
+local Game = require(GameModule) :: any
+-- R restarts: the generated module keeps all game state in its upvalues and has no reset entry point,
+-- so a restart loads a fresh copy of it (the module requires nothing else)
+local function restart() Game = require(GameModule:Clone()) :: any end
+game:GetService("UserInputService").InputBegan:Connect(function(io, processed)
+	if not processed and io.KeyCode == Enum.KeyCode.R then restart() end
+end)
 
 local S = 2 -- studs per Unity unit
 local renderer = Renderer2D.new({ studsPerTile = S, unitsPerTile = 1, levelTiles = { 0, 0 }, boxUnits = { 1, 1 } },
 	function(_x: number, _y: number): number return 0 end)
 
+-- colours sampled from the project's own sprites by report/unity.py looks() (GameConfig.looks); grey if none
+local cfgLooks = (require(ReplicatedStorage:WaitForChild("GameConfig")) :: any).looks or {}
+local function lookColor(name: string, fallback: Color3): Color3
+	local l = cfgLooks[name]
+	return if l then Color3.fromRGB(l.color[1], l.color[2], l.color[3]) else fallback
+end
 local player
 local parts: { [any]: Part } = {}
 for i = 0, Game.ObjCount() - 1 do
@@ -24,8 +37,7 @@ for i = 0, Game.ObjCount() - 1 do
 	if go.name == "Player" then
 		player = go
 	elseif go.name ~= "Main Camera" then
-		local color = if go.name == "Ground" then Color3.fromRGB(92, 64, 51)
-			elseif string.find(go.name, "Gem") then Color3.fromRGB(255, 210, 60) else Color3.fromRGB(180, 180, 180)
+		local color = lookColor(go.name, Color3.fromRGB(180, 180, 180))
 		local p = renderer.addMarker(0, 0, color)
 		p.Name = `Placeholder_{go.name}`
 		local sc = go.transform.localScale
@@ -34,6 +46,8 @@ for i = 0, Game.ObjCount() - 1 do
 	end
 end
 assert(player, "unity_2d host: scene has no GameObject named Player")
+local playerPart = workspace:FindFirstChild("Player", true)
+if playerPart and playerPart:IsA("BasePart") then playerPart.Color = lookColor("Player", playerPart.Color) end
 
 local hud = UI.new(Players.LocalPlayer:WaitForChild("PlayerGui"))
 local function down(...: Enum.KeyCode): number
@@ -59,4 +73,3 @@ end, function()
 	end
 	hud.setText(`SCORE {Game.Probe_score()}  GEMS {Game.Probe_pickups()}  JUMPS {Game.Probe_jumps()}`)
 end)
--- No restart: the generated Game module has no reset/restart entry point.

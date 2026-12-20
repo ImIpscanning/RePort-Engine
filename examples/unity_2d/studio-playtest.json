@@ -21,11 +21,19 @@
   "screenshots": [
    "evidence/studio/host_before.jpg",
    "evidence/studio/host_after.jpg"
-  ]
+  ],
+  "restart": {
+   "method": "R reloads a fresh copy of the generated Game module",
+   "observed": "HUD SCORE 10 GEMS 1 JUMPS 1 -> SCORE 0 GEMS 0 JUMPS 0 after R",
+   "screenshots": [
+    "evidence/studio/restart_before.jpg",
+    "evidence/studio/restart_after.jpg"
+   ],
+   "note": "2026-12-19 second session: Studio's 3D viewport rendered black (environment issue, also the sky); HUD and live instance data were read instead"
+  }
  },
  "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [
-  "placeholder parts, no Unity sprites/materials imported; no restart entry point",
   "Unity/Unreal official editors not run: references are RePort stand-ins"
  ]
 }

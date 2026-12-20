@@ -23,4 +23,4 @@ P15 CLI grows with each phase; dashboard last.
 | P15 CLI + dashboard | done |
 | P16 real tests | 2D, 2.5D, 3D, Case A done; Case B (ROM) not started |
 | P17 performance | pipeline measured; Studio frame time pending |
-| Release | v0.1.0-alpha.1 prepared locally; GitHub remote awaits user authorization |
+| Release | v1.0.0-rc.1 prepared on main (not tagged); stable 1.0.0 waits for the open items in docs/RELEASE_CANDIDATE.md |

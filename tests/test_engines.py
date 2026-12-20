@@ -239,3 +239,19 @@ class EnginePipeline(unittest.TestCase):
             res = json.loads((Path(t) / "p/output/equivalence_report.json").read_text(encoding="utf-8"))
             self.assertEqual(res["verdict"], "insufficient-evidence")
             self.assertIn("reference-build", res["missing"][0])
+
+
+class UnityLooks(unittest.TestCase):
+    """Host colours come from the project's own sprites/materials (presentation only)."""
+    def test_material_and_sprite_colours(self):
+        import json
+        from report import unity
+        root = Path(__file__).resolve().parent.parent / "examples"
+        l3 = unity.looks(root / "unity_3d", json.loads((root / "unity_3d/report.game.json").read_text(encoding="utf-8")))
+        self.assertEqual(l3["Ground"], {"color": [76, 140, 76], "from": "Assets/Materials/Ground.mat"})  # _Color 0.3/0.55/0.3
+        try:
+            import PIL  # noqa: F401
+        except ImportError:
+            self.skipTest("Pillow not installed")
+        l2 = unity.looks(root / "unity_2d", json.loads((root / "unity_2d/report.game.json").read_text(encoding="utf-8")))
+        self.assertEqual(l2["Player"]["from"], "Assets/Sprites/player.png")

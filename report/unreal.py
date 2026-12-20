@@ -344,6 +344,12 @@ class Adapter:
         L.append(f"int ActorCount() {{ return {len(actors)}; }}")
         for ax in "XYZ":
             L.append(f"double Actor{ax}(int i) {{ if (!booted) Boot(); " + "".join(f"if (i == {i}) return (double)(actor{i}.GetActorLocation().{ax}); " for i in range(len(actors))) + "return 0.0; }")
+        # read-only host getters from report.game.json "host_getters": {"Name": "Actor.expr(i)"}; i is the index argument
+        for name, path in self.cfg.get("host_getters", {}).items():
+            head, _, rest = path.partition(".")
+            if head not in names or not re.fullmatch(r"[A-Za-z_]\w*", name):
+                self.err("report.game.json", 0, f"host getter {name}: bad name or no actor named {head}"); continue
+            L.append(f"double {name}(int i) {{ if (!booted) Boot(); return (double)(actor{names[head]}.{rest}); }}")
         return "\n".join(L) + "\n"
 
     def build(self):
@@ -354,6 +360,7 @@ class Adapter:
         spans.append((line, "<scene driver>"))
         src = "".join(parts) + self.driver()
         out["src"] = src
+        if getattr(self, "ref_only", False): return out  # the clang++ reference needs only the combined source
         if any(d["level"] == "error" for d in self.diags): return out
         code, doc, d = cppfront.compile_cpp(src, self.cfg.get("module", "UnrealPort"))
         for x in d:
@@ -407,7 +414,9 @@ def reference_trace(project: Path, cfg: dict, inputs=None, built=None):
     """clang++ builds the combined translation unit (real libc++, UB traps) and runs it. Executes user code."""
     import tempfile
     from . import equivalence
-    b = built or build(project, cfg)
+    if built is None:
+        a = Adapter(project, cfg); a.ref_only = True; built = a.build()
+    b = built
     if "src" not in b: raise RuntimeError("project does not build")
     with tempfile.TemporaryDirectory() as t:
         f = Path(t) / "unreal_ref.cpp"; f.write_text(b["src"], encoding="utf-8")

@@ -25,6 +25,7 @@
  },
  "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [
-  "no HUD beyond score; no restart"
+  "no HUD beyond score",
+  "R restart (fresh module copy) added 2026-12-19 but not exercised in Studio for this case"
  ]
 }
