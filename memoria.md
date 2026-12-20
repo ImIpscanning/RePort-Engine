@@ -132,3 +132,4 @@ python scripts/gen_claude_config.py && git diff --exit-code -- .claude
 - Unreal coins drawn (host_getters), Unity colours from own assets (unity.looks), R restart in engine hosts (verified unity_2d, unreal).
 - Studio viewport rendered black this session (environment); evidence via HUD/instance data.
 - RC notes: docs/RELEASE_CANDIDATE.md. Not tagged. B-14 external.
+- Tagged v1.0.0-rc.1 on 2b7393d (user request 2026-12-19); release workflow 50559183658 success; GitHub release is a DRAFT pre-release (not published).
