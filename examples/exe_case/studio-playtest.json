@@ -1,58 +1,44 @@
 {
-  "date": "2026-12-16",
-  "tool": "official Roblox Studio MCP (start_stop_play, user_keyboard_input, execute_luau read-only probes, get_console_output)",
-  "built_from_commit": "ee56556",
-  "place": "output/place/Game.rbxlx built by `report pipeline`",
-  "not_checked": [
-    "win/lose condition",
-    "respawn",
-    "menus (none exist)",
-    "audio (none)",
-    "server/client errors under multiple players",
-    "visual comparison with the reference (the EXE draws nothing)"
+ "case": "exe_case",
+ "date": "2026-12-20",
+ "trace": {
+  "verdict": "demonstrated",
+  "frames_compared": 397,
+  "mismatches": 0,
+  "first_mismatch": null,
+  "max_abs_error": {},
+  "tolerance": {},
+  "executed_in": "Roblox Studio, Play mode (server), official MCP",
+  "run_id": "e6da81c30434",
+  "studio_frames": 397,
+  "complete": true,
+  "console_errors": [],
+  "restored_user_place": false,
+  "not_reopened": null,
+  "notes": [
+   "reference = own executable platformer.exe sha256 0c68837650d4071e"
+  ]
+ },
+ "host_check": {
+  "executed_in": "Roblox Studio Play mode, client view, official MCP (user_keyboard_input + screen_capture)",
+  "date": "2026-12-20",
+  "keyboard": "D (hold), Space",
+  "observed": "ground, ledge, gem and player render; HUD SCORE 0; D moves the player right and the side camera follows; console empty",
+  "console_errors": [],
+  "screenshots": [
+   "evidence/studio/host_after.jpg",
+   "evidence/studio/host_before.jpg"
   ],
-  "status": "PLAYABLE_WITH_LIMITATIONS",
-  "checks": [
-    {
-      "check": "start",
-      "result": "pass",
-      "observed": "Play started; console empty"
-    },
-    {
-      "check": "logic in Studio vs EXE",
-      "action": "30 x Game.step(0,1,0) in the Studio client",
-      "result": "pass",
-      "observed": "x,y,score = 1232,2848,0; the EXE with the same 30 inputs prints 1232 2848 0"
-    },
-    {
-      "check": "full trace in Studio vs EXE (automated)",
-      "action": "`report playtest output/v4/exe_case --close-open-place`: 397-frame trace in Play mode (server)",
-      "result": "pass",
-      "observed": "verdict demonstrated, 397 frames, 0 mismatches; console errors: 0; user place reopened: True",
-      "run_id": "49ab5618aaed"
-    },
-    {
-      "check": "host draws the reconstructed level",
-      "action": "Play; list RePort2D parts on the client",
-      "result": "pass",
-      "observed": "tiles from reconstructed solid(): platform row 9 tx 6-10, ground rows 12-15, pit gap at tx 20-22; Player at (9.50,-46.25); HUD 'SCORE 0'"
-    },
-    {
-      "check": "keyboard moves the player",
-      "action": "hold D 1.5 s",
-      "result": "pass",
-      "observed": "Player X 9.50 -> 43.25"
-    },
-    {
-      "check": "jump",
-      "action": "hold Space, sample Y every 0.1 s",
-      "result": "pass",
-      "observed": "Y alternates between -46.25 (ground) and -42.69 (peak); console empty"
-    }
-  ],
-  "limitations": [
-    "the host is the platformer's hand-written adaptation layer (ADAPTED); its config values come from the reconstructed collides()/solid(), the level height 16 and the gem marker position are display choices",
-    "manual checks were driven through the official MCP by Claude; movement correctness is covered by the automated trace, not by these manual steps"
-  ],
-  "host_added": "2026-12-16 (after the first record)"
+  "restart": {
+   "status": "NOT_APPLICABLE",
+   "reason": "the reconstructed game has no lose, win or reset state and the host has no restart key"
+  }
+ },
+ "status": "PLAYABLE_WITH_LIMITATIONS",
+ "limitations": [
+  "the host is the platformer's hand-written adaptation layer (ADAPTED); its config values come from the reconstructed collides()/solid(), the level height 16 and the gem marker position are display choices",
+  "manual checks were driven through the official MCP by Claude; movement correctness is covered by the automated trace, not by these manual steps",
+  "jump and gem pickup not visible in this session's captures (covered by EXE-oracle trace tests)",
+  "no restart: the game has no lose/reset state"
+ ]
 }

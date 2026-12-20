@@ -1,38 +1,49 @@
 {
  "case": "unreal_project",
- "date": "2026-12-19",
+ "date": "2026-12-20",
  "trace": {
   "verdict": "demonstrated",
   "frames_compared": 341,
   "mismatches": 0,
+  "first_mismatch": null,
+  "max_abs_error": {},
+  "tolerance": {},
   "executed_in": "Roblox Studio, Play mode (server), official MCP",
-  "run_id": "15cf6647d937",
+  "run_id": "deb1a5c0bbfa",
   "studio_frames": 341,
   "complete": true,
   "console_errors": [],
+  "restored_user_place": false,
+  "not_reopened": null,
   "notes": [
    "reference = the project's own scripts built natively against RePort's unreal stand-in (report/unreal.py); checks the transformation, not the real engine's behaviour"
   ]
  },
  "host_check": {
   "executed_in": "Roblox Studio Play mode, client view, official MCP (user_keyboard_input + screen_capture)",
-  "observed": "lane floor, runner and marker render; HUD score/coins/combo; D strafes to the lane clamp (|Y|=300 cm, floor edge); camera behind runner",
+  "date": "2026-12-20",
+  "keyboard": "A (hold), D (hold), R",
+  "observed": "lane, runner, coins and sky render; the camera follows the runner forward; A/D steer across the lane; a coin pickup gives SCORE 0->100, COINS 0->1; console empty",
   "console_errors": [],
   "screenshots": [
+   "evidence/studio/host_after.jpg",
    "evidence/studio/host_before.jpg",
-   "evidence/studio/host_after.jpg"
+   "evidence/studio/host_restart_after.jpg",
+   "evidence/studio/host_restart_before.jpg"
   ],
   "restart": {
-   "method": "R reloads a fresh copy of the generated Game module",
-   "observed": "score 100, Coin_4 hidden (taken), runner at x=351 studs -> after R score 0, runner x=15.7, all 6 coins visible (Transparency 0)",
-   "evidence": "execute_luau probe of workspace instances in the running client",
-   "note": "2026-12-19 second session: Studio's 3D viewport rendered black (environment issue, also the sky); HUD and live instance data were read instead"
+   "observed": "R: SCORE/COINS back to 0, runner at start, coins restored",
+   "date": "2026-12-20",
+   "screenshots": [
+    "evidence/studio/host_restart_before.jpg",
+    "evidence/studio/host_restart_after.jpg"
+   ]
   }
  },
  "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [
-  "Studio trace (trace block) predates the read-only getters added to the generated module; local evidence after the change is demonstrated",
-  "Unity/Unreal official editors not run: references are RePort stand-ins",
-  "coins drawn from read-only host_getters (verified as instances in Studio, not by screenshot)"
+  "the game has no lose condition; restart is the host's R key",
+  "placeholder parts; .uasset/.umap are not converted",
+  "Unreal editor not run: references are RePort stand-ins (B-14)"
  ]
 }

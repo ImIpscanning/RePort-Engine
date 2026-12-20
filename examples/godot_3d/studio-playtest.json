@@ -1,31 +1,49 @@
 {
  "case": "godot_3d",
- "date": "2026-12-19",
+ "date": "2026-12-20",
  "trace": {
   "verdict": "demonstrated",
   "frames_compared": 500,
   "mismatches": 0,
+  "first_mismatch": null,
+  "max_abs_error": {},
+  "tolerance": {},
   "executed_in": "Roblox Studio, Play mode (server), official MCP",
-  "run_id": "71bf5e18a494",
+  "run_id": "781000e15180",
   "studio_frames": 500,
   "complete": true,
   "console_errors": [],
+  "restored_user_place": false,
+  "not_reopened": null,
   "notes": [
    "reference = the original project run in Godot 4.8-stable headless (tools/godot), fixed 60 fps"
   ]
  },
  "host_check": {
   "executed_in": "Roblox Studio Play mode, client view, official MCP (user_keyboard_input + screen_capture)",
-  "observed": "first run showed only sky (host transposed the row-major Godot basis, camera looked up); fixed in host, rebuilt, re-played: ground, player and rotating platform render; D moves player; no HUD in this example",
+  "date": "2026-12-20",
+  "keyboard": "D (hold), Space, R",
+  "observed": "ground, player cube and moving platform render with the chase camera; D moves the player right; the platform moves on its own between captures; console empty",
   "console_errors": [],
   "screenshots": [
+   "evidence/studio/host_after.jpg",
    "evidence/studio/host_before.jpg",
-   "evidence/studio/host_after.jpg"
-  ]
+   "evidence/studio/host_restart_after.jpg",
+   "evidence/studio/host_restart_before.jpg"
+  ],
+  "restart": {
+   "observed": "R: player back at its start position, platform cycle restarts",
+   "date": "2026-12-20",
+   "screenshots": [
+    "evidence/studio/host_restart_before.jpg",
+    "evidence/studio/host_restart_after.jpg"
+   ]
+  }
  },
  "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [
-  "no HUD; jump not observed on screen",
-  "R restart (fresh module copy) added 2026-12-19 but not exercised in Studio for this case"
+  "no HUD",
+  "jump (Space) not visible in the captures of this session",
+  "the game has no lose condition; restart is the host's R key"
  ]
 }

@@ -23,14 +23,20 @@ real engines. Installing Unity Editor needs a Unity ID and licence acceptance in
 Games account and its EULA. Claude cannot create those accounts or accept those terms. Unblock: the user installs the
 editors (or says where they are), then the adapters can be compared against real Play-mode traces.
 
-## B-15 — Restart paths not exercised on screen (open)
+## B-15 — Restart paths not exercised on screen (resolved 2026-12-20)
 Studio host playtests (2026-12-19) covered render, keyboard, collisions, camera and HUD. Restart/Game Over was reached
 only for retro cases; the Unity/Unreal generated modules expose no reset entry point.
 
-## B-16 — Studio Play viewport renders dark (open, environment)
+## B-16 — Studio Play viewport renders dark (resolved 2026-12-20, environment)
 2026-12-20 ~18:00: after nine clean on-screen sessions, every Play capture (unreal_project, then unity_3d which had
 rendered minutes earlier) shows only a dark grey viewport with the Roblox menu chrome and player list; the HUD and game
 logic keep running (camera, parts and lighting values checked with execute_luau). Not caused by the places. Same
 symptom as the 2026-12-19 dark captures, which went away when the Studio window was visible. Unblock: bring the Studio
 window to the front (not minimised/covered); then replay unreal_project, godot_2d, godot_3d, platformer, game3d,
 lanes25d, exe_case, exe_tiles. No screenshot from this state is used as evidence.
+
+Resolved: about 15 minutes later Play rendered normally again with no change to the places; unreal_project, godot_2d,
+godot_3d, platformer, game3d, lanes25d, exe_case and exe_tiles were then played and recorded. Cause not identified.
+
+B-15 resolved: restart (game over → new game, or the host's R key) seen on screen for all 14 matrix cases; the five
+older C cases (platformer, game3d, lanes25d, exe_case, exe_tiles) have no lose/reset state, recorded as N/A.

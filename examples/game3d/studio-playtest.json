@@ -1,36 +1,41 @@
 {
-  "date": "2026-12-16",
-  "tool": "official Roblox Studio MCP (start_stop_play, user_keyboard_input, execute_luau read-only probes, get_console_output)",
-  "built_from_commit": "ee56556",
-  "place": "output/place/Game.rbxlx built by `report pipeline`",
-  "not_checked": [
-    "win/lose condition",
-    "respawn",
-    "menus (none exist)",
-    "audio (none)",
-    "server/client errors under multiple players",
-    "visual comparison with the reference"
+ "case": "game3d",
+ "date": "2026-12-20",
+ "trace": {
+  "verdict": "demonstrated",
+  "frames_compared": 920,
+  "mismatches": 0,
+  "first_mismatch": null,
+  "max_abs_error": {},
+  "tolerance": {},
+  "executed_in": "Roblox Studio, Play mode (server), official MCP",
+  "run_id": "32dd645158a0",
+  "studio_frames": 920,
+  "complete": true,
+  "console_errors": [],
+  "restored_user_place": false,
+  "not_reopened": null,
+  "notes": []
+ },
+ "host_check": {
+  "executed_in": "Roblox Studio Play mode, client view, official MCP (user_keyboard_input + screen_capture)",
+  "date": "2026-12-20",
+  "keyboard": "W (hold), Space",
+  "observed": "ground, start block, two crates with coins and the player render; HUD COINS 0/3; holding W moves the player and the chase camera follows (start block and crates leave the view); console empty",
+  "console_errors": [],
+  "screenshots": [
+   "evidence/studio/host_after.jpg",
+   "evidence/studio/host_before.jpg"
   ],
-  "status": "PLAYABLE_WITH_LIMITATIONS",
-  "checks": [
-    {
-      "check": "start",
-      "result": "pass",
-      "observed": "Play started; HUD 'COINS 0/3'; console empty"
-    },
-    {
-      "check": "input+movement+camera",
-      "action": "hold W 1.2 s, then D 0.8 s",
-      "result": "pass",
-      "observed": "camera (0,13.47,28.19) -> (20.01,13.47,-2.67): moved forward (-Z) and right (+X)"
-    },
-    {
-      "check": "console errors",
-      "result": "pass",
-      "observed": "no output"
-    }
-  ],
-  "limitations": [
-    "coin pickup and jump not exercised in Studio (covered by Luau trace tests)"
-  ]
+  "restart": {
+   "status": "NOT_APPLICABLE",
+   "reason": "game3d.c has no lose, win or reset state and the host has no restart key"
+  }
+ },
+ "status": "PLAYABLE_WITH_LIMITATIONS",
+ "limitations": [
+  "coin pickup and jump not exercised in Studio (covered by Luau trace tests)",
+  "W walks away from the crates from the spawn view, so forward on screen is not toward the coins",
+  "no restart: the game has no lose/reset state"
+ ]
 }

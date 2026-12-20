@@ -113,5 +113,7 @@
    "msg": "Math.Sin/Cos/Exp/... call the C runtime on both sides; results can differ in the last bit across platforms",
    "file": "<UnityEngine shim>"
   }
- ]
+ ],
+ "built_from_commit": "26d32c2",
+ "uncommitted_changes_possible": true
 }

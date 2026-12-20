@@ -1,40 +1,43 @@
 {
-  "date": "2026-12-16",
-  "tool": "official Roblox Studio MCP; `report playtest` (open_place, start_stop_play, get_console_output) and, for the visual check, user_keyboard_input + an execute_luau read-only probe",
-  "built_from_commit": "a140157 + uncommitted dev/v4 changes (committed together with this record)",
-  "place": "output/place/Game.rbxlx built by `report pipeline examples/exe_tiles`; playtest place = same tree + RePortTraceProbe.server.luau",
-  "status": "PLAYABLE_WITH_LIMITATIONS",
-  "checks": [
-    {
-      "check": "logic + framebuffer in Studio vs EXE (automated)",
-      "action": "`report playtest output/v4/exe_tiles --close-open-place`: 638-frame trace driven by a server script in Play mode",
-      "result": "pass",
-      "observed": "verdict demonstrated, 638 frames, 0 mismatches on x,y,score,fbhash,vx,vy,ground; console errors: 0; user place reopened: True",
-      "run_id": "cbbb9e5b2d0b"
-    },
-    {
-      "check": "host draws the framebuffer",
-      "action": "Play, hold D for 1.5 s, read the EditableImage back on the client",
-      "result": "pass",
-      "observed": "128x96 EditableImage shown at 768x576; 8 distinct colours = the 8 palette entries (sky 6ca0dc 9936 px, brick 8b5a2b 1400, grass 3fa34d 308, coin f2c230 112, others); HUD 'SCORE 0'"
-    },
-    {
-      "check": "on-screen image vs EXE framebuffer (visual, at rest)",
-      "action": "Play with no input for 4 s; hash the RGB bytes of the host's EditableImage (ReadPixelsBuffer) and compare with the EXE's --fb after 600 idle frames decoded through the recovered palette (h = (h*31 + byte) % 1000003 over R,G,B of all 12288 pixels)",
-      "result": "pass",
-      "observed": "Studio 900618 (and 900618 one second later), EXE reference 900618; 12288/12288 pixels opaque. The EXE framebuffer is identical after 600 and 1200 idle frames"
-    }
-  ],
-  "not_checked": [
-    "movement caused by the manual key press (movement is covered by the automated trace, not by this manual step)",
-    "audio (none)",
-    "multiple players",
-    "frame time on low-end devices",
-    "on-screen image during movement (only the settled idle frame was compared; moving frames are covered by the per-frame framebuffer hash inside the logic)",
-    "the Roblox viewport itself (scaling/resampling of the ImageLabel) - the compared image is the EditableImage content"
-  ],
-  "limitations": [
-    "on-screen colours assume 0x00RRGGBB (channel order not established by the binary)",
-    "the host is a hand-written adaptation layer (ADAPTED), not reconstructed code"
+ "case": "exe_tiles",
+ "date": "2026-12-20",
+ "trace": {
+  "verdict": "demonstrated",
+  "frames_compared": 638,
+  "mismatches": 0,
+  "first_mismatch": null,
+  "max_abs_error": {},
+  "tolerance": {},
+  "executed_in": "Roblox Studio, Play mode (server), official MCP",
+  "run_id": "bd50af58fd3d",
+  "studio_frames": 638,
+  "complete": true,
+  "console_errors": [],
+  "restored_user_place": false,
+  "not_reopened": null,
+  "notes": [
+   "reference = own executable tiles.exe sha256 f591e89faeab6d5f"
   ]
+ },
+ "host_check": {
+  "executed_in": "Roblox Studio Play mode, client view, official MCP (user_keyboard_input + screen_capture)",
+  "date": "2026-12-20",
+  "keyboard": "D (hold), Space",
+  "observed": "tile level, brick platforms, coins and player sprite render; HUD SCORE 0; D moves right, Space jumps onto the left brick platform and collects its coin: SCORE 0->10, coin removed; console empty",
+  "console_errors": [],
+  "screenshots": [
+   "evidence/studio/host_after.jpg",
+   "evidence/studio/host_before.jpg"
+  ],
+  "restart": {
+   "status": "NOT_APPLICABLE",
+   "reason": "the reconstructed game has no lose, win or reset state and the host has no restart key"
+  }
+ },
+ "status": "PLAYABLE_WITH_LIMITATIONS",
+ "limitations": [
+  "on-screen colours assume 0x00RRGGBB (channel order not established by the binary)\r",
+  "the host is a hand-written adaptation layer (ADAPTED), not reconstructed code",
+  "no restart: the game has no lose/reset state"
+ ]
 }

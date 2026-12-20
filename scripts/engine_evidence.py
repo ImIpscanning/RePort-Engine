@@ -74,6 +74,9 @@ def main(argv=None):
     dest = ROOT / "output" / "evidence" / case.name; dest.mkdir(parents=True, exist_ok=True)
     (dest / "evidence.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
     if a.record:
+        import subprocess
+        commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+        out.update(built_from_commit=commit, uncommitted_changes_possible=True)
         (case / "evidence").mkdir(exist_ok=True)
         (case / "evidence" / "latest.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps({k: out[k] for k in ("frames_total", "all_demonstrated", "mutations_detected")} |

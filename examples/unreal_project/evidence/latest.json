@@ -118,5 +118,7 @@
    "msg": "cos: the C library and Luau may differ in the last bit (not correctly rounded)",
    "file": "<Unreal stub>"
   }
- ]
+ ],
+ "built_from_commit": "26d32c2",
+ "uncommitted_changes_possible": true
 }
