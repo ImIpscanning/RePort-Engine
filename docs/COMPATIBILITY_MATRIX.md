@@ -24,7 +24,7 @@ Live version: `python -m report compatibility` (from report/registry.py). Compat
 | ROMs NES/GB/GBC/GBA without source | yes (header: platform, CPU, mapper/title) | no | no | no CPU translation; an emulator would never be presented as a port |
 | PNG sprite sheets | yes | slice, hash, dedupe | yes | Roblox image ids require upload (never automatic) |
 | glTF/GLB, OBJ, FBX, .blend | yes | FBX + .blend via Blender | yes (6 cases, round trip) | Studio import pending (B-04) |
-| Audio (wav/ogg/mp3) | yes | no | no | ffmpeg present, not wired |
+| Audio (wav/ogg/mp3/flac) | yes | yes: `report assets` → OGG Vorbis via ffmpeg (report/audio.py) | conversion verified by re-probe (tests/test_audio.py) | status stays `converted-locally`: Roblox upload needs explicit approval; no example game uses audio, so playback in Studio is not verified; docs/AUDIO.md |
 
 ## Documented transforms and unavoidable differences
 - 3D: source metres (or mm) → studs, 1 stud = 0.28 m; FBX export axis forward −Z, up Y; Blender scenes Z-up converted by the exporter. Verified by re-import (size, hierarchy, bones, frame range).

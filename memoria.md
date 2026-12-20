@@ -151,3 +151,16 @@ Next: commit+push; restart/screenshots for the other cases (lua/python/retro nee
 - On-screen host sessions recorded with studio_record.py: cpp_game, lua_game, cs_game, python_game, ts_game, snes_homebrew 18/18; js_game 17/18 (restart not reached: only hazard is the drone in the middle gap).
 - Tips: execute_luau runs a fresh module copy (cannot read the host's live state); retro pickups need the player centre on the tile; studio_id changes after close_place (list_roblox_studios); save_place before close_place.
 - Queue: js_game restart; gb, nes, unity_2d, unity_3d, unreal, godot_2d, godot_3d, platformer, game3d, lanes25d, exe_case, exe_tiles sessions; restart-leak test; benchmarks median/p95; external projects; V1 docs; independent audit; rc.2 artifacts (no stable).
+
+## Checkpoint 2026-12-20 c — FINAL AUTONOMOUS (after 5ba1206)
+- Pushed: 26d32c2 (unity host restart fix, leak check, benchmarks, subset_scan, external projects), d42c43d (all remaining
+  Studio sessions; 14/14 matrix cases 18/18), 5ba1206 (rc.2 version + CHANGELOG + release.yml SHA256SUMS/prerelease
+  split; luau non-ASCII path fix + test). CI on d42c43d green; 5ba1206 pending at time of writing.
+- Studio: all 19 examples played on the current runtime. Five old C cases have no reset state → restart N/A.
+  Studio dark viewport (B-16) cleared by itself; if it recurs, wait/reopen, never use dark captures.
+- rc.2 artifacts built locally from 5ba1206 in output/rc2/dist (wheel, sdist, portable zip, SHA256SUMS). NOT tagged:
+  tagging v1.0.0-rc.2 needs the user's go-ahead (rc.1 was tagged on request). Stable not published.
+- Wheel checked in a venv under a path with spaces + 'ñ': lua_game insufficient-evidence (no lua outside clone, correct),
+  platformer demonstrated with llvm-mingw on PATH.
+- Remaining: independent audit (running) → V1_FINAL_AUDIT, fix CRITICAL/HIGH; V1_FINAL_CHECKLIST, V1_RELEASE_READINESS,
+  V1_TEST_MATRIX, EN/ES guides; RELEASE_CANDIDATE.md for rc.2; final Spanish report with verdict.

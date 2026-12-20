@@ -64,13 +64,13 @@ Verificado significa que una prueba automática o un comando registrado se ejecu
 | Importación de modelos en Studio, comparación de la imagen de Roblox en pantalla con una referencia | ⛔ todavía no |
 | Informes de inventario, perfil, compatibilidad, fidelidad y jugabilidad (`report scan`, y al exportar) | ✅ fidelidad lógica a partir de trazas; el resto de dimensiones figura como NOT_TESTED |
 | ROM homebrew de principio a fin (caso B) | ⛔ no iniciado |
-| Linux / macOS | ⚠️ el instalador tiene builds fijados, pero **no se han probado** en esos sistemas (la matriz de CI está configurada, no ejecutada) |
+| Linux / macOS | ⚠️ pruebas unitarias en CI (ubuntu-latest, macos-latest); Studio, Blender, Godot y referencias retro solo en Windows |
 | Frontends de C++, C#, JS/TS, Python, GDScript; importadores de Unity, Unreal o Godot | ❌ solo se reconocen, no se convierten |
 
 ## Requisitos
 
 - Python ≥ 3.11 y git.
-- La plataforma principal es Windows 10/11 x64. Linux x64 y macOS arm64 tienen builds fijados, pero no se han probado.
+- La plataforma principal es Windows 10/11 x64. Linux x64 y macOS se prueban en CI (GitHub Actions: pruebas unitarias en ubuntu-latest y macos-latest, Python 3.11 y 3.13); Studio, Blender, Godot y las referencias retro solo se han ejecutado en Windows.
 - Opcional: Roblox Studio (Windows/macOS) para pruebas dentro de Studio.
 - Espacio en disco: unos 60 MB para las herramientas obligatorias. Todo (`-Optional`: Blender, clang, Node, REA, JDK, Ghidra) ocupa unos 3 GB.
 
