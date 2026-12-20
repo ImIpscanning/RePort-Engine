@@ -789,7 +789,11 @@ class GDFront:
             ty = self.decl_type(s)
             if s["value"] is None: val = self.default(ty, L)
             else:
-                x, vt = self.expr(s["value"]); val = self.coerce(x, ty, vt)
+                try:
+                    x, vt = self.expr(s["value"]); val = self.coerce(x, ty, vt)
+                except Unsupported:
+                    self.locals[-1][s["name"]] = ty  # the name exists anyway: report only the initializer, not every later use
+                    raise
             self.locals[-1][s["name"]] = ty
             return [N("local", names=[mangle(s["name"])], values=[val], line=L)]
         if t == "const":

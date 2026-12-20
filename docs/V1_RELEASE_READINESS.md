@@ -12,10 +12,19 @@ unchanged since, only docs). Not tagged; tagging needs the maintainer.
 | Regression tests; CI green | met on 5ba1206 (3 OS × Python 3.11/3.13 + integrations, docs, security) | GitHub Actions |
 | Clean install; wheel outside the repo | met (venv, path with spaces and 'ñ') | memoria.md checkpoint c |
 | Packages | wheel, sdist, portable zip, SHA256SUMS built locally | output/rc2/dist (gitignored) |
-| Independent external tests for advertised capabilities | **partial** | 2 external projects run; both outside subsets (docs/V1_EXTERNAL_PROJECTS.md); no external project converts unmodified |
+| Independent external tests for advertised capabilities | **NOT MET** | 3 external projects (C 2048.c, Python snake, official Godot `2d/pong`), all outside the subsets: UNSUPPORTED with located diagnostics; no third-party code converts unmodified (docs/V1_EXTERNAL_PROJECTS.md) |
 | Performance measured | met (pipeline); in-Studio frame time not benchmarked | docs/V1_BENCHMARKS.md |
 | Experimental separated | Unity/Unreal EXPERIMENTAL (B-14) | COMPATIBILITY_MATRIX |
-| Open MEDIUM risks | 2 (permission guard placement; Studio attestations) | V1_FINAL_AUDIT |
+| Open audit findings | none above LOW; MEDIUM #1 closed by decision D-V1-01, #2 fixed | V1_FINAL_AUDIT |
+| Regressions | 173/173, 0 skipped; acceptance exit 0; verify ok; audit ok | 2026-12-20 |
 
-Assessment: READY_FOR_RELEASE_CANDIDATE. Not READY_FOR_STABLE: no external project converts without manual adaptation,
-and the MEDIUM permission-guard item should be closed before 1.0.0.
+## Verdict: not ready for 1.0.0 stable
+Every verifiable §30 criterion is met except independent external evidence. Declaring 1.0.0 would require reading that
+criterion as satisfied by correct rejections, which lowers it. Version stays 1.0.0-rc.2 (not tagged).
+
+What would close it (maintainer choice, not done here):
+1. Find third-party projects written within a subset (or a Godot project using only supported node types) and convert
+   them unmodified; or
+2. Explicitly redefine the advertised scope of 1.0.0 as "games authored for RePort's subsets" and accept the external
+   results as conformance of the rejection path; or
+3. Extend the subsets (e.g. Godot Area2D/signals) — feature work beyond V1 stabilisation.

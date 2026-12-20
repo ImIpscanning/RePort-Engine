@@ -13,3 +13,16 @@ re-checked by the main agent where marked. No CRITICAL or HIGH finding.
 
 Not covered by the audit: translation correctness of each frontend beyond tests, uir.py, adapters, runtime Luau,
 studio_mcp.py, README/matrix claims vs code. These remain covered only by the test suite and evidence scripts.
+
+## Re-verification (read-only subagent, snapshot of 6fbc61b) — 2026-12-20
+Confirmed #1 (no code path in report/ reaches a runner on input/ files except through `cli.reference_trace()`; every
+call site listed) and #2 (69 screenshot hashes recomputed, 0 mismatches). No CRITICAL or HIGH in d42c43d..6fbc61b.
+
+| # | Severity | Finding | Disposition |
+|---|---|---|---|
+| D | LOW | `scripts/acceptance.py` exited 0 with failing cells. | **Fixed**: exits 1 when any cell is FAIL (N/A with a reason does not count). |
+| E | LOW | Hash check was opt-in: a record without `screenshot_sha256` skipped it. | **Fixed**: every recorded screenshot needs a hash, else `render` fails. |
+| F | LOW | In a clean checkout without tools and pipeline outputs, 87 of 172 tests skip. | **Documented**: release counts come from the clone with tools and outputs: 173 run, 173 passed, 0 skipped (`scripts/test_summary.py`, 2026-12-20). CI reports its own skip counts per job. |
+
+Also fixed after the external Godot run: a rejected `var` initializer no longer makes every later use of that name an
+error (report/gdfront.py; tests/test_godot.py `test_rejected_initializer_does_not_cascade`).

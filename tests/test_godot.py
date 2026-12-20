@@ -82,6 +82,11 @@ class Lowering(unittest.TestCase):
         lines = sorted({x["line"] for x in errors(d)})
         self.assertEqual(lines, [3, 4, 5, 6, 7, 8, 10, 11, 12, 15], d)
 
+    def test_rejected_initializer_does_not_cascade(self):
+        # the local still exists after its initializer is rejected: one error, not one per later use
+        _, _, d = gdfront.compile_gd("extends Node\nfunc f():\n\tvar n := String(name)\n\tvar a = n\n\treturn n\n", "m")
+        self.assertEqual([x["line"] for x in errors(d)], [3])
+
     def test_unsupported_node_type_and_inheritance(self):
         _, _, d = gdfront.compile_gd("extends CharacterBody2D\nfunc _physics_process(delta):\n\tmove_and_slide()\n", "m")
         self.assertEqual([x["line"] for x in errors(d)][:1], [1])

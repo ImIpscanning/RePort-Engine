@@ -139,6 +139,8 @@ def check(case, root=ROOT):
     shots = [ex / s for s in (hc or {}).get("screenshots", [])]
     shot_res = [screenshot_ok(p) for p in shots]
     want = (hc or {}).get("screenshot_sha256") or {}  # recorded at session time: the image must not change afterwards
+    shot_res += [(False, f"{s.relative_to(ex).as_posix()}: no recorded sha256") for s in shots
+                 if s.relative_to(ex).as_posix() not in want]
     shot_res += [(False, f"{n}: sha256 differs from the recorded one") for n, h in want.items()
                  if not (ex / n).is_file() or hashlib.sha256((ex / n).read_bytes()).hexdigest() != h]
     ok("render", bool(hc and shots) and all(s[0] for s in shot_res),
@@ -181,7 +183,7 @@ if __name__ == "__main__":
     results = {case: check(case) for _, case in CASES}
     sys.stdout.reconfigure(encoding="utf-8")
     if "--json" in sys.argv:
-        print(json.dumps(results, indent=1, ensure_ascii=False)); sys.exit(0)
+        print(json.dumps(results, indent=1, ensure_ascii=False)); sys.exit(1 if any(v[0] == 'FAIL' for r in results.values() for v in r.values()) else 0)
     t = table(results)
     print(t); print(failures(results))
     if "--write" in sys.argv:
@@ -195,3 +197,4 @@ if __name__ == "__main__":
                 f"{t}\n\n### Failing cells\n\n{failures(results) or '(none)'}\n")
         s = s[:s.index(head)] + body if head in s else s.rstrip() + "\n\n" + body
         doc.write_text(s, encoding="utf-8", newline="\n")
+    sys.exit(1 if any(v[0] == 'FAIL' for r in results.values() for v in r.values()) else 0)  # failing cells fail the command (after --write, so the doc still updates)
