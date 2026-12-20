@@ -120,3 +120,8 @@ python scripts/gen_claude_config.py && git diff --exit-code -- .claude
 - Pushed 6a2fe73: Godot frontend/adapter, Studio traces for all engine cases. Acceptance matrix 14/14 with all 12 artifacts.
 - Hosts not played in Studio for C++/C#/JS/TS/Unity/Unreal/Godot (status NOT_TESTED in studio-playtest.json); Unity/Unreal have no host.
 - Remaining V5: Group 4 checks (Asset Engine/audio/Fidelity v3/Playability), independent audit, CI check, final per-technology table.
+
+## Checkpoint d (2026-12-19)
+- Studio screen+keyboard host playtests done for cpp/cs/js/ts/godot_2d/godot_3d/unity_2d/unity_3d/unreal (screenshots in examples/*/evidence/studio). Fixed Renderer2D boolean solidity, Godot basis order, chat over HUD.
+- Audio Engine + Unity/Unreal hosts merged (4e388d1). Clean-install guards, RC notes docs/RELEASE_CANDIDATE.md (2b5cabb). CI 9/9 on 4e388d1.
+- Pending: independent audit, perf pass (scripts/benchmark.py), dashboard polish, B-14 Unity/Unreal editors (user).
