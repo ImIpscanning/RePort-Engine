@@ -1,30 +1,47 @@
 {
  "case": "cs_game",
- "date": "2026-12-19",
+ "date": "2026-12-20",
  "trace": {
   "verdict": "demonstrated",
   "frames_compared": 400,
   "mismatches": 0,
+  "first_mismatch": null,
+  "max_abs_error": {},
+  "tolerance": {},
   "executed_in": "Roblox Studio, Play mode (server), official MCP",
-  "run_id": "8d0ed3e78662",
+  "run_id": "be1eb9451a32",
   "studio_frames": 400,
   "complete": true,
   "console_errors": [],
+  "restored_user_place": false,
+  "not_reopened": null,
   "notes": [
    "reference = .NET 10.0.16 (csc from SDK 10.0.405) running Game.cs"
   ]
  },
  "host_check": {
   "executed_in": "Roblox Studio Play mode, client view, official MCP (user_keyboard_input + screen_capture)",
-  "observed": "first run showed every tile solid (Renderer2D treated boolean SolidAt false as solid); fixed in runtime/2d/Renderer2D.luau, rebuilt, re-played: platforms, gems and patrol render, Space starts (Ready->Playing), D moves/jumps, a patrol hit LIVES 3->2",
+  "date": "2026-12-20",
+  "keyboard": "D, A (hold), Space",
+  "observed": "platforms, gems, patrol and player render; camera follows; D/A move, Space jumps; gem pickups SCORE 0->200 with waves 1->6; falls and patrol contact LIVES 3->1->0 -> GameOver; platforms collide",
   "console_errors": [],
   "screenshots": [
+   "evidence/studio/host_after.jpg",
    "evidence/studio/host_before.jpg",
-   "evidence/studio/host_after.jpg"
-  ]
+   "evidence/studio/host_restart_after.jpg",
+   "evidence/studio/host_restart_before.jpg"
+  ],
+  "restart": {
+   "observed": "GameOver -> Space -> SCORE 0, LIVES 3, WAVE 1, Playing (the game's own Reset)",
+   "date": "2026-12-20",
+   "screenshots": [
+    "evidence/studio/host_restart_before.jpg",
+    "evidence/studio/host_restart_after.jpg"
+   ]
+  }
  },
  "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [
-  "no restart key exercised"
+  "entities are coloured cubes (the C# game has no art assets)"
  ]
 }

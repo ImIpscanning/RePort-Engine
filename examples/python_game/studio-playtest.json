@@ -1,31 +1,48 @@
 {
  "case": "python_game",
- "date": "2026-12-16",
+ "date": "2026-12-20",
  "trace": {
   "verdict": "demonstrated",
   "frames_compared": 370,
   "mismatches": 0,
+  "first_mismatch": null,
+  "max_abs_error": {},
+  "tolerance": {},
   "executed_in": "Roblox Studio, Play mode (server), official MCP",
-  "run_id": "9e48871ff335",
+  "run_id": "5e2edf70d3d6",
   "studio_frames": 370,
   "complete": true,
   "console_errors": [],
-  "restored_user_place": true,
+  "restored_user_place": false,
+  "not_reopened": null,
   "notes": [
    "reference = CPython 3.14.5 running game.py"
   ]
  },
  "host_check": {
-  "how": "Generated Game.rbxlx opened in Studio via the official MCP, Play, client-side read-only probes (execute_luau) and user_keyboard_input",
-  "at_start": "player (7.00, -20.50) studs; 5 visible markers (4 coins + 1 enemy); HUD 'SCORE    14  LIVES 3  COINS 4' (one coin under the spawn is collected while landing, same as the idle suite)",
-  "after_input": "D held 1.2 s + Space: player (77.00, -40.50) studs; HUD 'SCORE    26  LIVES 3  COINS 3'",
-  "console": "empty",
-  "camera": "Scriptable, CFrame at the player + (0,0,90); RePort2D folder holds 60 parts",
-  "visual": "NOT VERIFIED: screen_capture during Play returned only the HUD (dark viewport); the 3D scene was not captured"
+  "executed_in": "Roblox Studio Play mode, client view, official MCP (user_keyboard_input + screen_capture)",
+  "date": "2026-12-20",
+  "keyboard": "D, A (hold)",
+  "observed": "platforms, coins, enemy and player render; camera follows; D/A move; coin pickup SCORE 14->76, COINS 4->3; platforms and level edge collide; falling into a gap costs a life (LIVES 3->2->1) and respawns",
+  "console_errors": [],
+  "screenshots": [
+   "evidence/studio/host_after.jpg",
+   "evidence/studio/host_before.jpg",
+   "evidence/studio/host_restart_after.jpg",
+   "evidence/studio/host_restart_before.jpg"
+  ],
+  "restart": {
+   "observed": "last life lost -> the game re-initialises itself (no game-over screen in this game): SCORE 14, LIVES 3, COINS 4, enemy back - same as a fresh start",
+   "date": "2026-12-20",
+   "screenshots": [
+    "evidence/studio/host_restart_before.jpg",
+    "evidence/studio/host_restart_after.jpg"
+   ]
+  }
  },
  "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [
-  "scene rendering not visually verified in a screenshot",
-  "host is hand-written glue (generated game logic only)"
+  "the game has no game-over or win screen: losing the last life restarts immediately (game design, reproduced as is)",
+  "the player spawns overlapping a coin, so every game starts at SCORE 14 (game design, reproduced as is)"
  ]
 }

@@ -1,30 +1,38 @@
 {
  "case": "js_game",
- "date": "2026-12-19",
+ "date": "2026-12-20",
  "trace": {
   "verdict": "demonstrated",
   "frames_compared": 442,
   "mismatches": 0,
+  "first_mismatch": null,
+  "max_abs_error": {},
+  "tolerance": {},
   "executed_in": "Roblox Studio, Play mode (server), official MCP",
-  "run_id": "228a063e3ab5",
+  "run_id": "28216c12978c",
   "studio_frames": 442,
   "complete": true,
   "console_errors": [],
+  "restored_user_place": false,
+  "not_reopened": null,
   "notes": [
    "reference = node (pinned in tools.lock.json) running game.js"
   ]
  },
  "host_check": {
   "executed_in": "Roblox Studio Play mode, client view, official MCP (user_keyboard_input + screen_capture)",
-  "observed": "title HUD, Space starts (TITLE->PLAY); D+Space moves, jumps, collects stars (SCORE 27, STARS 5->3); platforms collide; camera follows",
+  "date": "2026-12-20",
+  "keyboard": "Space (start/jump), D, A (hold)",
+  "observed": "TITLE -> Space -> PLAY; platforms, stars, drone and player render; camera follows; D/A move, Space jumps; star pickups SCORE 0->27->41, BEST updates, STARS 5->3->2; level boundaries and platforms collide (the 1-tile corridor is too low for the 2-tile player)",
   "console_errors": [],
   "screenshots": [
+   "evidence/studio/host_after.jpg",
    "evidence/studio/host_before.jpg",
-   "evidence/studio/host_after.jpg"
+   "evidence/studio/host_play.jpg"
   ]
  },
  "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [
-  "Game Over/restart not reached in this session"
+  "restart not exercised in this session: three attempts did not lose a life (the only hazard is the drone in the middle gap; the bottom pit is too narrow to enter)"
  ]
 }

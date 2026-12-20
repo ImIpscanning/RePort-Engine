@@ -1,31 +1,48 @@
 {
  "case": "lua_game",
- "date": "2026-12-16",
+ "date": "2026-12-20",
  "trace": {
   "verdict": "demonstrated",
   "frames_compared": 400,
   "mismatches": 0,
+  "first_mismatch": null,
+  "max_abs_error": {},
+  "tolerance": {},
   "executed_in": "Roblox Studio, Play mode (server), official MCP",
-  "run_id": "2e67251a0a73",
+  "run_id": "f445b6bd29d9",
   "studio_frames": 400,
   "complete": true,
   "console_errors": [],
-  "restored_user_place": true,
+  "restored_user_place": false,
+  "not_reopened": null,
   "notes": [
-   "reference = Lua 5.4 interpreter (lua.EXE, pinned in tools.lock.json) running game.lua"
+   "reference = Lua 5.4 interpreter (pinned in tools.lock.json) running game.lua"
   ]
  },
  "host_check": {
-  "how": "Generated Game.rbxlx opened in Studio via the official MCP, Play, client-side read-only probes (execute_luau) and user_keyboard_input",
-  "at_start": "ship (40.00, -30.00) studs; HUD 'SCORE     0  LIVES 3  x0  PRESS SPACE' (menu state); RePort2D holds 83 parts",
-  "after_input": "Space held 1.8 s with D for 0.3 s: menu -> play, ship (73.50, -46.38) studs, 8 visible orb/drone markers, HUD 'SCORE     0  LIVES 3  x0  '",
-  "console": "empty",
-  "visual": "NOT VERIFIED by screenshot (screen_capture during Play shows only the HUD)"
+  "executed_in": "Roblox Studio Play mode, client view, official MCP (user_keyboard_input + screen_capture)",
+  "date": "2026-12-20",
+  "keyboard": "Space (start, thrust), A/D (rotate)",
+  "observed": "arena, ship, orbs (gold) and drones (purple) render; camera follows the ship; thrust moves it, arena walls stop it; orbs collected SCORE 0->108; drone hits LIVES 3->1->0 -> GAME OVER",
+  "console_errors": [],
+  "screenshots": [
+   "evidence/studio/host_after.jpg",
+   "evidence/studio/host_before.jpg",
+   "evidence/studio/host_restart_after.jpg",
+   "evidence/studio/host_restart_before.jpg"
+  ],
+  "restart": {
+   "observed": "GAME OVER -> Space -> menu with SCORE 0, LIVES 3, orbs and drones cleared (the game's own M.reset)",
+   "date": "2026-12-20",
+   "screenshots": [
+    "evidence/studio/host_restart_before.jpg",
+    "evidence/studio/host_restart_after.jpg"
+   ]
+  }
  },
  "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [
-  "scene rendering not visually verified in a screenshot",
-  "marker pool shows at most 12 orbs and 4 drones",
-  "the ship is drawn as a box (no rotation shown); the direction is only in the game state"
+  "the ship is drawn as an axis-aligned cube, so its heading (rotated with A/D) is not visible on screen",
+  "entities left on screen at GAME OVER stay drawn until restart (the game stops updating them)"
  ]
 }
