@@ -244,3 +244,22 @@ class SNESHeader(unittest.TestCase):
             bad = bytearray(rom); bad[h + 0x1C] ^= 1
             (Path(t) / "bad.sfc").write_bytes(bytes(bad))
             self.assertIsNone(detect.sniff(Path(t) / "bad.sfc"))  # complement mismatch: not accepted as SNES
+
+
+class DependencyStates(unittest.TestCase):
+    """report tools: MISSING / CORRUPTED / VERSION_MISMATCH / EXTERNAL_VERIFIED come from evidence, not presence."""
+    def test_states_from_evidence(self):
+        import hashlib, json, tempfile
+        from pathlib import Path
+        from report import tooling
+        spec = tooling.lock()["tools"]["roblox-types"]
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            self.assertEqual(tooling.status(root, probe=False)["tools"]["roblox-types"]["state"], "MISSING")
+            f = root / spec["dest"]; f.parent.mkdir(parents=True); f.write_text("-- not the pinned file")
+            self.assertEqual(tooling.status(root)["tools"]["roblox-types"]["state"], "VERSION_MISMATCH")
+            self.assertEqual(tooling.adopt(root), [])  # a mismatch is never adopted
+            (root / ".installed.json").write_text(json.dumps({"rojo": {"version": spec["version"] and tooling.lock()["tools"]["rojo"]["version"]}}))
+            self.assertEqual(tooling.status(root, probe=False)["tools"]["rojo"]["state"], "CORRUPTED")  # record without files
+            sha = spec["platforms"]["any"]["sha256"]
+            self.assertNotEqual(hashlib.sha256(f.read_bytes()).hexdigest(), sha)

@@ -4,7 +4,7 @@ from pathlib import Path
 from . import core, detect, compiler, assets, studio, equivalence, blender, audio, registry, rea, frontends, uir, retro, snes
 
 ROOT = Path(__file__).resolve().parent.parent
-RUNTIME = ROOT / "runtime"
+RUNTIME = core.DATA_ROOT / "runtime"
 TOOLS = ["python", "node", "git", "rojo", "luau", "luau-analyze", "blender", "ffmpeg", "stylua", "selene", "lune", "gcc", "clang"]
 MAX_IMPORT_BYTES = 512 * 1024 * 1024  # resource budget for an import
 
@@ -503,7 +503,8 @@ def main(argv=None):
     su.add_argument("tools", nargs="*", help="tool names (default: required ones)")
     su.add_argument("--optional", action="store_true", help="also install every optional tool for this platform")
     su.add_argument("--force", action="store_true", help="reinstall even if present")
-    sub.add_parser("tools", help="pinned vs installed tool versions")
+    tp = sub.add_parser("tools", help="pinned vs installed tool versions (states: MANAGED, EXTERNAL_VERIFIED, ...)")
+    tp.add_argument("--adopt", action="store_true", help="record EXTERNAL_VERIFIED tools as managed (no download)")
     db = sub.add_parser("dashboard", help="write a static HTML status dashboard")
     db.add_argument("projects", nargs="*"); db.add_argument("-o", "--output", default="output/dashboard.html")
     db.add_argument("--no-probe", action="store_true", help="skip the live Studio MCP probe")
@@ -546,7 +547,7 @@ def main(argv=None):
             return out({"dashboard": str(o.resolve())})
         if a.cmd == "tools":
             from . import tooling
-            return out(tooling.status())
+            return out({"adopted": tooling.adopt(), **tooling.status()} if a.adopt else tooling.status())
         if a.cmd == "capabilities": return out({**doctor(), "adapters": registry.matrix()})
         if a.cmd == "integrations": return out(integrations())
         if a.cmd == "agents": return out(agents())

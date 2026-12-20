@@ -1,7 +1,7 @@
 {
  "case": "godot_2d",
  "lang": "gdscript",
- "date": "2026-12-19",
+ "date": "2026-12-20",
  "reference": "Godot Godot_v4.8-stable_win64_console headless, --fixed-fps 60, real main loop, original project (scratch copy)",
  "port": "generated Luau game module under luau CLI",
  "dimensionality": "2d",

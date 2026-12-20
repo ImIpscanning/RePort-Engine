@@ -29,13 +29,16 @@ function Renderer3D.new(parent: Instance?)
 
 	local self = {}
 	function self.add(id: number, spec: Spec): PVInstance
+		if instances[id] then self.remove(id) end -- re-adding an id must not leave the old instance rendering
 		local inst: PVInstance
 		if spec.model then
 			local source = ReplicatedStorage:FindFirstChild(spec.model)
 			if not source or not source:IsA("PVInstance") then
 				error(`Renderer3D: no Model/Part named '{spec.model}' in ReplicatedStorage`, 2)
 			end
-			inst = source:Clone()
+			local clone = source:Clone()
+			if not clone then error(`Renderer3D: '{spec.model}' is not Archivable and cannot be cloned`, 2) end
+			inst = clone
 		else
 			local p = Instance.new("Part")
 			p.Size = spec.size or Vector3.one

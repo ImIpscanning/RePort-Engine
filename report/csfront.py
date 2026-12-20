@@ -9,7 +9,7 @@ from pathlib import Path
 from . import core
 
 ROOT = Path(__file__).resolve().parents[1]
-CACHE = ROOT / "output" / "csharp"  # gitignored: helper build, dotnet home
+CACHE = core.CACHE_ROOT / "csharp"  # gitignored: helper build, dotnet home
 HELPER_SRC = Path(__file__).parent / "roslyn" / "CsDump.cs"
 
 

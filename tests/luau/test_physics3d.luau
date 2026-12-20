@@ -1,6 +1,17 @@
 local Physics3D = require("../../runtime/3d/Physics3D")
 
 return function(test)
+	test("walking on a floor whose top rounds badly keeps moving (no edge teleport)", function(t)
+		-- floor top 0.1 and half height 0.35: (0.1 + 0.35) - 0.35 < 0.1 in binary floating point
+		local w = Physics3D.newWorld({ 0, -10, 0 })
+		table.insert(w.statics, { min = { -50, -1, -5 }, max = { 50, 0.1, 5 } })
+		local b = Physics3D.newBody({ 0, 2, 0 }, { 0.7, 0.7, 0.7 })
+		table.insert(w.bodies, b)
+		for _ = 1, 120 do Physics3D.step(w, 1 / 60) end
+		b.vel[1] = 3
+		for _ = 1, 60 do b.vel[1] = 3; Physics3D.step(w, 1 / 60) end
+		t.ok(b.pos[1] > 2.9 and b.pos[1] < 3.1, `x = {b.pos[1]} (expected about 3)`)
+	end)
 	test("falls under gravity and lands on a static floor", function(t)
 		local w = Physics3D.newWorld({ 0, -10, 0 })
 		table.insert(w.statics, { min = { -10, -1, -10 }, max = { 10, 0, 10 } })

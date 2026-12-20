@@ -38,6 +38,9 @@ jobs:
         run: python scripts/doctor.py
       - name: Python + Luau suites (compiler, IR, equivalence, runtimes, installer)
         run: python -m report verify
+      - name: Test counts (run / passed / failed / skipped, with skip reasons)
+        run: python scripts/test_summary.py --json test-summary.json >> "$GITHUB_STEP_SUMMARY" || true
+        shell: bash
       - name: Static checks (byte-compile; Roblox-aware Luau typecheck runs inside the suite)
         run: python -m compileall -q report scripts tests
 
@@ -67,6 +70,15 @@ jobs:
           python-version: "3.13"
       - name: Requirement matrix / registry / docs consistency
         run: python -m report audit
+      - name: Wheel works outside the clone (runtime, lock and helpers packaged)
+        run: |
+          python -m pip install -q build && python -m build --wheel -o /tmp/dist
+          python -m venv /tmp/wv && /tmp/wv/bin/pip install -q /tmp/dist/*.whl
+          cd /tmp && cp -r "$GITHUB_WORKSPACE/examples/python_game" /tmp/src
+          /tmp/wv/bin/report --version
+          /tmp/wv/bin/report pipeline /tmp/src /tmp/proj > /tmp/pipe.json || { cat /tmp/pipe.json; exit 1; }
+          test -f /tmp/proj/output/place/Game.rbxlx
+          test ! -e /tmp/wv/lib/python3.13/site-packages/report/output
       - name: Schemas (manifests, game configs, lock, plugin)
         run: |
           python - <<'PY'

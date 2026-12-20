@@ -1,7 +1,7 @@
 {
  "case": "unreal_project",
  "engine": "unreal",
- "date": "2026-12-19",
+ "date": "2026-12-20",
  "reference": "clang version 23.1.8 (https://github.com/llvm/llvm-project.git 8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3): RePort Unreal stub + pre-passed sources + driver, flags -std=c++17 -O0 -static -ffp-contract=off -fsanitize=signed-integer-overflow,integer-divide-by-zero,float-cast-overflow -fsanitize-trap=all -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST",
  "reference_scope": "RePort's shim/stub semantics, not the real engine (verifies the transformation only)",
  "port": "generated Luau under luau CLI",

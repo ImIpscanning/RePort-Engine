@@ -1,10 +1,10 @@
 """Reproducible tool installer: downloads only the pinned URLs in tools.lock.json, verifies sha256, extracts into the
 configured tools dir (core.TOOLS_ROOT). Never touches the global PATH; never runs downloaded install scripts."""
-import json, os, platform, shutil, stat, subprocess, sys, tarfile, urllib.request, zipfile
+import hashlib, json, os, re, platform, shutil, stat, subprocess, sys, tarfile, urllib.request, zipfile
 from pathlib import Path
 from . import core
 
-LOCK = core.REPO_ROOT / "tools.lock.json"
+LOCK = core.DATA_ROOT / "tools.lock.json"
 
 
 class ToolError(core.ReportError):
@@ -145,7 +145,7 @@ def install_one(name, spec, root: Path, key, force=False):
         if not npm.exists():
             raise ToolError(f"{name} needs node in the tools dir: install 'node' first")
         env = dict(os.environ, PATH=str(npm.parent) + os.pathsep + os.environ.get("PATH", ""))
-        lockdir = core.REPO_ROOT / spec["lockfile_dir"]  # committed package-lock.json: every package pinned by sha512 integrity
+        lockdir = core.DATA_ROOT / spec["lockfile_dir"]  # committed package-lock.json: every package pinned by sha512 integrity
         dest.mkdir(parents=True, exist_ok=True)
         for f in ("package.json", "package-lock.json"): shutil.copyfile(lockdir / f, dest / f)
         # run inside dest: `npm ci --prefix` mis-reads some lockfiles ("Missing: <pkg>@ from lock file")
@@ -212,14 +212,59 @@ def install(names=None, optional=False, force=False, root=None):
     return {"platform": key, "tools_dir": str(root), "results": results, "ok": all(r["status"] != "failed" for r in results)}
 
 
-def status(root=None):
+# version probes for tools present in the tools dir without an install record: (executable, args, regex)
+PROBES = {"rojo": ("rojo", ["--version"], r"Rojo (\S+)"), "luau-lsp": ("luau-lsp", ["--version"], r"^(\S+)"),
+          "llvm-mingw": ("clang", ["--version"], r"clang version (\S+)"), "blender": ("blender", ["--version"], r"Blender (\S+)")}
+STATES = ("MANAGED", "EXTERNAL_VERIFIED", "VERSION_MISMATCH", "MISSING", "CORRUPTED", "UNSUPPORTED", "UNVERIFIED")
+
+
+def _probe_version(name, spec, root: Path):
+    """(state, evidence) for a tool present without an install record. Only a checksum or a version string counts."""
+    art = _artifact(spec, "any") or {}
+    if spec.get("file"):
+        f = root / spec["dest"]
+        ok = art.get("sha256") and hashlib.sha256(f.read_bytes()).hexdigest() == art["sha256"]
+        return ("EXTERNAL_VERIFIED", "sha256 matches tools.lock.json") if ok else ("VERSION_MISMATCH", "sha256 differs from tools.lock.json")
+    if name not in PROBES: return "UNVERIFIED", "present, but this tool has no version probe (no --version)"
+    exe, args, rx = PROBES[name]
+    path = core.which(exe)
+    if not path: return "UNVERIFIED", f"{exe} not resolvable"
+    try:
+        r = subprocess.run([path, *args], capture_output=True, text=True, timeout=120, encoding="utf-8", errors="replace")
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return "CORRUPTED", f"{exe} did not run: {e}"
+    m = re.search(rx, r.stdout + r.stderr, re.M)
+    if not m: return "UNVERIFIED", f"{exe} printed no version"
+    found = m[1]
+    return ("EXTERNAL_VERIFIED" if found in spec["version"] else "VERSION_MISMATCH"), f"{exe} reports {found}"
+
+
+def status(root=None, probe=True):
     root, key = Path(root or core.TOOLS_ROOT), platform_key()
     st = installed(root)
     out = {}
     for n, s in lock()["tools"].items():
         rec = st.get(n)
+        present = _present(s, root)
+        provided = bool("npm" in s or "git" in s or _artifact(s, key))
+        if rec:
+            state, ev = ("MANAGED", rec.get("source", "installed by report setup")) if rec["version"] == s["version"] else ("VERSION_MISMATCH", f"record {rec['version']}")
+            if not present: state, ev = "CORRUPTED", "install record exists but its files are missing (run report setup)"
+        elif present:
+            state, ev = _probe_version(n, s, root) if probe else ("UNVERIFIED", "not probed")
+        else:
+            state, ev = ("MISSING", "not installed") if provided else ("UNSUPPORTED", f"no pinned artifact for {key}")
         out[n] = {"pinned": s["version"], "required": bool(s.get("required")),
-                  "installed": rec["version"] if rec else ("unmanaged" if _present(s, root) else None),
-                  "current": bool(rec and rec["version"] == s["version"]),
-                  "provided_for_platform": bool("npm" in s or "git" in s or _artifact(s, key))}
+                  "installed": rec["version"] if rec else ("unmanaged" if present else None),
+                  "current": state == "MANAGED", "state": state, "evidence": ev, "provided_for_platform": provided}
     return {"platform": key, "tools_dir": str(root), "tools": out}
+
+
+def adopt(root=None):
+    """Record EXTERNAL_VERIFIED tools as managed (source: adopted after a checksum/version check). Nothing is downloaded."""
+    root = Path(root or core.TOOLS_ROOT); st = installed(root); done = []
+    for n, v in status(root)["tools"].items():
+        if v["state"] == "EXTERNAL_VERIFIED":
+            st[n] = {"version": v["pinned"], "source": f"adopted: {v['evidence']}"}; done.append(n)
+    if done: _state_path(root).write_text(json.dumps(st, indent=1), encoding="utf-8")
+    return done

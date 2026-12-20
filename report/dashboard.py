@@ -18,7 +18,8 @@ th{color:var(--mute);font-weight:500}.pill{display:inline-block;padding:1px 8px;
 .bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:6px 0 10px}.bar span{display:block}
 small{color:var(--mute)}code{color:#c8d3f5}
 """
-PILL = {"VERIFIED": "ok", "demonstrated": "ok", "installed": "ok", True: "ok", "IMPLEMENTED_NOT_VERIFIED": "info",
+PILL = {"MANAGED": "ok", "EXTERNAL_VERIFIED": "ok", "VERSION_MISMATCH": "warn", "MISSING": "bad", "CORRUPTED": "bad",
+        "UNVERIFIED": "warn", "NOT_PROBED": "info", "FAILED": "bad", "EXPERIMENTAL": "warn", "PARTIAL": "warn", "VERIFIED": "ok", "demonstrated": "ok", "installed": "ok", True: "ok", "IMPLEMENTED_NOT_VERIFIED": "info",
         "approximate": "info", "PARTIAL": "warn", "known-differences": "warn", "unmanaged": "warn", "BLOCKED": "bad",
         "incompatible": "bad", False: "bad", "insufficient-evidence": "warn", "UNSUPPORTED": "bad", "NOT_STARTED": "bad"}
 BAR = {"VERIFIED": "var(--ok)", "IMPLEMENTED_NOT_VERIFIED": "var(--info)", "PARTIAL": "var(--warn)", "BLOCKED": "var(--bad)",
@@ -85,7 +86,7 @@ def render(projects=(), integrations=None):
     bar = "".join(f'<span title="{s} {n}" style="width:{100 * n / total}%;background:{BAR[s]}"></span>' for s, n in counts.items() if n)
     req = "".join(f"<tr><td>{pill(s)}</td><td>{n}</td></tr>" for s, n in counts.items())
     tl = "".join(f"<tr><td><code>{html.escape(n)}</code></td><td>{html.escape(v['pinned'])}</td>"
-                 f"<td>{pill('installed' if v['current'] else ('unmanaged' if v['installed'] else (False if v['required'] else 'NOT_STARTED')), v['installed'] or 'absent')}</td></tr>"
+                 f"<td>{pill(v['state'])} <small>{html.escape(v['evidence'])}</small></td></tr>"
                  for n, v in tools["tools"].items())
     integ = ""
     for n, v in (integrations or {}).items():

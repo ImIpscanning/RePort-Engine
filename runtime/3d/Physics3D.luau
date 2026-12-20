@@ -24,10 +24,13 @@ function Physics3D.newWorld(gravity: { number }?): World
 	return { gravity = gravity or { 0, -196.2, 0 }, statics = {}, bodies = {} }
 end
 
+local EPS = 1e-9
+
 local function overlapsStatic(b: Body, s: Box): boolean
 	for i = 1, 3 do
 		local h = b.size[i] / 2
-		if b.pos[i] + h <= s.min[i] or b.pos[i] - h >= s.max[i] then
+		-- EPS: after a hit pos = max + h, and (max + h) - h can round just below max; resting contact is not overlap
+		if b.pos[i] + h <= s.min[i] + EPS or b.pos[i] - h >= s.max[i] - EPS then
 			return false
 		end
 	end

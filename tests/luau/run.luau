@@ -4,7 +4,7 @@
 local modules = {
 	"test_events", "test_state", "test_entities", "test_timers", "test_animation", "test_camera",
 	"test_save", "test_input", "test_diagnostics", "test_scene", "test_resources",
-	"test_collision2d", "test_tilemap", "test_parallax", "test_plane25d", "test_coords", "test_physics3d",
+	"test_collision2d", "test_tilemap", "test_parallax", "test_plane25d", "test_coords", "test_physics3d", "test_gameloop",
 }
 
 local function show(v: any): string

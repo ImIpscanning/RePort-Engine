@@ -1,7 +1,7 @@
 {
  "case": "unity_3d",
  "engine": "unity",
- "date": "2026-12-19",
+ "date": "2026-12-20",
  "reference": ".NET 10.0.16 (SDK 10.0.405): original scripts + RePort UnityEngine shim + reflection driver",
  "reference_scope": "RePort's shim/stub semantics, not the real engine (verifies the transformation only)",
  "port": "generated Luau under luau CLI",

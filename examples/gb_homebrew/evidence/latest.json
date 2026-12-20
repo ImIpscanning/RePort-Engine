@@ -34,6 +34,7 @@
     "screens_judged": 13,
     "screens_skipped_unstable": 70,
     "mismatching_screens": [],
+    "mismatching_screen_count": 0,
     "distinct_colours_seen": 4
    }
   },
@@ -56,6 +57,7 @@
     "screens_judged": 13,
     "screens_skipped_unstable": 69,
     "mismatching_screens": [],
+    "mismatching_screen_count": 0,
     "distinct_colours_seen": 4
    }
   },
@@ -78,6 +80,7 @@
     "screens_judged": 199,
     "screens_skipped_unstable": 128,
     "mismatching_screens": [],
+    "mismatching_screen_count": 0,
     "distinct_colours_seen": 4
    }
   },
@@ -100,6 +103,7 @@
     "screens_judged": 0,
     "screens_skipped_unstable": 326,
     "mismatching_screens": [],
+    "mismatching_screen_count": 0,
     "distinct_colours_seen": 4
    }
   },
@@ -122,6 +126,7 @@
     "screens_judged": 0,
     "screens_skipped_unstable": 124,
     "mismatching_screens": [],
+    "mismatching_screen_count": 0,
     "distinct_colours_seen": 4
    }
   }
@@ -224,7 +229,7 @@
    }
   ]
  },
- "recorded": "2026-12-17",
- "built_from_commit": "9b680a6",
+ "recorded": "2026-12-20",
+ "built_from_commit": "ed98d0c",
  "uncommitted_changes_possible": true
 }

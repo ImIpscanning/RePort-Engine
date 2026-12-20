@@ -133,3 +133,14 @@ python scripts/gen_claude_config.py && git diff --exit-code -- .claude
 - Studio viewport rendered black this session (environment); evidence via HUD/instance data.
 - RC notes: docs/RELEASE_CANDIDATE.md. Not tagged. B-14 external.
 - Tagged v1.0.0-rc.1 on 2b7393d (user request 2026-12-19); release workflow 50559183658 success; GitHub release is a DRAFT pre-release (not published).
+
+## Checkpoint 2026-12-20 — V1 stabilization (spec: docs/MASTER_STABILIZATION_V1.md)
+Done (uncommitted until the next commit):
+- Dependency states (report/tooling.py status/adopt, `report tools --adopt`, doctor, dashboard, test_tooling).
+- Wheel works outside a clone: core.IN_CLONE/DATA_ROOT/USER_HOME/CACHE_ROOT; runtime, tools.lock.json, locks/ shipped as report/_data; caches go to ~/.report-engine/cache. Verified: wheel in a fresh venv converted python_game (verdict demonstrated, Game.rbxl+rbxlx). CI step added (docs-and-schemas job).
+- Runtime audit (subagent) fixes: Physics3D EPS contact (regression test fails without fix: x=-49), GameLoop dt validation + clamp only on real backlog + hz assert, Renderer3D re-add leak + non-Archivable clone, UI fade onDone only on Completed. New tests/luau/test_gameloop.luau. Luau 59/59. Remaining audit items (MEDIUM/LOW: destroy methods, input gamepad/gameProcessed, Scene pause hooks, camera aspect, Timers/Events isolation) -> list in docs/V1_KNOWN_LIMITATIONS.md.
+- scripts/acceptance.py is functional (18 criteria, black-screenshot detection, commit-order staleness, retro suite verdicts). tests/test_acceptance.py: 6 negative tests OK.
+- scripts/test_summary.py (run/passed/failed/skipped + reasons), CI step.
+- Evidence re-recorded: unity_2d, unity_3d, unreal_project, godot_2d, godot_3d (rc=0). gb_homebrew re-record was running.
+- Studio: cpp_game played (no black capture; renders), restart via game logic verified LIVES 0->3; acceptance cpp_game 18/18.
+Next: commit+push; restart/screenshots for the other cases (lua/python/retro need host screenshots; godot/unity_3d restart); black-capture investigation result: not reproduced in a fresh Studio session; then V1_* docs, benchmarks median/p95, dashboard, final audit subagent, rc.2.

@@ -1,6 +1,6 @@
 {
  "case": "cpp_game",
- "date": "2026-12-19",
+ "date": "2026-12-20",
  "trace": {
   "verdict": "demonstrated",
   "frames_compared": 400,
@@ -19,9 +19,21 @@
   "observed": "level, HUD (score/lives/gems) and player render; D+Space moves and jumps; fell into a pit -> LIVES 3->2 'OUCH', respawn at start; gem pickup SCORE 10, GEMS 7->6; camera follows",
   "console_errors": [],
   "screenshots": [
+   "evidence/studio/host_after.jpg",
    "evidence/studio/host_before.jpg",
-   "evidence/studio/host_after.jpg"
-  ]
+   "evidence/studio/restart_after.jpg",
+   "evidence/studio/restart_before.jpg"
+  ],
+  "restart": {
+   "observed": "game over (LIVES 0, 'GAME OVER - PRESS JUMP') -> Space -> LIVES 3, level and gems reset; the game's own restart logic, not a host reload",
+   "date": "2026-12-20",
+   "keyboard": "Space, D (user_keyboard_input)",
+   "screenshots": [
+    "evidence/studio/restart_before.jpg",
+    "evidence/studio/restart_after.jpg"
+   ],
+   "console_errors": []
+  }
  },
  "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [

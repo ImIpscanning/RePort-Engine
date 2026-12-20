@@ -122,6 +122,10 @@ def sha256_file(path):
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+IN_CLONE = (REPO_ROOT / "pyproject.toml").exists() and (REPO_ROOT / "runtime").is_dir()
+# runtime/, tools.lock.json and locks/ ship inside the wheel as report/_data; a clone reads them from the checkout
+DATA_ROOT = REPO_ROOT if IN_CLONE else Path(__file__).resolve().parent / "_data"
+USER_HOME = Path.home() / ".report-engine"  # tools and caches of an installed (non-clone) copy
 LOCAL_CONFIG = REPO_ROOT / "report.local.json"  # per-user, git-ignored; see report.local.example.json
 
 
@@ -132,12 +136,13 @@ def tools_root():
     if not d and LOCAL_CONFIG.exists():
         d = json.loads(LOCAL_CONFIG.read_text(encoding="utf-8")).get("tools_dir")
     # an installed Claude Code plugin lives in a versioned cache dir that is replaced on update: keep tools per user
-    default = Path.home() / ".report-engine" / "tools" if "plugins" in REPO_ROOT.parts and "cache" in REPO_ROOT.parts else REPO_ROOT / "tools"
+    default = USER_HOME / "tools" if not IN_CLONE or ("plugins" in REPO_ROOT.parts and "cache" in REPO_ROOT.parts) else REPO_ROOT / "tools"
     p = Path(d).expanduser() if d else default
     return p if p.is_absolute() else REPO_ROOT / p
 
 
 TOOLS_ROOT = tools_root()
+CACHE_ROOT = REPO_ROOT / "output" if IN_CLONE else USER_HOME / "cache"  # never write into site-packages
 # per-OS layouts produced by scripts/setup (tools.lock.json); missing dirs are harmless
 _TOOL_DIRS = [TOOLS_ROOT / d for d in ("bin", "llvm-mingw/bin", "blender", "blender/Blender.app/Contents/MacOS", "node", "node/bin", "lua", "mesen", "gbdk/bin", "dotnet", "godot")]
 

@@ -568,7 +568,7 @@ def run_headless(project_dir: Path | None, spec: dict, extra_files: dict | None 
     the reference (Godot keeps running after them) are raised."""
     exe = godot_exe()
     if not exe: raise RuntimeError("Godot not installed (tools/godot)")
-    home = ROOT / "output" / "godot-home"; home.mkdir(parents=True, exist_ok=True)
+    home = core.CACHE_ROOT / "godot-home"; home.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, APPDATA=str(home), LOCALAPPDATA=str(home), HOME=str(home), XDG_DATA_HOME=str(home),
                XDG_CONFIG_HOME=str(home), XDG_CACHE_HOME=str(home))
     with tempfile.TemporaryDirectory(prefix="report-gd-", ignore_cleanup_errors=True) as t:

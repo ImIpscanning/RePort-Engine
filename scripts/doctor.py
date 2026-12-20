@@ -11,9 +11,9 @@ if "--json" in sys.argv:
 else:
     print(f"RePort Engine doctor  platform={d['platform']}  python={d['python']}\ntools dir: {d['tools_dir']}\n")
     for n, v in t["tools"].items():
-        mark = "ok " if v["current"] else ("~  " if v["installed"] else ("-- " if not v["required"] else "XX "))
+        mark = {"MANAGED": "ok ", "EXTERNAL_VERIFIED": "ok "}.get(v["state"], "~  " if v["installed"] else ("-- " if not v["required"] else "XX "))
         note = "" if v["provided_for_platform"] else "  (not provided for this platform: use the system package)"
-        print(f"  {mark}{n:13} pinned {v['pinned']:28} installed {v['installed'] or '-'}{note}")
+        print(f"  {mark}{n:13} pinned {v['pinned']:28} {v['state']:17} {v['evidence']}{note}")
     print("\ncapabilities:")
     for k, v in d["capabilities"].items():
         print(f"  {'yes' if v else 'no ':3} {k}")

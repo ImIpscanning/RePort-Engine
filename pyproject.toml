@@ -30,10 +30,18 @@ report = "report.cli:main"
 Documentation = "https://github.com/ImIpscanning/RePort-Engine#readme"
 
 [tool.setuptools]
-packages = ["report", "report.blender_scripts", "report.roslyn"]
+packages = ["report", "report.blender_scripts", "report.roslyn", "report._data", "report._data.runtime", "report._data.locks"]
+
+[tool.setuptools.package-dir]
+"report._data" = "."
+"report._data.runtime" = "runtime"
+"report._data.locks" = "locks"
 
 [tool.setuptools.package-data]
 report = ["js_ast.js"]
 "report.roslyn" = ["*.cs"]
+"report._data" = ["tools.lock.json"]
+"report._data.runtime" = ["**/*.luau"]
+"report._data.locks" = ["**/*.json"]
 # The Luau runtime, tools.lock.json, examples and Claude Code config live in the repository checkout;
 # the wheel is for `report` CLI use inside a clone (see README "Distribution").

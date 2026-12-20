@@ -12,6 +12,7 @@ export type Loop = {
 }
 
 local function advance(self: Loop, dt: number, simulate: () -> ()): number
+	if not (dt >= 0 and dt < math.huge) then return 0 end -- NaN/negative/inf dt would poison the accumulator forever
 	self.accumulator += dt
 	local n = 0
 	while self.accumulator >= self.stepSeconds and n < self.maxCatchUp do
@@ -20,13 +21,14 @@ local function advance(self: Loop, dt: number, simulate: () -> ()): number
 		n += 1
 		self.frames += 1
 	end
-	if n == self.maxCatchUp then
+	if n == self.maxCatchUp and self.accumulator >= self.stepSeconds then
 		self.accumulator = 0 -- drop backlog instead of spiralling on slow machines
 	end
 	return n
 end
 
 function GameLoop.new(hz: number, maxCatchUp: number?): Loop
+	assert(hz > 0 and (maxCatchUp == nil or maxCatchUp >= 1), "GameLoop.new: hz must be > 0 and maxCatchUp >= 1")
 	return {
 		stepSeconds = 1 / hz,
 		maxCatchUp = maxCatchUp or 5,

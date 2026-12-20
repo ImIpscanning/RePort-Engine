@@ -41,8 +41,8 @@ function UI.new(playerGui: Instance)
 	function self.fadeTo(opaque: boolean, seconds: number, onDone: (() -> ())?): Tween
 		local tween = TweenService:Create(fade, TweenInfo.new(seconds), { BackgroundTransparency = if opaque then 0 else 1 })
 		if onDone then
-			tween.Completed:Once(function()
-				onDone()
+			tween.Completed:Once(function(state)
+				if state == Enum.PlaybackState.Completed then onDone() end -- a cancelled fade must not trigger its callback
 			end)
 		end
 		tween:Play()
