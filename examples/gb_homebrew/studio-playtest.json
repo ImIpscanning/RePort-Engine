@@ -1,25 +1,45 @@
 {
  "case": "gb_homebrew",
- "date": "2026-12-17",
+ "date": "2026-12-20",
  "trace": {
   "verdict": "demonstrated",
   "frames_compared": 989,
   "mismatches": 0,
+  "first_mismatch": null,
+  "max_abs_error": {},
+  "tolerance": {},
   "executed_in": "Roblox Studio, Play mode (server), official MCP",
-  "run_id": "ac2eae24963f",
+  "run_id": "76d115990567",
   "studio_frames": 989,
   "complete": true,
   "console_errors": [],
+  "restored_user_place": false,
+  "not_reopened": null,
   "notes": [
    "reference = homebrew ROM lantern.gb sha256 4efbadafc07f9530 run headless in Mesen2 (pinned in tools.lock.json; comparison only, the port does not use it)"
   ]
  },
  "host_check": {
-  "how": "Generated Game.rbxlx (local copy in output/hostcheck/) opened in Studio via the official MCP, Play, user_keyboard_input, screen_capture of the Client view",
-  "at_start": "title screen 'LANTERN HOP' / 'PRESS START' with a brick floor, drawn at 160x144 x4 from the tiles read out of the ROM",
-  "after_input": "Enter, then D held 0.9 s: play scene, HUD 'S0010 L3 C3' (floor coin collected), player at the pit edge, enemy, door, 3 platforms and 3 coins drawn",
-  "console": "empty",
-  "visual": "VERIFIED in two Client screenshots (title and play); the pixel-level comparison with the ROM's screen is in evidence/latest.json"
+  "executed_in": "Roblox Studio Play mode, client view, official MCP (user_keyboard_input + screen_capture)",
+  "date": "2026-12-20",
+  "keyboard": "Return (START), arrows, Space (A/jump)",
+  "observed": "title LANTERN HOP -> START -> level: DMG-palette tiles, 4 coins, enemy, exit door, player and HUD render; Right moves, Space jumps (head bump under a platform); coin pickup S0000->S0010, C4->C3; falling into the pit costs a life with respawn L3->L2->L1->L0 -> GAME OVER screen",
+  "console_errors": [],
+  "screenshots": [
+   "evidence/studio/host_after.jpg",
+   "evidence/studio/host_before.jpg",
+   "evidence/studio/host_play.jpg",
+   "evidence/studio/host_restart_after.jpg",
+   "evidence/studio/host_restart_before.jpg"
+  ],
+  "restart": {
+   "observed": "GAME OVER -> START -> title -> START -> new game: S0000, L3, C4 with all coins restored and enemy back at start",
+   "date": "2026-12-20",
+   "screenshots": [
+    "evidence/studio/host_restart_before.jpg",
+    "evidence/studio/host_restart_after.jpg"
+   ]
+  }
  },
  "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [

@@ -23,16 +23,27 @@
   "executed_in": "Roblox Studio Play mode, client view, official MCP (user_keyboard_input + screen_capture)",
   "date": "2026-12-20",
   "keyboard": "Space (start/jump), D, A (hold)",
-  "observed": "TITLE -> Space -> PLAY; platforms, stars, drone and player render; camera follows; D/A move, Space jumps; star pickups SCORE 0->27->41, BEST updates, STARS 5->3->2; level boundaries and platforms collide (the 1-tile corridor is too low for the 2-tile player)",
+  "observed": "TITLE -> Space -> PLAY; platforms, stars, drone and player render; camera follows; D/A move, Space jumps; star pickups SCORE 0->27->41, BEST updates, STARS 5->3->2; stomping the drone gives +50 and removes it; jumping into the drone from below costs a life with respawn: LIVES 3->2->1->0; level boundaries and platforms collide",
   "console_errors": [],
   "screenshots": [
    "evidence/studio/host_after.jpg",
    "evidence/studio/host_before.jpg",
-   "evidence/studio/host_play.jpg"
-  ]
+   "evidence/studio/host_play.jpg",
+   "evidence/studio/host_restart_after.jpg",
+   "evidence/studio/host_restart_before.jpg"
+  ],
+  "restart": {
+   "observed": "LIVES 0 -> OVER -> TITLE (game timer) -> Space -> PLAY: LIVES 3, STARS rebuilt, drone back, BEST kept at 27 (SCORE 14 from the star on the spawn column)",
+   "date": "2026-12-20",
+   "screenshots": [
+    "evidence/studio/host_restart_before.jpg",
+    "evidence/studio/host_restart_after.jpg"
+   ]
+  }
  },
  "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [
-  "restart not exercised in this session: three attempts did not lose a life (the only hazard is the drone in the middle gap; the bottom pit is too narrow to enter)"
+  "the bottom pit is effectively 1 tile wide under the middle platform's end, narrower than the player, so the drone is the only way to lose a life (game design)",
+  "the OVER state lasts under a second before TITLE, so no screenshot of it was taken"
  ]
 }

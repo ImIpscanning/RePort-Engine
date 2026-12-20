@@ -144,3 +144,10 @@ Done (uncommitted until the next commit):
 - Evidence re-recorded: unity_2d, unity_3d, unreal_project, godot_2d, godot_3d (rc=0). gb_homebrew re-record was running.
 - Studio: cpp_game played (no black capture; renders), restart via game logic verified LIVES 0->3; acceptance cpp_game 18/18.
 Next: commit+push; restart/screenshots for the other cases (lua/python/retro need host screenshots; godot/unity_3d restart); black-capture investigation result: not reproduced in a fresh Studio session; then V1_* docs, benchmarks median/p95, dashboard, final audit subagent, rc.2.
+
+## Checkpoint 2026-12-20 b — FINAL AUTONOMOUS (spec: docs/MASTER_FINAL_AUTONOMOUS_V1.md)
+- Pushed bfa201b (runtime restart cleanup/error isolation, Luau 65/65), d99b7a7 (GB time-window visual check, runtime-aware staleness, scripts/studio_record.py, chat overlay fix), f706b68, 4c40462. CI green on 4c40462 (user).
+- Studio traces on the new runtime: all 19 examples demonstrated, 0 mismatches (output/studio-traces/<case>.json).
+- On-screen host sessions recorded with studio_record.py: cpp_game, lua_game, cs_game, python_game, ts_game, snes_homebrew 18/18; js_game 17/18 (restart not reached: only hazard is the drone in the middle gap).
+- Tips: execute_luau runs a fresh module copy (cannot read the host's live state); retro pickups need the player centre on the tile; studio_id changes after close_place (list_roblox_studios); save_place before close_place.
+- Queue: js_game restart; gb, nes, unity_2d, unity_3d, unreal, godot_2d, godot_3d, platformer, game3d, lanes25d, exe_case, exe_tiles sessions; restart-leak test; benchmarks median/p95; external projects; V1 docs; independent audit; rc.2 artifacts (no stable).
