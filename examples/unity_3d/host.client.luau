@@ -43,7 +43,7 @@ for i = 0, Game.ObjCount() - 1 do
 		local sc = go.transform.localScale
 		local inst = renderer.add(i, { size = Vector3.new(look.size.X * sc.x, look.size.Y * sc.y, look.size.Z * sc.z) * s, color = look.color })
 		inst.Name = `Placeholder_{go.name}`
-		objs[i] = { go = go, part = inst :: BasePart }
+		objs[i] = { part = inst :: BasePart }
 	end
 end
 
@@ -65,8 +65,9 @@ GameLoop.run(GameLoop.new(60), function()
 		down(Enum.KeyCode.Space, Enum.KeyCode.W, Enum.KeyCode.Up))
 end, function()
 	for i, o in objs do
-		renderer.place(i, CFrame.new(studs(o.go.transform:get_position())))
-		o.part.Transparency = if o.go:get_activeInHierarchy() then 0 else 1
+		local go = Game.Obj(i) -- by index: R swaps in a fresh module with new objects
+		renderer.place(i, CFrame.new(studs(go.transform:get_position())))
+		o.part.Transparency = if go:get_activeInHierarchy() then 0 else 1
 	end
 	cam.update(Vector3.new(Game.Probe_px(), 0, -Game.Probe_pz()) * s)
 	hud.setText(`DIST {string.format("%.1f", Game.Probe_dist())}  TOUCHES {Game.Probe_touches()}  BOOSTS {Game.Probe_boosts()}`)

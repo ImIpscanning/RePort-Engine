@@ -1,39 +1,48 @@
 {
  "case": "unity_2d",
- "date": "2026-12-19",
+ "date": "2026-12-20",
  "trace": {
   "verdict": "demonstrated",
   "frames_compared": 407,
   "mismatches": 0,
+  "first_mismatch": null,
+  "max_abs_error": {},
+  "tolerance": {},
   "executed_in": "Roblox Studio, Play mode (server), official MCP",
-  "run_id": "2fb8b567bfa5",
+  "run_id": "62c0d152fc20",
   "studio_frames": 407,
   "complete": true,
   "console_errors": [],
+  "restored_user_place": false,
+  "not_reopened": null,
   "notes": [
    "reference = the project's own scripts built natively against RePort's unity stand-in (report/unity.py); checks the transformation, not the real engine's behaviour"
   ]
  },
  "host_check": {
   "executed_in": "Roblox Studio Play mode, client view, official MCP (user_keyboard_input + screen_capture)",
-  "observed": "ground, gems, player render; D+Space move and jump; gem collected (SCORE 10, GEMS 1, JUMPS 1)",
+  "date": "2026-12-20",
+  "keyboard": "D (Horizontal), Space (Jump), R (host restart)",
+  "observed": "ground, player and 3 gem placeholders render with colours from the project's sprites; D moves, Space jumps (JUMPS 0->2); gem pickups SCORE 0->35, GEMS 0->2, collected gems hidden",
   "console_errors": [],
   "screenshots": [
+   "evidence/studio/host_after.jpg",
    "evidence/studio/host_before.jpg",
-   "evidence/studio/host_after.jpg"
+   "evidence/studio/host_restart_after.jpg",
+   "evidence/studio/host_restart_before.jpg"
   ],
   "restart": {
-   "method": "R reloads a fresh copy of the generated Game module",
-   "observed": "HUD SCORE 10 GEMS 1 JUMPS 1 -> SCORE 0 GEMS 0 JUMPS 0 after R",
+   "observed": "R loads a fresh copy of the generated module: SCORE/GEMS/JUMPS 0, player back at start, all 3 gems visible again (before this session's host fix the collected gems stayed hidden after R: the host kept the old module's objects)",
+   "date": "2026-12-20",
    "screenshots": [
-    "evidence/studio/restart_before.jpg",
-    "evidence/studio/restart_after.jpg"
-   ],
-   "note": "2026-12-19 second session: Studio's 3D viewport rendered black (environment issue, also the sky); HUD and live instance data were read instead"
+    "evidence/studio/host_restart_before.jpg",
+    "evidence/studio/host_restart_after.jpg"
+   ]
   }
  },
  "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [
-  "Unity/Unreal official editors not run: references are RePort stand-ins"
+  "the game has no lose condition; restart is the host's R key, not game logic",
+  "objects are coloured boxes (sprite colours sampled from the project), not the sprites themselves"
  ]
 }

@@ -94,7 +94,7 @@ def h_transform(p):
             try:
                 code, ir = compiler.c_to_luau(f.read_text(encoding="utf-8"))
             except compiler.CompileError as e:
-                report[f.name] = {"status": "unsupported", "error": str(e)}; continue
+                report[f.name] = {"status": "unsupported", "error": str(e), "unsupported_constructs": compiler.subset_scan(f.read_text(encoding="utf-8"))}; continue
             (outd / (f.stem + ".luau")).write_text(code, encoding="utf-8")
             (outd / (f.stem + ".ir.json")).write_text(json.dumps(ir, indent=1), encoding="utf-8")
             report[f.name] = {"status": "transformed", "diagnostics": ir["diagnostics"]}

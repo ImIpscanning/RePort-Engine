@@ -45,7 +45,6 @@
  "limitations": [
   "no audio (the homebrew has none; Roblox audio would need an asset upload, which RePort never does without approval)",
   "host is hand-written glue; game logic and graphics come from the homebrew",
-  "the run used Studio with no user place open, so there was nothing to restore",
-  "the chat window overlapped the screen in this run; the host now hides it (not re-checked in Studio)"
+  "the system chat hint line is still drawn over the top-left of the screen for a few seconds after start"
  ]
 }

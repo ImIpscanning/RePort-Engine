@@ -43,7 +43,8 @@
  },
  "status": "PLAYABLE_WITH_LIMITATIONS",
  "limitations": [
-  "short keyboard run and two screenshots only; no full play-through in Studio",
-  "no audio"
+  "no audio (the homebrew has none)",
+  "host is hand-written glue; game logic and graphics come from the homebrew",
+  "hurt() keeps the player in place (game design), so several lives can go in one enemy contact sequence"
  ]
 }

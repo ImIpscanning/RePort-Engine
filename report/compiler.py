@@ -20,6 +20,42 @@ class CompileError(Exception):
         self.line = line
 
 
+_SCAN = [  # (pattern, construct, alternative) checked on comment-stripped lines
+    (re.compile(r'"(?:[^"\\]|\\.)*"'), "string literal", "keep text in the Roblox host/HUD; the port exposes numbers through getters"),
+    (re.compile(r"'(?:[^'\\]|\\.)+'"), "character literal", "use the integer code"),
+    (re.compile(r"->|\b(?:int|char|float|double|void|bool|long|short|u?int\d+_t|\w+_t)\s*\*+\s*\w+|(?<![&\w)\]\s])\s*&\w|[(,=]\s*&\w"), "pointer or address-of", "use global variables/arrays and return values instead of out-parameters"),
+    (re.compile(r"\[[^\]]*\]\s*\["), "multi-dimensional array", "flatten to a 1-D global array indexed y*W+x"),
+    (re.compile(r"\bstruct\b|\bunion\b|\btypedef\b"), "struct/union/typedef", "use parallel global arrays or plain ints"),
+    (re.compile(r"\bu?int(?:8|16|32|64)_t\b"), "fixed-width integer type", "use int"),
+    (re.compile(r"\bunsigned\b"), "unsigned type", "use int and keep values in range explicitly"),
+    (re.compile(r"\b(?:goto|switch|continue|do|static|sizeof|enum)\b"), "keyword outside the subset (UNSUPPORTED_KW)",
+     "rewrite with if/else, while/for and plain globals"),
+    (re.compile(r"\b(?:printf|puts|putchar|getchar|scanf|usleep|sleep|signal|tcgetattr|tcsetattr|exit|malloc|free|memcpy|memset|strcmp|strlen)\s*\("),
+     "C library / platform I/O call", "move input, output and timing to the Roblox host; the game exposes step(inputs) and getters"),
+    (re.compile(r"\b(?:rand|srand|time)\s*\("), "non-deterministic library call", "use a deterministic PRNG written in the game (e.g. an LCG) seeded by a constant"),
+    (re.compile(r"\bmain\s*\("), "main() loop", "replace the loop with a step(...) function called once per frame by the host"),
+]
+
+
+def subset_scan(src):
+    """Every line with a construct outside the C subset, with an alternative: [{line, construct, text, alternative}].
+    Heuristic (regex on comment-stripped lines): complements CompileError, which stops at the first error."""
+    src = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group().count("\n"), src, flags=re.S)
+    out = []
+    for n, raw in enumerate(src.splitlines(), 1):
+        ln = raw.split("//")[0]
+        if ln.lstrip().startswith("#"):
+            m = re.match(r"\s*#\s*include\s*<(\w+)\.h>", ln)
+            if m and m.group(1) not in ("stdbool", "math"):
+                out.append({"line": n, "construct": f"#include <{m.group(1)}.h>", "text": raw.strip(),
+                            "alternative": "platform headers are not translated; keep that functionality in the Roblox host"})
+            continue
+        for pat, what, alt in _SCAN:
+            if pat.search(ln):
+                out.append({"line": n, "construct": what, "text": raw.strip()[:120], "alternative": alt})
+    return out
+
+
 def tokenize(src):
     toks, line, pos, diags = [], 1, 0, []
     while pos < len(src):

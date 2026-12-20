@@ -100,8 +100,9 @@ def render(projects=(), integrations=None):
     play = "".join(f"<tr><td>{html.escape(r['case'])}{' ' + pill('experimental') if r['experimental'] else ''}</td><td>{pill(r['status'])}</td>"
                    f"<td>{pill(r['trace']) if r['trace'] else '-'} <small>{r['frames'] or ''}</small></td><td>{pill(r['host'], 'played' if r['host'] else 'no')}</td>"
                    f"<td>{pill(r['restart'], 'yes' if r['restart'] else 'no')}</td><td>{r['limits']}</td></tr>" for r in playability_rows())
-    perf = "".join(f"<tr><td>{html.escape(r['example'])}</td><td>{r['total_s']:.2f}</td><td>{r['seconds'].get('build', 0):.2f}</td>"
-                   f"<td>{r['python_peak_mib']}</td><td>{pill(r.get('verdict'))}</td></tr>" for r in perf_rows())
+    perf = "".join(f"<tr><td>{html.escape(r['example'])}</td><td>{r['cold_total_s']:.2f}</td><td>{r['warm_total_s']['median']:.2f}</td>"
+                   f"<td>{r['warm_total_s']['p95']:.2f}</td><td>{r['phases_median_s'].get('build', 0):.2f}</td>"
+                   f"<td>{r['python_peak_mib_max']}</td><td>{pill(r.get('verdict'))}</td></tr>" for r in perf_rows())
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RePort Engine dashboard</title><style>{CSS}</style></head><body>
 <header><h1>RePort Engine</h1><p>{html.escape(tools['platform'])} · tools dir <code>{html.escape(tools['tools_dir'])}</code> · generated {time.strftime('%Y-%m-%d %H:%M')}</p></header>
@@ -111,7 +112,7 @@ def render(projects=(), integrations=None):
 <section><h2>Projects</h2><table><tr><th>Project</th><th>Runtime</th><th>Phases</th><th>Type errors</th><th>Equivalence</th></tr>{proj or '<tr><td colspan=5><small>none given</small></td></tr>'}</table></section>
 <section><h2>Studio playability</h2><table><tr><th>Example</th><th>Status</th><th>Studio trace</th><th>Host on screen</th><th>Restart</th><th>Limits</th></tr>{play or '<tr><td colspan=6><small>no records</small></td></tr>'}</table>
 <small>From examples/*/studio-playtest.json. Experimental: compared against RePort stand-ins, not the official engine.</small></section>
-<section><h2>Pipeline performance</h2><table><tr><th>Example</th><th>Total s</th><th>Build s</th><th>Python peak MiB</th><th>Verdict</th></tr>{perf or '<tr><td colspan=5><small>run scripts/benchmark.py --out docs/PERFORMANCE.json</small></td></tr>'}</table>
+<section><h2>Pipeline performance</h2><table><tr><th>Example</th><th>Cold s</th><th>Warm median s</th><th>Warm p95 s</th><th>Build median s</th><th>Python peak MiB</th><th>Verdict</th></tr>{perf or '<tr><td colspan=7><small>run scripts/benchmark.py --out docs/PERFORMANCE.json</small></td></tr>'}</table>
 <small>docs/PERFORMANCE.json; external tool memory not included.</small></section>
 <section><h2>Integrations</h2><table><tr><th>Name</th><th>Declared</th><th>Usable now</th><th>Note</th></tr>{integ or '<tr><td colspan=4><small>not probed</small></td></tr>'}</table></section>
 <section><h2>Pinned tools</h2><table><tr><th>Tool</th><th>Pinned</th><th>Installed</th></tr>{tl}</table></section>

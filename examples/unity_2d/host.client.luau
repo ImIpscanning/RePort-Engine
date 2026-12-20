@@ -31,7 +31,7 @@ local function lookColor(name: string, fallback: Color3): Color3
 	return if l then Color3.fromRGB(l.color[1], l.color[2], l.color[3]) else fallback
 end
 local player
-local parts: { [any]: Part } = {}
+local parts: { [number]: Part } = {} -- by object index: R swaps in a fresh module with new objects
 for i = 0, Game.ObjCount() - 1 do
 	local go = Game.Obj(i)
 	if go.name == "Player" then
@@ -42,7 +42,7 @@ for i = 0, Game.ObjCount() - 1 do
 		p.Name = `Placeholder_{go.name}`
 		local sc = go.transform.localScale
 		p.Size = Vector3.new(math.max(sc.x, 0.05) * S, math.max(sc.y, 0.05) * S, S / 2)
-		parts[go] = p
+		parts[i] = p
 	end
 end
 assert(player, "unity_2d host: scene has no GameObject named Player")
@@ -63,7 +63,8 @@ GameLoop.run(GameLoop.new(60), function()
 end, function()
 	-- Renderer2D.draw takes the box top-left in y-down units (also moves the fixed side camera)
 	renderer.draw(Game.Probe_px() - 0.5, -Game.Probe_py() - 0.5)
-	for go, p in parts do
+	for i, p in parts do
+		local go = Game.Obj(i)
 		local alive = go:get_activeInHierarchy()
 		p.Transparency = if alive then 0 else 1
 		if alive then

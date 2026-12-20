@@ -26,3 +26,11 @@ editors (or says where they are), then the adapters can be compared against real
 ## B-15 — Restart paths not exercised on screen (open)
 Studio host playtests (2026-12-19) covered render, keyboard, collisions, camera and HUD. Restart/Game Over was reached
 only for retro cases; the Unity/Unreal generated modules expose no reset entry point.
+
+## B-16 — Studio Play viewport renders dark (open, environment)
+2026-12-20 ~18:00: after nine clean on-screen sessions, every Play capture (unreal_project, then unity_3d which had
+rendered minutes earlier) shows only a dark grey viewport with the Roblox menu chrome and player list; the HUD and game
+logic keep running (camera, parts and lighting values checked with execute_luau). Not caused by the places. Same
+symptom as the 2026-12-19 dark captures, which went away when the Studio window was visible. Unblock: bring the Studio
+window to the front (not minimised/covered); then replay unreal_project, godot_2d, godot_3d, platformer, game3d,
+lanes25d, exe_case, exe_tiles. No screenshot from this state is used as evidence.
