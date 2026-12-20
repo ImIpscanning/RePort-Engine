@@ -175,7 +175,10 @@ class Recovery(unittest.TestCase):
 class Assets(unittest.TestCase):
     """Test D: original generated sprite sheet sliced, hashed, deduplicated."""
     def test_sheet_and_dedupe(self):
-        from PIL import Image
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Pillow not installed (optional extra: pip install -e .[assets])")
         with tempfile.TemporaryDirectory() as t:
             t = Path(t); img = Image.new("RGBA", (32, 16))
             for x in range(16): img.putpixel((x, 0), (255, 0, 0, 255))

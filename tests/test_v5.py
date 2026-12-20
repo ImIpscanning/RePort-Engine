@@ -288,6 +288,7 @@ class SnesAdapter(_RetroCase, unittest.TestCase):
         self.check_mesen()
 
 
+@unittest.skipUnless(LCC, "needs GBDK-2020 lcc (report setup gbdk)")
 class GameBoyAdapter(unittest.TestCase):
     """V5 §12/§14: the GB adapter on the homebrew ROM, built here from examples/gb_homebrew with GBDK-2020
     (ROMs are never committed: scripts/prepublish_audit.py refuses them)."""

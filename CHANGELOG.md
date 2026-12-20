@@ -4,7 +4,15 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 [Semantic Versioning](https://semver.org/). Pre-1.0 releases may break anything.
 
 ## [Unreleased]
+Candidate for 1.0.0-rc.1: not tagged and not released. See docs/RELEASE_CANDIDATE.md.
+### Fixed
+- `runtime/2d/Renderer2D.luau` treated a boolean `false` from `isSolid` as solid: C#, JS, TS and Godot 2D hosts drew every tile. Found by the Studio screen playtests.
+- Godot 3D host read the row-major `.tscn` basis as column-major (mirrored rotations, camera facing the sky).
+- Hosted places hide the default chat window, which covered the HUD.
+- Tests that need Pillow or GBDK skip instead of erroring on a clean install.
 ### Added
+- Audio Engine (`report/audio.py`, docs/AUDIO.md): ffmpeg OGG conversion with probe verification and Roblox limits; status stays `converted-locally`.
+- Unity 2D/3D and Unreal hosts (render, camera, HUD, controls); Studio screen+keyboard playtests with screenshots for 9 cases.
 - V5 spec (`docs/MASTER_IMPLEMENTATION_V5.md`).
 - Universal IR v3 (`report/uir.py`): code/gameplay/scene/assets/behavior layers, JSON Schemas, validation, migration from C IR 0.2.
 - Python → Luau frontend (`report/pyfront.py`, CPython `ast`) and Lua → Luau frontend (`report/luafront.py`, own parser), sharing the dyn-1 emitter (`report/luau_dyn.py`); wired into `report pipeline` and `report playtest`.
