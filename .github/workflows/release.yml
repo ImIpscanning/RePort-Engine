@@ -30,10 +30,14 @@ jobs:
           /tmp/wheelcheck/bin/report --version
           /tmp/wheelcheck/bin/python -c "import importlib.resources as r; assert r.files('report').joinpath('js_ast.js').is_file(); assert r.files('report.roslyn').joinpath('CsDump.cs').is_file()"
           git archive --format=zip --prefix="RePort-Engine-${GITHUB_REF_NAME}/" -o "dist/RePort-Engine-${GITHUB_REF_NAME}-portable.zip" HEAD
+          (cd dist && sha256sum * > SHA256SUMS)
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           v="${GITHUB_REF_NAME#v}"
           awk -v v="$v" '$0 ~ "^## \\["v"\\]"{p=1;next} /^## \[/{p=0} p' CHANGELOG.md > notes.md
-          gh release create "$GITHUB_REF_NAME" dist/* --draft --prerelease --title "RePort Engine $GITHUB_REF_NAME" --notes-file notes.md
+          # alpha/beta/rc (any SemVer pre-release suffix) -> prerelease; plain X.Y.Z -> stable draft
+          case "$v" in *-*) pre=--prerelease;; *) pre=;; esac
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 && { echo "release $GITHUB_REF_NAME exists: not overwritten"; exit 1; }
+          gh release create "$GITHUB_REF_NAME" dist/* --draft $pre --title "RePort Engine $GITHUB_REF_NAME" --notes-file notes.md

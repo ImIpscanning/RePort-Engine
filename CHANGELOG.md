@@ -5,6 +5,26 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.0.0-rc.2] - 2026-12-20
+Release candidate prepared on main: not tagged, not released. Unity and Unreal adapters stay EXPERIMENTAL (B-14).
+### Changed
+- Version 1.0.0rc2 (package) / 1.0.0-rc.2 (plugin).
+- Tool states MANAGED/EXTERNAL_VERIFIED/VERSION_MISMATCH/MISSING/CORRUPTED/UNVERIFIED; `report tools --adopt`.
+- The wheel ships runtime/, tools.lock.json and locks/; outside a clone caches and tools go to ~/.report-engine.
+- `scripts/benchmark.py`: cold/warm runs with median, p95, min, max (docs/V1_BENCHMARKS.md); the dashboard reads the new format.
+- Release workflow: SHA256SUMS; only SemVer pre-releases are marked prerelease; refuses to overwrite an existing release.
+### Added
+- 18-criterion functional acceptance matrix (`scripts/acceptance.py`): all 14 matrix cases at 18/18 (docs/ACCEPTANCE_TESTS.md).
+- Studio playtests of all 19 examples on the current runtime, with restart where the game has one (`scripts/studio_record.py`; black/uniform screenshots are rejected).
+- Restart leak check in Studio: 50 restarts, instance counts flat (docs/V1_RESTART_LEAK.md).
+- `compiler.subset_scan`: every out-of-subset C construct with its line and an alternative, in transform_report.json.
+- External open-source projects run (docs/V1_EXTERNAL_PROJECTS.md): both outside the subsets, reported as UNSUPPORTED with located diagnostics.
+- docs/V1_LIMITATIONS_REPORT.md generated from the Studio records; `scripts/test_summary.py` for CI counts.
+### Fixed
+- Unity 2D/3D hosts kept objects of the old module after R: collected gems stayed hidden after a restart. Found on screen in Studio.
+- Runtime: Physics3D resting-contact edge teleport, GameLoop dt validation and backlog clamp, Renderer3D re-add leak, UI fade callback, destroy()/clear() for restart, callback error isolation in Timers/Events, gamepad input, overlapping one-shot audio, narrow-viewport 2D slice, HUD safe insets.
+- Generated places keep the chat window hidden during load (legacy chat re-enabled itself).
+
 ## [1.0.0-rc.1] - 2026-12-19
 Release candidate prepared on main: not tagged, not released. Unity and Unreal adapters are EXPERIMENTAL (B-14).
 See docs/RELEASE_CANDIDATE.md.

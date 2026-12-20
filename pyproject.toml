@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "report-engine"
-version = "1.0.0rc1"
+version = "1.0.0rc2"
 description = "Port your own or authorized games to native, editable Roblox Studio projects, with verifiable fidelity."
 readme = "README.md"
 license = "MIT"

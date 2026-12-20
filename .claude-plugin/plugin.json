@@ -1,7 +1,7 @@
 {
   "name": "report-engine",
   "displayName": "RePort Engine",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0-rc.2",
   "description": "Port your own or authorized games to native Roblox Studio projects: C->Luau compiler, 2D/2.5D/3D runtimes, Blender and REA integrations, trace-based equivalence checks.",
   "author": {
     "name": "RePort Engine contributors"

@@ -117,7 +117,8 @@ def run_luau_trace(module_path: Path, harness: str, timeout=60) -> dict | None:
     script = module_path.parent / "__trace.luau"
     script.write_text(f"local Game = (function()\n{module_path.read_text(encoding='utf-8')}\nend)()\n{harness}", encoding="utf-8")
     try:
-        r = subprocess.run([luau, str(script)], capture_output=True, text=True, timeout=timeout)
+        # relative name + cwd: luau opens argv paths in the ANSI code page on Windows, so non-ASCII folders fail
+        r = subprocess.run([luau, script.name], cwd=script.parent, capture_output=True, text=True, timeout=timeout)
     finally:
         script.unlink(missing_ok=True)
     if r.returncode != 0:
