@@ -9,9 +9,13 @@ return function(test)
 		t.eq(r.jump, false)
 	end)
 	test("keyReader calls IsKeyDown on the service", function(t)
-		local fake = { IsKeyDown = function(_, k) return k == "Space" end }
+		local fake = { IsKeyDown = function(_, k) return k == "Space" end, GetFocusedTextBox = function() return nil end }
 		local isDown = Input.keyReader(fake)
 		t.eq(isDown("Space"), true)
 		t.eq(isDown("W"), false)
+	end)
+	test("keyReader ignores keys while a TextBox has focus", function(t)
+		local fake = { IsKeyDown = function() return true end, GetFocusedTextBox = function() return {} end }
+		t.eq(Input.keyReader(fake)("Space"), false)
 	end)
 end

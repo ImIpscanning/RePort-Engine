@@ -1,6 +1,7 @@
 --!strict
 -- RePort runtime/common: timers counted in fixed simulation steps, never wall-clock time.
 -- Seconds are converted to whole frames at the step rate so results do not depend on frame jitter.
+local warnFn: (...any) -> () = (warn :: any) or print -- warn exists only inside Roblox; plain luau tests use print
 local Timers = {}
 
 type Timer = { id: number, due: number, period: number?, fn: () -> (), cancelled: boolean }
@@ -15,6 +16,7 @@ export type TimeSystem = {
 	everySeconds: (self: TimeSystem, seconds: number, fn: () -> ()) -> number,
 	cancel: (self: TimeSystem, id: number) -> (),
 	step: (self: TimeSystem) -> (),
+	clear: (self: TimeSystem) -> (),
 }
 
 local function checkFrames(frames: number): number
@@ -64,7 +66,8 @@ local function step(self: TimeSystem)
 			else
 				self:cancel(t.id)
 			end
-			t.fn()
+			local ok, err = pcall(t.fn) -- one failing timer must not skip the others due this frame
+			if not ok then warnFn(`Timers: callback {t.id} failed: {err}`) end
 		end
 	end
 end
@@ -86,6 +89,10 @@ function Timers.new(hz: number): TimeSystem
 		end,
 		cancel = cancel,
 		step = step,
+		clear = function(s: TimeSystem)
+			for _, t in s.timers do t.cancelled = true end
+			table.clear(s.timers)
+		end,
 	}
 	return self
 end

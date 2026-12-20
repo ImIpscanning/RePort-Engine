@@ -17,12 +17,18 @@ function Camera3D.new(cfg: Config)
 		yaw += dYaw
 		pitch = math.clamp(pitch + dPitch, minPitch, maxPitch)
 	end
-	function self.update(target: Vector3)
+	-- dt (seconds) makes smoothing frame-rate independent: `smoothing` is the blend per 1/60 s
+	function self.update(target: Vector3, dt: number?)
 		local current = focus
-		local f = if current then current:Lerp(target, smoothing) else target
+		local a = if dt then 1 - (1 - smoothing) ^ (dt * 60) else smoothing
+		local f = if current then current:Lerp(target, a) else target
 		focus = f
 		local rot = CFrame.fromEulerAnglesYXZ(pitch, yaw, 0)
+		camera = workspace.CurrentCamera or camera
 		camera.CFrame = CFrame.new(f) * rot * CFrame.new(0, 0, cfg.distance)
+	end
+	function self.destroy()
+		camera.CameraType = Enum.CameraType.Custom
 	end
 	return self
 end

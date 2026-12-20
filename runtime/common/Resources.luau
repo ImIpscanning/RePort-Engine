@@ -34,7 +34,7 @@ end
 
 function Resources.new(manifest: Manifest): Registry
 	return {
-		ids = manifest,
+		ids = table.clone(manifest), -- callers mutating their table later must not change the registry
 		has = function(self: Registry, name: string): boolean
 			return tryGet(self, name) ~= nil
 		end,

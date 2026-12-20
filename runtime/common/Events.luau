@@ -1,5 +1,6 @@
 --!strict
 -- RePort runtime/common: synchronous events. Handlers run in connection order so traces are reproducible.
+local warnFn: (...any) -> () = (warn :: any) or print -- warn exists only inside Roblox; plain luau tests use print
 local Events = {}
 
 export type Connection = { connected: boolean, handler: (...any) -> (), disconnect: (self: Connection) -> () }
@@ -34,7 +35,8 @@ local function fire(self: Event, ...: any)
 	-- Snapshot: handlers connected during fire wait for the next fire; disconnected ones are skipped now.
 	for _, c in table.clone(self.connections) do
 		if c.connected then
-			c.handler(...)
+			local ok, err = pcall(c.handler, ...) -- one failing listener must not stop the others
+			if not ok then warnFn(`Events: handler failed: {err}`) end
 		end
 	end
 end

@@ -23,6 +23,16 @@ end
 -- Roblox binding: pass game:GetService("UserInputService"). Kept as a parameter so this module stays pure.
 function Input.keyReader(userInputService: any): (any) -> boolean
 	return function(key: any): boolean
+		if userInputService:GetFocusedTextBox() then
+			return false -- typing in chat or a TextBox must not drive gameplay
+		end
+		local name: string = if typeof(key) == "EnumItem" then (key :: EnumItem).Name else ""
+		if string.match(name, "^Button") or string.match(name, "^DPad") then
+			for _, pad in userInputService:GetConnectedGamepads() do
+				if userInputService:IsGamepadButtonDown(pad, key) then return true end
+			end
+			return false
+		end
 		return userInputService:IsKeyDown(key)
 	end
 end

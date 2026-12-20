@@ -26,4 +26,18 @@ return function(test)
 		t.eq(s:pop(), nil)
 		s:update(1)
 	end)
+	test("pause/resume hooks, failed enter is removed, clear exits all", function(t)
+		local s = Scene.new()
+		local log = {}
+		local a = { name = "a", pause = function() table.insert(log, "pause") end,
+			resume = function() table.insert(log, "resume") end, exit = function() table.insert(log, "exitA") end }
+		s:push(a)
+		s:push({ name = "b" })
+		s:pop()
+		t.throws(function() s:push({ name = "bad", enter = function() error("x") end }) end, "enter failed")
+		t.eq(s:top(), a)
+		s:clear()
+		t.eq(table.concat(log, ","), "pause,resume,pause,resume,exitA")
+		t.eq(s:top(), nil)
+	end)
 end

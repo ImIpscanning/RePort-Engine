@@ -9,6 +9,15 @@ function UI.new(playerGui: Instance)
 	gui.Name = "RePortHUD"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
+	gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets -- keep the HUD out of notches and cutouts
+	local uiScale = Instance.new("UIScale")
+	local function rescale()
+		local cam = workspace.CurrentCamera
+		uiScale.Scale = if cam then math.clamp(cam.ViewportSize.Y / 720, 0.6, 3) else 1 -- 720p reference layout
+	end
+	rescale()
+	uiScale.Parent = gui
+	local camConn = if workspace.CurrentCamera then workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale) else nil
 
 	local label = Instance.new("TextLabel")
 	label.Name = "HUDText"
@@ -34,6 +43,10 @@ function UI.new(playerGui: Instance)
 
 	local self = {}
 	self.gui = gui
+	function self.destroy() -- call before a restart so HUDs do not stack
+		if camConn then camConn:Disconnect() end
+		gui:Destroy()
+	end
 	function self.setText(text: string)
 		label.Text = text
 	end

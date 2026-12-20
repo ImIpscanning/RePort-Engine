@@ -35,4 +35,12 @@ return function(test)
 		e:fire()
 		t.eq(n, 0)
 	end)
+	test("a failing handler does not stop the others", function(t)
+		local e = Events.new()
+		local n = 0
+		e:connect(function() error("boom") end)
+		e:connect(function() n += 1 end)
+		e:fire()
+		t.eq(n, 1)
+	end)
 end

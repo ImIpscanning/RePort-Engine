@@ -19,6 +19,10 @@ function Renderer25D.new(plane: Plane, camCfg: CameraConfig)
 
 	local self = {}
 	self.folder = folder
+	function self.destroy()
+		folder:Destroy()
+		camera.CameraType = Enum.CameraType.Custom
+	end
 	function self.addPart(name: string, size: Vector3, color: Color3): Part
 		local p = Instance.new("Part")
 		p.Name = name

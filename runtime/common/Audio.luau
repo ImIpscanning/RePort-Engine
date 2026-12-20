@@ -23,7 +23,18 @@ function Audio.new(resources: Registry, parent: Instance?)
 			end
 			return nil
 		end
+		local o0: Options = opts or {}
 		local sound = sounds[name]
+		if sound and sound.IsPlaying and not o0.looped then
+			-- overlapping one-shot: play a clone that removes itself when done
+			local c = sound:Clone()
+			c.Volume = o0.volume or 0.5
+			c.PlaybackSpeed = o0.playbackSpeed or 1
+			c.Parent = folder
+			c.Ended:Once(function() c:Destroy() end)
+			c:Play()
+			return c
+		end
 		if not sound then
 			local s = Instance.new("Sound")
 			s.Name = name
@@ -46,9 +57,14 @@ function Audio.new(resources: Registry, parent: Instance?)
 		end
 	end
 	function self.stopAll()
-		for _, sound in sounds do
-			sound:Stop()
+		for _, sound in folder:GetChildren() do
+			if sound:IsA("Sound") then sound:Stop() end
 		end
+	end
+	function self.destroy() -- call before a restart so looped sounds and the folder do not leak
+		self.stopAll()
+		folder:Destroy()
+		table.clear(sounds)
 	end
 	return self
 end

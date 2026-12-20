@@ -49,12 +49,20 @@ function Renderer2D.new(cfg: Config, isSolid: (number, number) -> number | boole
 	function self.draw(x: number, y: number)
 		local center = Vector3.new(x * scale + w / 2, -(y * scale + h / 2), 0)
 		player.Position = center
-		camera.CFrame = CFrame.lookAt(center + Vector3.new(0, 0, 90), center)
+		camera = workspace.CurrentCamera or camera
+		-- keep at least the 16:9 horizontal slice on narrower (portrait) viewports
+		local vp = camera.ViewportSize
+		local k = math.max(1, (16 / 9) / math.max(vp.X / math.max(vp.Y, 1), 0.1))
+		camera.CFrame = CFrame.lookAt(center + Vector3.new(0, 0, 90 * k), center)
 	end
 	function self.addMarker(tx: number, ty: number, color: Color3): Part
 		local p = makePart("Marker", Vector3.new(S / 2, S / 2, S / 2), color)
 		p.Position = Vector3.new((tx + 0.5) * S, -(ty + 0.5) * S, 0)
 		return p
+	end
+	function self.destroy()
+		folder:Destroy()
+		camera.CameraType = Enum.CameraType.Custom
 	end
 	return self
 end

@@ -12,9 +12,11 @@ export type Diag = {
 	stats: (self: Diag) -> Stats,
 	increment: (self: Diag, name: string, by: number?) -> (),
 	counter: (self: Diag, name: string) -> number,
+	reset: (self: Diag) -> (),
 }
 
 local function record(self: Diag, frameMs: number)
+	if frameMs ~= frameMs or frameMs == math.huge or frameMs == -math.huge then return end -- non-finite samples break sorting
 	self.head = self.head % self.size + 1
 	self.samples[self.head] = frameMs
 end
@@ -44,7 +46,7 @@ end
 
 function Diagnostics.new(size: number?): Diag
 	return {
-		size = size or 120,
+		size = math.max(1, math.floor(size or 120)),
 		samples = {},
 		head = 0,
 		counters = {},
@@ -52,6 +54,9 @@ function Diagnostics.new(size: number?): Diag
 		stats = stats,
 		increment = increment,
 		counter = counter,
+		reset = function(s: Diag)
+			table.clear(s.samples); table.clear(s.counters); s.head = 0
+		end,
 	}
 end
 

@@ -65,6 +65,10 @@ function Renderer3D.new(parent: Instance?)
 			instances[id] = nil
 		end
 	end
+	function self.destroy()
+		folder:Destroy()
+		table.clear(instances)
+	end
 	return self
 end
 
