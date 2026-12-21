@@ -285,9 +285,10 @@ def c_trace_harness(src, trace):
 def luau_trace_harness(trace):
     rows = ",".join("{" + ",".join(str(int(v)) for v in i) + "}" for i in trace["inputs"])
     fmt = ",".join(f'"{k}":%.17g' for k in trace["fields"])
-    args = ",".join(f"Game.{g}()" for g in trace["fields"].values())
+    args = ",".join(f"num((Game.{g}()))" for g in trace["fields"].values())  # first return value; booleans as 1/0
     call = ", ".join(f"i[{k + 1}]" for k in range(len(trace["inputs"][0])))
-    return (f"local out = {{}}\nfor _, i in {{{rows}}} do\n\tGame.{trace.get('step', 'step')}({call})\n"
+    return ("local function num(v) if v == true then return 1 elseif v == false or v == nil then return 0 end return v end\n"
+            f"local out = {{}}\nfor _, i in {{{rows}}} do\n\tGame.{trace.get('step', 'step')}({call})\n"
             f"\ttable.insert(out, string.format('{{{fmt}}}', {args}))\nend\n"
             f"print('{{\"frames\":[' .. table.concat(out, ',') .. ']}}')\n")
 

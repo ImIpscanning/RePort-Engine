@@ -54,7 +54,7 @@ step = g[spec.get("step", "step")]
 out = []
 for i in spec["inputs"]:
     step(*i)
-    out.append({k: g[f]() for k, f in spec["fields"].items()})
+    out.append({k: (lambda v: int(v) if isinstance(v, bool) else v)(g[f]()) for k, f in spec["fields"].items()})  # bools as 1/0, like the other sides
 print(json.dumps({"frames": out}))
 """
 
@@ -73,16 +73,18 @@ def run_python_trace(module: Path, trace: dict, timeout=120) -> dict:
 LUA_TRACE = """
 local path, specfile = ...
 local Game = dofile(path)
-local f = assert(io.open(specfile)); local n, fields = f:read("n", "n")
+local f = assert(io.open(specfile)); local n, fields, width = f:read("n", "n", "n")
+local function num(v) if v == true then return 1 elseif v == false or v == nil then return 0 end return v end  -- getters may return booleans
 local names, getters = {}, {}
 for i = 1, fields do names[i] = f:read("l") if names[i] == "" then names[i] = f:read("l") end getters[i] = f:read("l") end
 local step = f:read("l")
 local out = {}
 for _ = 1, n do
-  local l, r, j = f:read("n", "n", "n")
-  Game[step](l, r, j)
+  local args = {}
+  for k = 1, width do args[k] = f:read("n") end  -- as many inputs per step as the trace has
+  Game[step](table.unpack(args, 1, width))
   local row = {}
-  for i = 1, fields do row[i] = string.format('"%s":%.17g', names[i], Game[getters[i]]()) end
+  for i = 1, fields do row[i] = string.format('"%s":%.17g', names[i], num((Game[getters[i]]()))) end
   out[#out + 1] = "{" .. table.concat(row, ",") .. "}"
 end
 f:close()
@@ -101,7 +103,7 @@ def run_lua_trace(module: Path, trace: dict, timeout=120) -> dict:
         h, spec = Path(t) / "harness.lua", Path(t) / "spec.txt"
         h.write_text(LUA_TRACE, encoding="utf-8")
         fields = trace["fields"]
-        spec.write_text(f"{len(trace['inputs'])} {len(fields)}\n" + "".join(f"{k}\n{g}\n" for k, g in fields.items())
+        spec.write_text(f"{len(trace['inputs'])} {len(fields)} {len(trace['inputs'][0]) if trace['inputs'] else 0}\n" + "".join(f"{k}\n{g}\n" for k, g in fields.items())
                         + trace.get("step", "step") + "\n" + "".join(" ".join(map(str, i)) + "\n" for i in trace["inputs"]), encoding="utf-8")
         r = subprocess.run([lua, str(h), str(Path(module).resolve()), str(spec)], capture_output=True, text=True, timeout=timeout)
     if r.returncode != 0:
