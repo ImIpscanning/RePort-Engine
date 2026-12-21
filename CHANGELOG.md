@@ -5,6 +5,21 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-20
+First stable release, **scoped to games written within RePort's documented subsets** (DECISIONS D-V1-03). Unity and
+Unreal adapters remain EXPERIMENTAL (B-14). Known limitations: docs/V1_KNOWN_LIMITATIONS.md; scope and open items:
+docs/V1_RELEASE_READINESS.md.
+### Changed
+- Version 1.0.0 (package and plugin); classifier Production/Stable.
+- `scripts/acceptance.py` exits 1 on failing cells; every Studio screenshot must match its recorded SHA-256.
+### Added
+- Studio records carry `screenshot_sha256` and an attestation note.
+- External projects: tictactoe.lua (MIT) converted unmodified and played in Studio; 2048.c, free-python-games snake and the official Godot `2d/pong` demo rejected with located diagnostics (docs/V1_EXTERNAL_PROJECTS.md).
+- EN/ES guides (docs/GUIDE.md, docs/GUIDE.es.md); V1 audit, readiness, limitations, benchmarks and restart-leak docs.
+### Fixed
+- Trace harnesses: boolean getters recorded as 1/0 on every side; the Lua reference reads the trace's input width (was fixed at 3).
+- GDScript: a rejected `var` initializer no longer reports every later use of the name.
+
 ## [1.0.0-rc.2] - 2026-12-20
 Release candidate prepared on main: not tagged, not released. Unity and Unreal adapters stay EXPERIMENTAL (B-14).
 ### Changed

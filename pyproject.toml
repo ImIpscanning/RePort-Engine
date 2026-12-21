@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "report-engine"
-version = "1.0.0rc2"
+version = "1.0.0"
 description = "Port your own or authorized games to native, editable Roblox Studio projects, with verifiable fidelity."
 readme = "README.md"
 license = "MIT"
@@ -13,7 +13,7 @@ requires-python = ">=3.11"
 authors = [{ name = "RePort Engine contributors" }]
 keywords = ["roblox", "luau", "porting", "game-development", "rojo", "transpiler"]
 classifiers = [
-  "Development Status :: 3 - Alpha",
+  "Development Status :: 5 - Production/Stable",
   "Programming Language :: Python :: 3",
   "Topic :: Software Development :: Compilers",
   "Topic :: Games/Entertainment",

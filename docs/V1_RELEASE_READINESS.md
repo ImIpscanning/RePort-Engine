@@ -1,4 +1,4 @@
-# V1 release readiness — 1.0.0-rc.2
+# V1 release readiness — 1.0.0
 
 Candidate commit: see `git log` for the commit that adds this file (built artifacts were made from 5ba1206; code is
 unchanged since, only docs). Not tagged; tagging needs the maintainer.
@@ -18,15 +18,12 @@ unchanged since, only docs). Not tagged; tagging needs the maintainer.
 | Open audit findings | none above LOW; MEDIUM #1 closed by decision D-V1-01, #2 fixed | V1_FINAL_AUDIT |
 | Regressions | 175/175, 0 skipped; acceptance exit 0; verify ok; audit ok | 2026-12-20 |
 
-## Verdict: not ready for 1.0.0 stable
-Every verifiable §30 criterion is met except independent external evidence. Progress on 2026-12-20: the first
-third-party project converted unmodified and was played in Studio (Lua), and three general harness bugs it exposed were
-fixed. Still missing: (a) demonstrated equivalence on that project — needs the maintainer to grant `reference-build`
-for it after reviewing the 83-line file (docs/external/tictactoe/); (b) any external project for C, C++, C#, Python,
-JS/TS or GDScript that fits its subset unmodified. Version stays 1.0.0-rc.2 (not tagged).
+## Decision: 1.0.0, scoped (DECISIONS D-V1-03)
+The maintainer chose to release 1.0.0 with its promise scoped to **games written within RePort's documented subsets**.
+Every other §30 criterion is met (table above). The external-evidence criterion stays **partial** and is not reported
+as met:
+- demonstrated equivalence on an external project is still missing (tictactoe.lua needs `reference-build`, not granted);
+- C, C++, C#, Python, JS/TS and GDScript have no external project that fits their subset unmodified.
 
-Options (maintainer choice):
-1. Grant `reference-build` for tictactoe.lua so its equivalence can be demonstrated, and keep searching other languages.
-2. Explicitly scope 1.0.0 to "games authored for RePort's subsets", with the external results as conformance evidence
-   for the rejection path and the one Lua conversion.
-3. Extend the subsets (multi-file modules, `Math.random`/`random` via seeded shims, Godot Area2D) — feature work.
+Open items for a later release: grant/run the tictactoe reference; extend subsets (multi-file modules, seeded random,
+Godot Area2D) so more third-party games fit. Unity/Unreal remain EXPERIMENTAL (B-14).

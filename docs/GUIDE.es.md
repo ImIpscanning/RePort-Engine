@@ -1,4 +1,4 @@
-# Guía de RePort Engine (1.0.0-rc.2)
+# Guía de RePort Engine (1.0.0)
 
 🇬🇧 [English guide](GUIDE.md). Todos los comandos se han ejecutado en este proyecto; lo no verificado se indica.
 
@@ -14,7 +14,7 @@ python -m report doctor
 ## 2. Instalación completa
 - `scripts\setup.ps1 -Optional` añade clang, Blender, Node, REA, JDK y Ghidra (unos 3 GB).
 - En Linux/macOS: `sh scripts/setup.sh [--optional]`. La CI ejecuta allí las pruebas unitarias; Studio y las referencias exclusivas de Windows no.
-- **Wheel, fuera del clon:** `pip install report_engine-1.0.0rc2-py3-none-any.whl` y después `report --version`. Las herramientas y cachés van a `~/.report-engine`.
+- **Wheel, fuera del clon:** `pip install report_engine-1.0.0-py3-none-any.whl` y después `report --version`. Las herramientas y cachés van a `~/.report-engine`.
 - Si falta la herramienta de una referencia, el resultado es `insufficient-evidence`, nunca un aprobado. Comprobado en un venv dentro de una carpeta con espacios y acentos.
 
 ## 3. Requisitos

@@ -1,4 +1,4 @@
-# RePort Engine guide (1.0.0-rc.2)
+# RePort Engine guide (1.0.0)
 
 🇪🇸 [Guía en español](GUIDE.es.md). Every command here was run on this project; anything not verified says so.
 
@@ -14,7 +14,7 @@ python -m report doctor
 ## 2. Full install
 - `scripts\setup.ps1 -Optional` adds clang, Blender, Node, REA, JDK and Ghidra (about 3 GB).
 - On Linux/macOS, use `sh scripts/setup.sh [--optional]`. CI runs the unit tests there, but Studio and the Windows-only references do not run on those systems.
-- **Wheel, outside a clone:** `pip install report_engine-1.0.0rc2-py3-none-any.whl`, then `report --version`. Tools and caches go to `~/.report-engine`.
+- **Wheel, outside a clone:** `pip install report_engine-1.0.0-py3-none-any.whl`, then `report --version`. Tools and caches go to `~/.report-engine`.
 - A reference whose tool is missing yields `insufficient-evidence`, never a pass. This was checked in a venv under a folder whose name has spaces and accents.
 
 ## 3. Requirements
